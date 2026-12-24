@@ -29,7 +29,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: main          # suggest pinning a tag or commit before release
+      ref: v1.2.0        # latest release; use main for unreleased changes
   flutter_localizations:
     sdk: flutter
 ```
