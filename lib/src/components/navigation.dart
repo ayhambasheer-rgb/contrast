@@ -49,11 +49,15 @@ class ContrastTabBar extends StatelessWidget implements PreferredSizeWidget {
   final ValueChanged<int>? onTap;
 
   @override
-  Size get preferredSize => const Size.fromHeight(ContrastSize.controlMd);
+  Size get preferredSize =>
+      const Size.fromHeight(ContrastSize.controlMd + ContrastStroke.strong);
 
   @override
   Widget build(BuildContext context) => TabBar(
     controller: controller,
+    // TabBar adds its 2dp indicator weight (the default) under the 48dp
+    // tabs; [preferredSize] counts it so the bar fits a ContrastTopBar's
+    // `bottom` slot exactly.
     isScrollable: scrollable,
     tabAlignment: scrollable ? TabAlignment.start : TabAlignment.fill,
     padding: const EdgeInsetsDirectional.symmetric(

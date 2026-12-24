@@ -314,18 +314,21 @@ class ContrastSectionHeader extends StatelessWidget {
           ),
         ),
         if (actionLabel != null)
-          ExcludeSemantics(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: ContrastSpace.sm,
-              ),
-              child: Text(
-                actionLabel!,
-                style: t.labelLarge.copyWith(
-                  decoration: TextDecoration.underline,
-                  color: onAction == null
-                      ? context.colors.textDisabled
-                      : context.colors.textPrimary,
+          Flexible(
+            child: ExcludeSemantics(
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: ContrastSpace.sm,
+                ),
+                child: Text(
+                  actionLabel!,
+                  textAlign: TextAlign.end,
+                  style: t.labelLarge.copyWith(
+                    decoration: TextDecoration.underline,
+                    color: onAction == null
+                        ? context.colors.textDisabled
+                        : context.colors.textPrimary,
+                  ),
                 ),
               ),
             ),

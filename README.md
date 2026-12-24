@@ -10,7 +10,7 @@ A monotone baseline design system for Flutter mobile apps. Black, white and a ne
 - **Hugeicons.** Stroke-rounded icons named by meaning (`ContrastIcons`), drawn with `ContrastIcon`: token sizes, one stroke weight, RTL mirroring. No Material glyphs.
 - **Floating island navigation, Safeer-style headers and a hero carousel** out of the box; reviews, tickets and passes, messaging and checkout components for real products.
 - **Light and dark** from the same semantic roles: a grey canvas with white cards in light, black with grey-900 surfaces in dark.
-- **64 components**, 172 tokens, 495 tests, a web gallery and comprehensive guidelines.
+- **64 components**, 172 tokens, 786 tests, a web gallery, comprehensive guidelines and a Claude Code skill whose every snippet is compile-checked.
 
 ## Install
 
@@ -113,7 +113,8 @@ lib/
                        feedback, navigation, carousel, data, reviews,
                        tickets, messaging, content
 test/                  theme, contrast ratios, tokens, foundations, every
-                       component in LTR/RTL × text scale 1.0/2.0, a11y guidelines
+                       component in LTR/RTL × text scale 1.0/2.0, a11y guidelines,
+                       every SKILL.md snippet (skill_recipes_test.dart)
 example/               the gallery app (web): foundations, components,
                        patterns, guidelines; light/dark and LTR/RTL toggles
 docs/
@@ -123,7 +124,8 @@ docs/
   COMPONENTS.md        inventory with API summary
   screenshots/         gallery screenshots
 tool/
-  generate_tokens_md.py  regenerates docs/TOKENS.md
+  generate_tokens_md.py    regenerates docs/TOKENS.md
+  sync_skill_snippets.py   copies the checked snippets into SKILL.md
 SKILL.md               Claude Code skill for building UI with Contrast
 ```
 
@@ -171,7 +173,19 @@ cd example && flutter analyze && flutter test && flutter build web
 
 ## For AI coding agents
 
-`SKILL.md` is a Claude Code skill (`contrast-design-system`): install by copying or symlinking this repository into `.claude/skills/contrast-design-system/` of a project, or reference it from the project’s CLAUDE.md.
+[`SKILL.md`](SKILL.md) is a Claude Code skill (`contrast-design-system`): rules, a component picker for all 64 components, a token cheat sheet, twelve screen templates, recipes, Arabic/RTL guidance, anti-patterns and troubleshooting. Every code block in it compiles and is pumped in light/dark, LTR/RTL and 200% text by `test/skill_recipes_test.dart`, which also fails if the file drifts from the test.
+
+Install it in another project (it links to the docs by absolute GitHub URL, so the file works on its own):
+
+```sh
+mkdir -p .claude/skills/contrast-design-system
+curl -fsSL https://raw.githubusercontent.com/ayhambasheer-rgb/contrast/v1.1.0/SKILL.md \
+  -o .claude/skills/contrast-design-system/SKILL.md
+```
+
+Use `~/.claude/skills/contrast-design-system/SKILL.md` to make it available in all your projects. For offline use, copy `docs/GUIDELINES.md`, `TOKENS.md` and `COMPONENTS.md` into a `references/` folder next to it and point its three doc links there.
+
+Editing a snippet: change it in `test/skill_recipes_test.dart`, then `dart format test && python3 tool/sync_skill_snippets.py && flutter test`.
 
 ## License
 

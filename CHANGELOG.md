@@ -41,11 +41,14 @@ All notable changes to Contrast. The project follows [semantic versioning](https
 - Tickets: `ContrastTicket` (+ `ContrastTicketHeader`, `ContrastTicketRoute`, `ContrastTicketFacts`, `ContrastTicketLines`, `ContrastTicketCode`, `ContrastTicketMeta`, `ContrastTicketCodeStack`), `ContrastStubTicket`, `ContrastPass` (+ `.today`), `ContrastVoucher`, `ContrastCodeMark`, `ContrastTicketMetrics`.
 - Messaging: `ContrastChatBubble`, `ContrastTypingIndicator`, `ContrastChatComposer`.
 - Checkout and details: `ContrastPrice`, `ContrastActionFooter`, `ContrastInfoRow`, `ContrastKeyValueCard`, `ContrastAvatarGroup`, `ContrastResultHeader`, `ContrastTimeline`.
-- `ContrastSectionHeader` with an action is now one 48dp row.
+- `ContrastSectionHeader` with an action is now one 48dp row; a long action label wraps instead of overflowing at 200% text.
+- `ContrastTabBar.preferredSize` counts the tab bar's 2dp indicator weight, so it fits `ContrastTopBar(bottom:)` without a 2dp overflow.
 
 ### Docs, gallery, tests
 
 - GUIDELINES: shape section (pills vs rounded rectangles and why), iconography, navigation (island vs docked), headers, carousels and autoplay, overlays (sheet vs dialog vs toast, destructive), reviews, tickets, messaging, checkout. TOKENS regenerated with radius semantics and shapes; COMPONENTS and SKILL updated.
+- SKILL.md expanded; recipes compile-checked by test. New sections: installing the skill in another project, a component picker for all 64 components with “not for” notes, a token cheat sheet, twelve screen templates (app shell, home, list, detail, form, settings, checkout, sign-in, onboarding, search results, profile, chat, empty first-run), recipes (states, segmented vs tabs, filters sheet with live count, pre-permission sheet, notifications, infinite list, pull-to-refresh with skeletons, dates, tables, reviews, tickets, destructive/undo, custom tappable), Arabic/RTL products, brand accents, anti-patterns and troubleshooting. Docs links are absolute GitHub URLs. `test/skill_recipes_test.dart` pumps every snippet in light/dark × LTR/RTL (Arabic locale) × text scale 1/2 and fails when SKILL.md drifts from it; `tool/sync_skill_snippets.py` copies the snippets over.
+- Fixed SKILL.md recipes that were wrong: the list recipe used an explicit `ListView` padding under the island (which drops the automatic inset, so the last rows hid behind it); the app-shell recipe read the bottom inset with `MediaQuery.paddingOf` from the context that builds the `Scaffold` (always the outer padding, never the island's); `_open` was used as both a bool and a callback; several recipes were fragments with `...` placeholders that could not compile; the settings recipe mixed 16dp-padded list tiles into a padded card (32dp inset).
 - Gallery uses the island, the new top bar and every new component; screenshots replaced.
 - Tests for pill shapes, focus rings, icon mirroring and semantics, no Material icons, island insets at 2× text in LTR/RTL, top-bar back, sliver header, carousel autoplay and reduce motion, page dots, sheets, destructive dialog, rating input, review overflow, ticket geometry, card selection and field fill.
 
