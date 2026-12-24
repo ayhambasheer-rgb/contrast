@@ -1,5 +1,6 @@
 import 'package:contrast/contrast.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'catalogue.dart';
@@ -319,6 +320,39 @@ void main() {
       expect(findIcon(ContrastIcons.error), findsOneWidget);
       expect(find.bySemanticsLabel('Error: Late'), findsOneWidget);
     });
+
+    for (final dir in directions) {
+      testWidgets('section header action ends at the page edge · ${dir.name}', (
+        tester,
+      ) async {
+        await pumpContrast(
+          tester,
+          ContrastSectionHeader(
+            title: 'Popular now',
+            actionLabel: 'See all',
+            onAction: () {},
+          ),
+          direction: dir,
+        );
+        // Measure the drawn glyphs: the text box can be wider than its words.
+        final label = tester.renderObject<RenderParagraph>(
+          find.text('See all'),
+        );
+        final glyphs = label
+            .getBoxesForSelection(
+              const TextSelection(baseOffset: 0, extentOffset: 7),
+            )
+            .single
+            .toRect()
+            .shift(label.localToGlobal(Offset.zero));
+        final header = tester.getRect(find.byType(ContrastSectionHeader));
+        if (dir == TextDirection.ltr) {
+          expect(glyphs.right, moreOrLessEquals(header.right, epsilon: 1));
+        } else {
+          expect(glyphs.left, moreOrLessEquals(header.left, epsilon: 1));
+        }
+      });
+    }
 
     testWidgets('avatar initials', (tester) async {
       expect(ContrastAvatar.initialsOf('sam  rivera lee'), 'SR');

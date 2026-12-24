@@ -317,7 +317,9 @@ class ContrastSectionHeader extends StatelessWidget {
           ),
         ),
         if (actionLabel != null)
-          Flexible(
+          // Expanded, not Flexible: the label must fill its share of the row
+          // for TextAlign.end to put it at the trailing edge.
+          Expanded(
             child: ExcludeSemantics(
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(

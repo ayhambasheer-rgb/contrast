@@ -2,6 +2,10 @@
 
 All notable changes to Contrast. The project follows [semantic versioning](https://semver.org): patch for fixes, minor for new components, roles or options, major for removed or renamed APIs and changed token values.
 
+## Unreleased
+
+- **Fixed:** the `ContrastSectionHeader` action ("See all") sits at the trailing edge of the row, in LTR and RTL. It was drawn from the middle of the row when the label was short.
+
 ## 1.2.0 — 2026-12-24
 
 Contrast becomes a Claude Code workbench: install it as a plugin and Claude builds on-system UI, catches its own design-system mistakes as it writes, and generates complete screens with every state. No library API changes.
