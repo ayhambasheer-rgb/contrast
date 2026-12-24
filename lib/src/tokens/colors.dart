@@ -1,3 +1,5 @@
+// contrast-ignore-file: palette-in-ui, raw-color — this file defines the
+// palette and the colour roles.
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';

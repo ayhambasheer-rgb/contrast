@@ -1,3 +1,5 @@
+// contrast-ignore-file: multiple-primary — the gallery shows every button
+// size and state side by side.
 import 'package:contrast/contrast.dart';
 import 'package:flutter/material.dart';
 

@@ -586,6 +586,7 @@ class ContrastTicketCode extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   code,
+                  // contrast-ignore: hard-coded-direction — codes always read left to right.
                   textDirection: TextDirection.ltr,
                   style: context.type.titleLarge.emphasized.copyWith(
                     letterSpacing: 1,
@@ -776,6 +777,7 @@ class ContrastVoucher extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   code,
+                  // contrast-ignore: hard-coded-direction — codes always read left to right.
                   textDirection: TextDirection.ltr,
                   style: context.type.titleLarge.emphasized.copyWith(
                     letterSpacing: 2,
@@ -998,6 +1000,7 @@ class ContrastTicketCodeStack extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             code,
+            // contrast-ignore: hard-coded-direction — codes always read left to right.
             textDirection: TextDirection.ltr,
             style: context.type.labelLarge.emphasized.copyWith(
               letterSpacing: 1,
@@ -1030,6 +1033,7 @@ class _Pressable extends StatelessWidget {
       Positioned.fill(
         child: Material(
           type: MaterialType.transparency,
+          // contrast-ignore: raw-gesture — callers wrap it in Semantics(button:).
           child: InkWell(
             onTap: onTap,
             customBorder: ContrastShape.card,

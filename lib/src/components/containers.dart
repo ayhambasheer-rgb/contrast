@@ -1,3 +1,5 @@
+// contrast-ignore-file: material-widget — Contrast components are built on
+// these Material primitives; apps use the Contrast components instead.
 import 'package:flutter/material.dart';
 
 import '../foundations/icons.dart';
@@ -116,6 +118,7 @@ class ContrastCard extends StatelessWidget {
               filled: filled,
               child: onTap == null
                   ? body
+                  // contrast-ignore: raw-gesture — Semantics(button:) is above.
                   : InkWell(
                       focusNode: node,
                       onTap: onTap,

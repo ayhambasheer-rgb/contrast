@@ -1,3 +1,4 @@
+// contrast-ignore-file: raw-radius — this file defines the radius tokens.
 import 'package:flutter/widgets.dart';
 
 /// Corner radii. Contrast has two shape families:

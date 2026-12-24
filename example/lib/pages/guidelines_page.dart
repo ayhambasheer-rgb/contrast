@@ -55,6 +55,7 @@ class _GuidelinesPageState extends State<GuidelinesPage> {
           // even when the gallery chrome is mirrored: text direction
           // follows the content language, not the UI direction.
           return Directionality(
+            // contrast-ignore: hard-coded-direction — English guideline text.
             textDirection: TextDirection.ltr,
             child: _BlockView(blocks[i - 1]),
           );
@@ -260,6 +261,7 @@ class _BlockView extends StatelessWidget {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Directionality(
+              // contrast-ignore: hard-coded-direction — code reads LTR.
               textDirection: TextDirection.ltr,
               child: Text(
                 block.text,

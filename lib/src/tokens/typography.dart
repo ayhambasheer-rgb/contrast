@@ -1,3 +1,4 @@
+// contrast-ignore-file: raw-font — this file defines the type scale.
 import 'package:flutter/widgets.dart';
 
 /// Font weights Contrast uses. Hierarchy in a monotone system leans on

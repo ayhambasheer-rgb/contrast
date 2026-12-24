@@ -1,3 +1,5 @@
+// contrast-ignore-file: material-widget, material-nav, material-segmented — Contrast components are built on
+// these Material primitives; apps use the Contrast components instead.
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';

@@ -92,6 +92,7 @@ class _Ramp extends StatelessWidget {
     spacing: ContrastSpace.sm,
     runSpacing: ContrastSpace.sm,
     children: [
+      // contrast-ignore: palette-in-ui — this page documents the raw ramp.
       for (final e in ContrastPalette.ramp.entries)
         _Swatch(name: e.key, color: e.value),
     ],
@@ -369,7 +370,7 @@ class _Elevation extends StatelessWidget {
     Widget box(String label, List<BoxShadow> shadow, BorderSide side) =>
         Expanded(
           child: Container(
-            height: 96,
+            constraints: const BoxConstraints(minHeight: 96),
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: c.surface,
@@ -498,7 +499,7 @@ class _Icons extends StatelessWidget {
     runSpacing: ContrastSpace.xs,
     children: [
       for (final e in ContrastIcons.all.entries)
-        Tooltip(
+        ContrastTooltip(
           message: e.key,
           child: SizedBox.square(
             dimension: ContrastSize.minTouch,

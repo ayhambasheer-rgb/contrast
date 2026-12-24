@@ -1,3 +1,4 @@
+// contrast-ignore-file: raw-duration, raw-curve — this file defines the motion tokens.
 import 'package:flutter/widgets.dart';
 
 /// Motion: short, functional, never decorative. Motion explains a change

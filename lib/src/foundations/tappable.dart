@@ -62,6 +62,7 @@ class _RingPainter extends CustomPainter {
             ),
           )
         : s is StadiumBorder
+        // contrast-ignore: raw-radius — the focus outline of a given pill.
         ? const StadiumBorder()
         : s is CircleBorder
         ? const CircleBorder()
@@ -179,6 +180,7 @@ class _ContrastTappableState extends State<ContrastTappable> {
             },
           ),
         },
+        // contrast-ignore: raw-gesture — this is ContrastTappable itself.
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,

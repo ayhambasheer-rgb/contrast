@@ -1,3 +1,5 @@
+// contrast-ignore-file: material-widget, material-icon-button — Contrast components are built on
+// these Material primitives; apps use the Contrast components instead.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
