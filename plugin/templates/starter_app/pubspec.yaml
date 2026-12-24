@@ -1,0 +1,26 @@
+name: contrast_starter
+description: A Flutter app started from the Contrast starter — island shell, light/dark, Arabic/RTL, and the Contrast guardrails.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  contrast:
+    git:
+      url: https://github.com/ayhambasheer-rgb/contrast.git
+      ref: main # pin a tag or commit before you ship
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
