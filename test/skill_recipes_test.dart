@@ -1,14 +1,17 @@
 // dart format width=100
-// GUARDS SKILL.md — update the two together.
+// GUARDS THE CLAUDE CODE SKILL — update the two together.
 //
-// Every ```dart block in SKILL.md is preceded by `<!-- snippet: id -->` and
+// Every ```dart block in the skill (plugin/skills/**/*.md, plugin/agents/*.md
+// and the root SKILL.md pointer) is preceded by `<!-- snippet: id -->` and
 // must equal (ignoring whitespace and trailing commas) the code between
 // `// skill:begin id` and `// skill:end id` in this file; regions with the
-// same id are joined in order. Edit the code here, run `dart format test`,
-// then `python3 tool/sync_skill_snippets.py` to copy it into SKILL.md. The
-// tests below compile every snippet and pump it in light and dark, LTR and
-// RTL (Arabic locale), at text scale 1 and 2, failing on any exception or
-// overflow.
+// same id are joined in order, and each id is used in exactly one file. Edit
+// the code here, run `dart format test`, then
+// `python3 tool/sync_skill_snippets.py` to copy it into the skill. The tests
+// below compile every snippet, run the guardrail checker on it, and pump it
+// in light and dark, LTR and RTL (Arabic locale), at text scale 1 and 2,
+// failing on any exception or overflow. The skill's references/GUIDELINES.md,
+// TOKENS.md and COMPONENTS.md must be verbatim copies of docs/.
 
 import 'dart:async';
 import 'dart:io';
@@ -18,6 +21,8 @@ import 'package:contrast/contrast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 // skill:end wrap-app
+// ignore: directives_ordering
+import 'package:contrast/src/check/checker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // ── 3. Wrap the app ─────────────────────────────────────────────────────────
@@ -1807,6 +1812,7 @@ class BrandAccent extends ThemeExtension<BrandAccent> {
 final brandedTheme = ContrastTheme.material(ContrastTheme.light).copyWith(
   extensions: [
     ContrastTheme.light,
+    // contrast-ignore: hue-color — a brand moment, never state or status.
     const BrandAccent(accent: Color(0xFF0057FF)),
   ],
 );
@@ -2002,13 +2008,30 @@ Future<void> _pump(
   await tester.pump(ContrastMotion.slow);
 }
 
-/// The ```dart blocks of SKILL.md by snippet id.
-Map<String, String> _skillBlocks() {
-  final md = File('SKILL.md').readAsStringSync();
-  final blocks = <String, String>{};
+const _skillDir = 'plugin/skills';
+const _refs = '$_skillDir/contrast-design-system/references';
+const _copiedDocs = ['GUIDELINES.md', 'TOKENS.md', 'COMPONENTS.md'];
+
+/// Markdown files whose ```dart blocks must be checked snippets.
+List<File> _skillFiles() {
+  final copies = {for (final d in _copiedDocs) '$_refs/$d'};
+  final files =
+      [...Directory(_skillDir).listSync(recursive: true), ...Directory('plugin/agents').listSync()]
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.md') && !copies.contains(f.path))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+  return [...files, File('SKILL.md')];
+}
+
+/// The ```dart blocks of the skill by snippet id, with the file each is in.
+Map<String, List<(String, String)>> _skillBlocks() {
+  final blocks = <String, List<(String, String)>>{};
   final re = RegExp(r'<!-- snippet: ([\w-]+) -->\n```dart\n([\s\S]*?)\n```');
-  for (final m in re.allMatches(md)) {
-    blocks[m.group(1)!] = m.group(2)!;
+  for (final f in _skillFiles()) {
+    for (final m in re.allMatches(f.readAsStringSync())) {
+      blocks.putIfAbsent(m.group(1)!, () => []).add((f.path, m.group(2)!));
+    }
   }
   return blocks;
 }
@@ -2040,31 +2063,56 @@ String _normalise(String code) => code
     .replaceAll(RegExp(r'\s+'), '');
 
 void main() {
-  group('SKILL.md snippets match this file', () {
+  group('skill snippets match this file', () {
     final blocks = _skillBlocks();
     final regions = _regions();
 
-    test('every dart block in SKILL.md is a checked snippet', () {
-      final md = File('SKILL.md').readAsStringSync();
-      final dartBlocks = RegExp(r'```dart\n').allMatches(md).length;
-      expect(
-        blocks.length,
-        dartBlocks,
-        reason:
-            'a ```dart block lacks its '
-            '<!-- snippet: id --> marker',
-      );
+    test('every dart block in the skill is a checked snippet', () {
+      for (final f in _skillFiles()) {
+        final md = f.readAsStringSync();
+        final marked = RegExp(r'<!-- snippet: [\w-]+ -->\n```dart\n').allMatches(md).length;
+        expect(
+          RegExp(r'```dart\n').allMatches(md).length,
+          marked,
+          reason: 'a ```dart block in ${f.path} lacks its <!-- snippet: id --> marker',
+        );
+      }
       expect(blocks.keys.toSet(), regions.keys.toSet());
+      for (final e in blocks.entries) {
+        expect(e.value, hasLength(1), reason: 'snippet "${e.key}" is used in ${e.value}');
+      }
     });
 
     for (final id in regions.keys) {
       test(id, () {
         expect(
-          _normalise(blocks[id] ?? ''),
+          _normalise(blocks[id]?.first.$2 ?? ''),
           _normalise(regions[id]!),
           reason:
-              'SKILL.md snippet "$id" drifted from '
+              'skill snippet "$id" drifted from '
               'test/skill_recipes_test.dart; run tool/sync_skill_snippets.py',
+        );
+      });
+    }
+
+    test('every snippet passes the guardrail checker', () {
+      for (final e in regions.entries) {
+        final findings = checkSource(e.value, path: 'snippet ${e.key}');
+        expect(findings, isEmpty, reason: findings.join('\n'));
+      }
+    });
+
+    test('the skill core stays lean (progressive disclosure)', () {
+      final core = File('$_skillDir/contrast-design-system/SKILL.md').readAsLinesSync();
+      expect(core.length, lessThan(400));
+    });
+
+    for (final doc in _copiedDocs) {
+      test('references/$doc is a copy of docs/$doc', () {
+        expect(
+          File('$_refs/$doc').readAsStringSync(),
+          File('docs/$doc').readAsStringSync(),
+          reason: 'run python3 tool/sync_skill_snippets.py',
         );
       });
     }

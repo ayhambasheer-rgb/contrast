@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:contrast/contrast.dart';
+import 'package:contrast/src/check/checker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -269,19 +270,17 @@ void main() {
     });
 
     test('no Material Icons or Icon widgets in lib/', () {
+      // The guardrail checker masks comments and strings, so the checker's
+      // own messages (which name `Icons.`) are not mistaken for usage.
       final offenders = <String>[];
-      final material = RegExp(r'(?<![A-Za-z])Icons\.');
-      final iconWidget = RegExp(r'(?<![A-Za-z])Icon\(');
       for (final f in Directory('lib').listSync(recursive: true)) {
         if (f is! File || !f.path.endsWith('.dart')) continue;
-        final lines = f.readAsLinesSync();
-        for (var i = 0; i < lines.length; i++) {
-          final l = lines[i];
-          if (l.trimLeft().startsWith('///')) continue;
-          if (material.hasMatch(l) || iconWidget.hasMatch(l)) {
-            offenders.add('${f.path}:${i + 1}: ${l.trim()}');
-          }
-        }
+        offenders.addAll(
+          checkSource(
+            f.readAsStringSync(),
+            path: f.path,
+          ).where((x) => x.rule.id == 'material-icon').map((x) => '$x'),
+        );
       }
       expect(offenders, isEmpty);
     });

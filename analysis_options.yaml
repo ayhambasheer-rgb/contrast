@@ -16,6 +16,7 @@ analyzer:
   exclude:
     - build/**
     - example/**
+    - plugin/**
 
 linter:
   rules:
