@@ -21,7 +21,7 @@ Docs in this repo (read the relevant one before building):
 dependencies:
   contrast:
     git:
-      url: <git URL of this repository>
+      url: https://github.com/ayhambasheer-rgb/contrast.git
       ref: v1.0.0        # or main
   flutter_localizations:
     sdk: flutter

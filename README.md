@@ -15,7 +15,7 @@ A monotone baseline design system for Flutter mobile apps. Black, white and a ne
 dependencies:
   contrast:
     git:
-      url: <git URL of this repository>
+      url: https://github.com/ayhambasheer-rgb/contrast.git
       ref: v1.0.0
   flutter_localizations:
     sdk: flutter
