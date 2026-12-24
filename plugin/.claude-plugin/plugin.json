@@ -1,7 +1,7 @@
 {
   "name": "contrast",
   "displayName": "Contrast design system",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Claude Code workbench for the Contrast Flutter design system: a progressive-disclosure skill with compile-checked screen templates and recipes, a guardrail hook that checks every Dart file Claude writes, commands to set up apps and generate screens, components, states and RTL passes, and a read-only UI/UX reviewer agent.",
   "author": {
     "name": "Contrast design system contributors",
