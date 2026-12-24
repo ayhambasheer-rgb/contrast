@@ -1,0 +1,17 @@
+{
+  "name": "contrast",
+  "description": "The Contrast Flutter design system for Claude Code.",
+  "owner": {
+    "name": "Contrast design system contributors",
+    "url": "https://github.com/ayhambasheer-rgb"
+  },
+  "plugins": [
+    {
+      "name": "contrast",
+      "source": "./plugin",
+      "description": "Build and review Flutter UI with the Contrast design system: skill, guardrail hook, commands, reviewer agent and a starter app.",
+      "category": "development",
+      "tags": ["flutter", "design-system", "accessibility", "rtl"]
+    }
+  ]
+}

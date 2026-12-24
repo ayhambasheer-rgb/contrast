@@ -1,0 +1,17 @@
+{
+  "description": "Contrast guardrails: run contrast:check on every Dart file Claude writes or edits and report violations back to Claude.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/contrast-check.sh\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

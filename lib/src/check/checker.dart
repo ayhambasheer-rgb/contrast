@@ -440,7 +440,7 @@ const Map<String, String> _materialWidgets = {
   'AlertDialog': 'ContrastDialog / ContrastDialog.confirm / .destructive',
   'SimpleDialog': 'ContrastBottomSheet.show or ContrastDialog',
   'showModalBottomSheet': 'ContrastBottomSheet.show',
-  'SnackBar': 'ContrastToast.show(context, message:, status:)',
+  'SnackBar': 'ContrastToast.show(context, message, status:)',
   'TextField': 'ContrastTextField',
   'TextFormField': 'ContrastTextField',
   'Checkbox': 'ContrastCheckbox',
