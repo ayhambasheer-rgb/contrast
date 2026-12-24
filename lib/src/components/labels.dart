@@ -10,7 +10,7 @@ import '../tokens/tokens.dart';
 /// Use for: unread counts, cart quantity, a new-item dot on a nav icon.
 /// Don't use for: status of an item (use [ContrastTag]) or long text.
 ///
-/// Anatomy: solid [ContrastColors.selected] pill with [count] (capped at
+/// Anatomy: a solid [ContrastColors.selected] pill with [count] (capped at
 /// [max] as "99+"), or an 8dp dot when [count] is null. Screen readers
 /// hear [semanticLabel] (e.g. "3 unread messages").
 ///
@@ -86,7 +86,10 @@ enum ContrastTagVariant {
 /// With a [status], the tag leads with the status icon, and an error tag
 /// draws a 2dp outline — status is never colour.
 ///
-/// Tokens: [ContrastRadius.sm], [ContrastTypography.labelSmall],
+/// Anatomy: a pill ([ContrastRadius.control]) with an optional icon and a
+/// one-line label.
+///
+/// Tokens: [ContrastRadius.control], [ContrastTypography.labelSmall],
 /// [ContrastSpace.sm] padding.
 class ContrastTag extends StatelessWidget {
   /// A tag reading [label].
@@ -108,7 +111,7 @@ class ContrastTag extends StatelessWidget {
   final ContrastStatus? status;
 
   /// Optional custom icon (ignored when [status] is set).
-  final IconData? icon;
+  final ContrastIconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +125,7 @@ class ContrastTag extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: ContrastSpace.sm,
+          horizontal: ContrastSpace.md - ContrastSpace.xxs,
           vertical: ContrastSpace.xxs,
         ),
         decoration: BoxDecoration(
@@ -131,7 +134,7 @@ class ContrastTag extends StatelessWidget {
             ContrastTagVariant.outline => c.surface,
             ContrastTagVariant.strong => c.surfaceInverse,
           },
-          borderRadius: ContrastRadius.smAll,
+          borderRadius: ContrastRadius.controlAll,
           border: variant == ContrastTagVariant.outline || strongStroke
               ? Border.all(
                   color: strong ? c.onSurfaceInverse : c.borderSelected,
@@ -145,7 +148,7 @@ class ContrastTag extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (glyph != null) ...[
-              Icon(glyph, size: ContrastSize.iconXs, color: fg),
+              ContrastIcon(glyph, size: ContrastSize.iconXs, color: fg),
               ContrastSpace.gapXs,
             ],
             Flexible(

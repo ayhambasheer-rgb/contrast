@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../foundations/icons.dart';
+import '../foundations/surface.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
 
@@ -26,7 +27,7 @@ class ContrastFieldError extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsetsDirectional.only(top: ContrastSpace.xxs),
-            child: Icon(
+            child: ContrastIcon(
               ContrastIcons.error,
               size: ContrastSize.iconXs,
               color: c.status,
@@ -54,14 +55,20 @@ class ContrastFieldError extends StatelessWidget {
 /// dates (use [ContrastDateField]) or search (use [ContrastSearchField]).
 ///
 /// Anatomy: [label] above the field (always visible, never a placeholder
-/// substitute), optional "(optional)" marker, the field with optional
-/// [prefixIcon] and suffix, then [helper] or [error] below.
-/// States: idle (1dp [ContrastColors.borderStrong]), focused (2dp
-/// [ContrastColors.borderSelected]), error (2dp border + alert icon + bold
-/// message), disabled, read-only.
+/// substitute), optional "(optional)" marker, a 56dp filled field with
+/// 16dp side padding, optional [prefixIcon] and suffix, then [helper] or
+/// [error] below.
+/// States: idle (neutral fill, no stroke), focused (2dp
+/// [ContrastColors.borderSelected] ring), error (1dp
+/// [ContrastColors.status] stroke + alert icon + bold message; 2dp while
+/// focused), disabled (disabled label and text), read-only.
 ///
-/// Tokens: [ContrastRadius.md], [ContrastStroke.hairline] /
-/// [ContrastStroke.strong], [ContrastSize.controlMd],
+/// The fill is [ContrastColors.surfaceMuted] on the canvas and on white
+/// surfaces, and flips to [ContrastColors.surface] inside a
+/// [ContrastSurfaceScope] (filled cards, canvas sheets).
+///
+/// Tokens: [ContrastRadius.field], [ContrastStroke.hairline] /
+/// [ContrastStroke.strong], [ContrastSize.controlLg],
 /// [ContrastTypography.bodyLarge], [ContrastTypography.titleSmall].
 class ContrastTextField extends StatefulWidget {
   /// A text field with a visible [label].
@@ -111,7 +118,7 @@ class ContrastTextField extends StatefulWidget {
   final String? error;
 
   /// An optional leading icon.
-  final IconData? prefixIcon;
+  final ContrastIconData? prefixIcon;
 
   /// An optional trailing widget (unit, action). Ignored when [obscure],
   /// which shows a show/hide toggle instead.
@@ -217,15 +224,20 @@ class _ContrastTextFieldState extends State<ContrastTextField> {
             hintText: widget.hint,
             helperText: error == null ? widget.helper : null,
             error: error == null ? null : ContrastFieldError(error),
-            fillColor: widget.enabled ? c.surface : c.surfaceMuted,
+            fillColor: ContrastSurfaceScope.fieldFill(context),
             prefixIcon: widget.prefixIcon == null
                 ? null
-                : Icon(widget.prefixIcon, size: ContrastSize.iconSm),
+                : ContrastIcon(
+                    widget.prefixIcon!,
+                    size: ContrastSize.iconMd,
+                    color: widget.enabled ? c.textSecondary : c.textDisabled,
+                  ),
             suffixIcon: widget.obscure
                 ? IconButton(
-                    icon: Icon(
+                    icon: ContrastIcon(
                       _hidden ? ContrastIcons.visible : ContrastIcons.hidden,
-                      size: ContrastSize.iconSm,
+                      size: ContrastSize.iconMd,
+                      color: c.textSecondary,
                     ),
                     tooltip: _hidden ? 'Show password' : 'Hide password',
                     onPressed: () => setState(() => _hidden = !_hidden),
@@ -246,17 +258,21 @@ extension on Widget {
       Semantics(label: label, textField: true, child: this);
 }
 
-/// A search input: magnifier, hint, and a clear button once there is text.
+/// A search input: the pill form of the filled field — a leading
+/// magnifier, the hint, and a clear button once there is text.
 ///
 /// Use for: filtering a list or searching a catalogue. Don't use for:
 /// structured data entry (use [ContrastTextField]).
 ///
-/// States: empty (hint), typing (clear button), focused (2dp border),
-/// disabled. Results update as the user types or on submit — say which in
-/// the [hint] context, never both silently.
+/// States: empty (hint), typing (clear button; clearing keeps focus and
+/// the keyboard), focused (2dp ring following the pill), disabled. Results
+/// update as the user types or on submit — say which in the [hint]
+/// context, never both silently.
 ///
-/// Tokens: [ContrastColors.surfaceMuted], [ContrastRadius.md],
-/// [ContrastSize.controlMd], [ContrastIcons.search].
+/// Tokens: [ContrastColors.surfaceMuted] (flips to
+/// [ContrastColors.surface] in a [ContrastSurfaceScope]),
+/// [ContrastRadius.control], [ContrastSize.controlLg],
+/// [ContrastIcons.search].
 class ContrastSearchField extends StatefulWidget {
   /// A search field.
   const ContrastSearchField({
@@ -268,6 +284,7 @@ class ContrastSearchField extends StatefulWidget {
     this.autofocus = false,
     this.enabled = true,
     this.semanticLabel,
+    this.focusNode,
   });
 
   /// The placeholder ("Search orders").
@@ -291,19 +308,26 @@ class ContrastSearchField extends StatefulWidget {
   /// The accessible name (defaults to [hint]).
   final String? semanticLabel;
 
+  /// An optional focus node (to focus the field from a top-bar button).
+  final FocusNode? focusNode;
+
   @override
   State<ContrastSearchField> createState() => _ContrastSearchFieldState();
 }
 
 class _ContrastSearchFieldState extends State<ContrastSearchField> {
   TextEditingController? _own;
+  FocusNode? _ownFocus;
 
   TextEditingController get _ctrl =>
       widget.controller ?? (_own ??= TextEditingController());
 
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode());
+
   @override
   void dispose() {
     _own?.dispose();
+    _ownFocus?.dispose();
     super.dispose();
   }
 
@@ -317,6 +341,7 @@ class _ContrastSearchFieldState extends State<ContrastSearchField> {
         valueListenable: _ctrl,
         builder: (context, value, _) => TextField(
           controller: _ctrl,
+          focusNode: _focus,
           autofocus: widget.autofocus,
           enabled: widget.enabled,
           textInputAction: TextInputAction.search,
@@ -325,23 +350,52 @@ class _ContrastSearchFieldState extends State<ContrastSearchField> {
           style: context.type.bodyLarge.copyWith(color: c.textPrimary),
           decoration: InputDecoration(
             hintText: widget.hint,
-            fillColor: c.surfaceMuted,
-            prefixIcon: const Icon(
-              ContrastIcons.search,
-              size: ContrastSize.iconSm,
+            fillColor: ContrastSurfaceScope.fieldFill(context),
+            border: _pill(BorderSide.none),
+            enabledBorder: _pill(BorderSide.none),
+            disabledBorder: _pill(BorderSide.none),
+            focusedBorder: _pill(
+              BorderSide(color: c.borderSelected, width: ContrastStroke.strong),
+            ),
+            contentPadding: const EdgeInsetsDirectional.symmetric(
+              horizontal: ContrastSpace.lg,
+              vertical: ContrastSpace.lg,
+            ),
+            prefixIcon: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: ContrastSpace.lg,
+                end: ContrastSpace.sm,
+              ),
+              child: ContrastIcon(
+                ContrastIcons.search,
+                size: ContrastSize.iconMd,
+                color: widget.enabled ? c.textPrimary : c.textDisabled,
+              ),
+            ),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: ContrastSize.minTouch,
+              minHeight: ContrastSize.minTouch,
             ),
             suffixIcon: value.text.isEmpty
                 ? null
-                : IconButton(
-                    icon: const Icon(
-                      ContrastIcons.clear,
-                      size: ContrastSize.iconSm,
+                : Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: ContrastSpace.xs,
                     ),
-                    tooltip: 'Clear search',
-                    onPressed: () {
-                      _ctrl.clear();
-                      widget.onChanged?.call('');
-                    },
+                    child: IconButton(
+                      icon: ContrastIcon(
+                        ContrastIcons.clear,
+                        size: ContrastSize.iconMd,
+                        color: c.textSecondary,
+                      ),
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _ctrl.clear();
+                        widget.onChanged?.call('');
+                        // Cleared to type again: focus and keyboard stay.
+                        _focus.requestFocus();
+                      },
+                    ),
                   ),
           ),
         ),
@@ -349,3 +403,8 @@ class _ContrastSearchFieldState extends State<ContrastSearchField> {
     );
   }
 }
+
+OutlineInputBorder _pill(BorderSide side) => OutlineInputBorder(
+  borderRadius: ContrastRadius.controlAll,
+  borderSide: side,
+);

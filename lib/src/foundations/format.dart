@@ -86,20 +86,31 @@ abstract final class ContrastFormat {
   static String percent(double value, {int decimals = 0}) =>
       '${(value * 100).toStringAsFixed(decimals)}%';
 
-  /// A medium date in the app's locale, e.g. `Jan 5, 2027`.
+  /// A no-break space (U+00A0). Dates, times and number + unit pairs use
+  /// it so they never break across lines ("Jan 5, 2027" stays whole).
+  static const String nbsp = '\u00A0';
+
+  /// [text] with every ordinary space replaced by [nbsp].
+  static String keepTogether(String text) => text.replaceAll(' ', nbsp);
+
+  /// A medium date in the app's locale, e.g. `Jan 5, 2027`, with no-break
+  /// spaces so it never wraps mid-date.
   static String date(BuildContext context, DateTime value) =>
-      MaterialLocalizations.of(context).formatMediumDate(value);
+      keepTogether(MaterialLocalizations.of(context).formatMediumDate(value));
 
-  /// A full date in the app's locale, e.g. `Tuesday, January 5, 2027`.
+  /// A full date in the app's locale, e.g. `Tuesday, January 5, 2027`, with
+  /// no-break spaces.
   static String longDate(BuildContext context, DateTime value) =>
-      MaterialLocalizations.of(context).formatFullDate(value);
+      keepTogether(MaterialLocalizations.of(context).formatFullDate(value));
 
-  /// A time of day in the app's locale and 12/24h preference.
-  static String time(BuildContext context, DateTime value) =>
-      MaterialLocalizations.of(context).formatTimeOfDay(
-        TimeOfDay.fromDateTime(value),
-        alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-      );
+  /// A time of day in the app's locale and 12/24h preference, with a
+  /// no-break space before AM/PM.
+  static String time(BuildContext context, DateTime value) => keepTogether(
+    MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay.fromDateTime(value),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    ),
+  );
 
   /// An unambiguous machine-and-human date, `2027-01-05`, for tables.
   static String isoDate(DateTime value) =>

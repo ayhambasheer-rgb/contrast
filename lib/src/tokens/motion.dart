@@ -21,6 +21,12 @@ abstract final class ContrastMotion {
   /// 1200ms — one loop of a skeleton shimmer or indeterminate spinner.
   static const Duration loop = Duration(milliseconds: 1200);
 
+  /// 5s — how long a carousel slide stays before autoplay advances.
+  static const Duration carouselInterval = Duration(seconds: 5);
+
+  /// 8s — how long a carousel stays still after the user touches it.
+  static const Duration carouselResume = Duration(seconds: 8);
+
   /// Every duration by name, for documentation and the gallery.
   static const Map<String, Duration> all = {
     'instant': instant,
@@ -28,6 +34,8 @@ abstract final class ContrastMotion {
     'normal': normal,
     'slow': slow,
     'loop': loop,
+    'carouselInterval': carouselInterval,
+    'carouselResume': carouselResume,
   };
 
   /// Standard easing for on-screen changes.

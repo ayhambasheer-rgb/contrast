@@ -11,16 +11,18 @@ enum ContrastButtonVariant {
   /// or dialog. At most one per view.
   primary,
 
-  /// Hairline outline. Alternatives to the primary action (Cancel, Back,
-  /// Save draft).
+  /// Hairline outline. Alternatives to the primary action (Save draft,
+  /// Back).
   secondary,
 
-  /// Underlined text. Low-emphasis actions inline with content (Learn more,
-  /// Skip, Forgot password).
+  /// Underlined text in a pill-shaped hit area. Low-emphasis actions (Learn
+  /// more, Skip, Cancel in a dialog).
   tertiary,
 
-  /// 2dp outline, bold label and a leading delete/alert icon. Irreversible
-  /// actions (Delete, Remove, Cancel order). Always confirmed.
+  /// The secondary pill with a strong 2dp outline, a bold label and a
+  /// leading delete/warning icon — the monotone form of a red outline.
+  /// Irreversible actions (Delete, Remove, Cancel order). Never the filled
+  /// primary, and always confirmed.
   destructive,
 }
 
@@ -51,14 +53,16 @@ enum ContrastButtonSize {
 /// button or a link), toggles (use [ContrastSwitch]), or icon-only actions
 /// (use [ContrastIconButton]).
 ///
-/// Anatomy: optional leading [icon], [label] (sentence case, a verb),
-/// optional [trailingIcon]. States: enabled, hovered, focused (2dp ring,
-/// 2dp gap), pressed (ink layer), disabled ([ContrastColors.actionDisabled])
-/// and [loading] (spinner replaces the icon; taps ignored; announced).
+/// Anatomy: a pill ([ContrastShape.pill]) holding an optional leading
+/// [icon], the [label] (sentence case, a verb) and an optional
+/// [trailingIcon]. States: enabled, hovered, focused (2dp ring following
+/// the pill, 2dp gap), pressed (ink layer), disabled
+/// ([ContrastColors.actionDisabled]) and [loading] (spinner replaces the
+/// icon; taps ignored; announced).
 ///
 /// Tokens: [ContrastColors.action], [ContrastColors.onAction],
-/// [ContrastRadius.md], [ContrastSize.controlMd], [ContrastStroke.strong]
-/// (destructive), [ContrastTypography.labelLarge].
+/// [ContrastRadius.control], [ContrastSize.controlMd],
+/// [ContrastStroke.strong] (destructive), [ContrastTypography.labelLarge].
 class ContrastButton extends StatelessWidget {
   /// A button with a text [label].
   const ContrastButton({
@@ -89,10 +93,10 @@ class ContrastButton extends StatelessWidget {
 
   /// An optional leading icon. Destructive buttons default to
   /// [ContrastIcons.delete].
-  final IconData? icon;
+  final ContrastIconData? icon;
 
   /// An optional trailing icon (e.g. [ContrastIcons.forward] on Continue).
-  final IconData? trailingIcon;
+  final ContrastIconData? trailingIcon;
 
   /// Shows a spinner and ignores taps while work is in progress.
   final bool loading;
@@ -130,7 +134,7 @@ class ContrastButton extends StatelessWidget {
           )
         : leadingIcon == null
         ? null
-        : Icon(leadingIcon, size: ContrastSize.iconSm);
+        : ContrastIcon(leadingIcon, size: ContrastSize.iconSm, color: fgColor);
 
     final row = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -147,7 +151,11 @@ class ContrastButton extends StatelessWidget {
         ),
         if (trailingIcon != null) ...[
           ContrastSpace.gapSm,
-          Icon(trailingIcon, size: ContrastSize.iconSm),
+          ContrastIcon(
+            trailingIcon!,
+            size: ContrastSize.iconSm,
+            color: fgColor,
+          ),
         ],
       ],
     );
@@ -180,6 +188,7 @@ class ContrastButton extends StatelessWidget {
             ? t.labelLarge.copyWith(decoration: TextDecoration.underline)
             : t.labelLarge,
       ),
+      shape: const WidgetStatePropertyAll(ContrastShape.pill),
       side: destructive
           ? WidgetStateProperty.resolveWith(
               (s) => BorderSide(
@@ -230,8 +239,12 @@ enum ContrastIconButtonVariant {
   /// Solid [ContrastColors.action] container. A primary icon action.
   filled,
 
-  /// Hairline outline. Secondary icon actions, quantity steppers.
+  /// Hairline outline. Secondary icon actions, pagination.
   outlined,
+
+  /// A 40dp [ContrastColors.surface] disc with a hairline rim, inside the
+  /// 48dp target. Top-bar back and actions, and buttons on media.
+  surface,
 }
 
 /// An icon-only action with a required [semanticLabel] (shown as a tooltip).
@@ -260,7 +273,7 @@ class ContrastIconButton extends StatelessWidget {
   });
 
   /// The glyph.
-  final IconData icon;
+  final ContrastIconData icon;
 
   /// What it does, as a verb ("Close", "Add to favourites").
   final String semanticLabel;
@@ -275,7 +288,7 @@ class ContrastIconButton extends StatelessWidget {
   final bool? selected;
 
   /// The glyph while [selected] (e.g. a filled heart).
-  final IconData? selectedIcon;
+  final ContrastIconData? selectedIcon;
 
   /// An optional focus node.
   final FocusNode? focusNode;
@@ -283,11 +296,11 @@ class ContrastIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final glyph = Icon(icon);
-    final sel = selectedIcon == null ? null : Icon(selectedIcon);
+    final glyph = ContrastIcon(icon);
+    final sel = selectedIcon == null ? null : ContrastIcon(selectedIcon!);
     return ContrastFocusHost(
       focusNode: focusNode,
-      shape: const CircleBorder(),
+      shape: ContrastShape.circle,
       builder: (context, node) => switch (variant) {
         ContrastIconButtonVariant.standard => IconButton(
           icon: glyph,
@@ -316,6 +329,26 @@ class ContrastIconButton extends StatelessWidget {
                   : c.onAction,
             ),
             overlayColor: ContrastTheme.stateLayer(c.onAction),
+          ),
+        ),
+        ContrastIconButtonVariant.surface => IconButton(
+          icon: glyph,
+          selectedIcon: sel,
+          isSelected: selected,
+          tooltip: semanticLabel,
+          onPressed: onPressed,
+          focusNode: node,
+          style: ButtonStyle(
+            fixedSize: const WidgetStatePropertyAll(
+              Size.square(ContrastSize.iconButton),
+            ),
+            minimumSize: const WidgetStatePropertyAll(
+              Size.square(ContrastSize.iconButton),
+            ),
+            padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+            tapTargetSize: MaterialTapTargetSize.padded,
+            backgroundColor: WidgetStatePropertyAll(c.surface),
+            side: WidgetStatePropertyAll(BorderSide(color: c.borderSubtle)),
           ),
         ),
         ContrastIconButtonVariant.outlined => IconButton.outlined(

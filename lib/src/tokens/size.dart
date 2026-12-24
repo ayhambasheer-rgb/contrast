@@ -11,14 +11,20 @@ abstract final class ContrastSize {
   /// The minimum touch target as a [Size].
   static const Size minTouchSize = Size.square(minTouch);
 
-  /// 36 — the visual height of a small button (its hit area stays 48).
+  /// 36 — the visual height of a small button and a chip (its hit area
+  /// stays 48).
   static const double controlSm = 36;
 
   /// 48 — the default height of buttons, fields and list rows.
   static const double controlMd = 48;
 
-  /// 56 — the large button height (primary, bottom-of-screen actions).
+  /// 56 — the large button height (primary, bottom-of-screen actions),
+  /// and the height of text and search fields.
   static const double controlLg = 56;
+
+  /// 40 — the visible disc of an icon button and of top-bar actions; the
+  /// hit area around it stays [minTouch].
+  static const double iconButton = 40;
 
   /// 16 — inline icons in small text, badges.
   static const double iconXs = 16;
@@ -50,11 +56,24 @@ abstract final class ContrastSize {
   /// 20 — the selection box of checkboxes and radios.
   static const double selectionBox = 20;
 
-  /// 56 — the top bar height.
-  static const double topBar = 56;
+  /// 64 — the top bar height (48dp targets with 8dp above and below).
+  static const double topBar = 64;
 
-  /// 72 — the bottom navigation bar height (icon + label).
+  /// 72 — the docked bottom navigation bar height (icon + label).
   static const double bottomNav = 72;
+
+  /// 64 — the height of the floating navigation island (the default
+  /// bottom navigation).
+  static const double navIsland = 64;
+
+  /// 208 — the default height of a carousel's media.
+  static const double carousel = 208;
+
+  /// 8 — the height of a page dot (and the width of an inactive one).
+  static const double pageDot = 8;
+
+  /// 24 — the width of the current page dot (an elongated pill).
+  static const double pageDotActive = 24;
 
   /// 80 — the navigation rail width.
   static const double rail = 80;
@@ -83,6 +102,7 @@ abstract final class ContrastSize {
     'controlSm': controlSm,
     'controlMd': controlMd,
     'controlLg': controlLg,
+    'iconButton': iconButton,
     'iconXs': iconXs,
     'iconSm': iconSm,
     'iconMd': iconMd,
@@ -95,6 +115,10 @@ abstract final class ContrastSize {
     'selectionBox': selectionBox,
     'topBar': topBar,
     'bottomNav': bottomNav,
+    'navIsland': navIsland,
+    'carousel': carousel,
+    'pageDot': pageDot,
+    'pageDotActive': pageDotActive,
     'rail': rail,
     'progressTrack': progressTrack,
     'badge': badge,

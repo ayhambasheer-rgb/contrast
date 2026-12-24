@@ -87,11 +87,12 @@ class ContrastTable extends StatelessWidget {
     final c = context.colors;
     return DecoratedBox(
       decoration: BoxDecoration(
+        color: c.surface,
         border: Border.all(color: c.borderSubtle),
-        borderRadius: ContrastRadius.mdAll,
+        borderRadius: ContrastRadius.menuAll,
       ),
       child: ClipRRect(
-        borderRadius: ContrastRadius.mdAll,
+        borderRadius: ContrastRadius.menuAll,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: DataTable(

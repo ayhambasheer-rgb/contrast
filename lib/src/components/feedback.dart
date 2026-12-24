@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundations/icons.dart';
+import '../foundations/surface.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
 import 'buttons.dart';
@@ -18,7 +19,7 @@ import 'buttons.dart';
 /// solid 4dp leading bar and a bold title. Errors are announced politely
 /// as a live region.
 ///
-/// Tokens: [ContrastRadius.lg], [ContrastStroke.hairline],
+/// Tokens: [ContrastRadius.container], [ContrastStroke.hairline],
 /// [ContrastStroke.strong], [ContrastStroke.bar], [ContrastSpace.lg].
 class ContrastNotice extends StatelessWidget {
   /// A notice with a [status] and a [message].
@@ -68,7 +69,7 @@ class ContrastNotice extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsetsDirectional.only(top: ContrastSpace.xxs),
-            child: Icon(
+            child: ContrastIcon(
               status.icon,
               color: c.status,
               size: ContrastSize.iconMd,
@@ -127,7 +128,7 @@ class ContrastNotice extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: ContrastRadius.lgAll,
+          borderRadius: ContrastRadius.containerAll,
           border: Border.all(
             color: strong ? c.borderSelected : c.borderStrong,
             width: strong ? ContrastStroke.strong : ContrastStroke.hairline,
@@ -160,10 +161,12 @@ class ContrastNotice extends StatelessWidget {
 /// (toasts vanish).
 ///
 /// Anatomy: inverse surface, status icon, one line of text, optional single
-/// action (typically Undo). Duration 4s, 10s with an action; never for
-/// critical information.
+/// action (typically Undo). Shape: [ContrastRadius.toast] — exactly a pill
+/// at one line, a rounded rectangle (not a blob) when the message wraps at
+/// large text sizes. Duration 4s, 10s with an action; never for critical
+/// information.
 ///
-/// Tokens: [ContrastColors.surfaceInverse], [ContrastRadius.lg],
+/// Tokens: [ContrastColors.surfaceInverse], [ContrastRadius.toast],
 /// [ContrastElevation.floating].
 abstract final class ContrastToast {
   /// Shows a toast reading [message].
@@ -191,7 +194,7 @@ abstract final class ContrastToast {
           child: Row(
             children: [
               if (status != null) ...[
-                Icon(
+                ContrastIcon(
                   status.icon,
                   color: c.onSurfaceInverse,
                   size: ContrastSize.iconSm,
@@ -221,11 +224,15 @@ abstract final class ContrastToast {
 /// inline (use [ContrastNotice]), long forms (use a page or
 /// [ContrastBottomSheet]), or success messages (use [ContrastToast]).
 ///
-/// Anatomy: [title] (a question or statement), [message] (consequence),
-/// actions at the end: a secondary dismiss and one primary (or destructive)
-/// confirm whose label repeats the verb ("Delete", not "OK").
+/// Anatomy: a 28dp-corner surface ([ContrastRadius.dialog]); [title] in
+/// headline-small (a question or statement), [message] (the consequence),
+/// actions at the end: a tertiary pill to dismiss and one confirm pill
+/// whose label repeats the verb ("Delete", not "OK"). The confirm is the
+/// primary pill — except for destructive actions, where it is the
+/// destructive pill (secondary style, 2dp strong rim, warning icon), never
+/// the filled primary.
 ///
-/// Tokens: [ContrastRadius.xl], [ContrastColors.surface],
+/// Tokens: [ContrastRadius.dialog], [ContrastColors.surface],
 /// [ContrastColors.scrim], [ContrastSize.maxDialogWidth].
 class ContrastDialog extends StatelessWidget {
   /// A dialog with a title, message and actions.
@@ -251,7 +258,7 @@ class ContrastDialog extends StatelessWidget {
   final List<Widget> actions;
 
   /// An optional icon above the title (e.g. [ContrastIcons.warning]).
-  final IconData? icon;
+  final ContrastIconData? icon;
 
   /// Asks the user to confirm; resolves true on confirm, false otherwise.
   static Future<bool> confirm(
@@ -262,8 +269,8 @@ class ContrastDialog extends StatelessWidget {
     String cancelLabel = 'Cancel',
   }) => _show(context, title, message, confirmLabel, cancelLabel, false);
 
-  /// Asks the user to confirm an irreversible action. The confirm button is
-  /// destructive and the title carries the warning icon.
+  /// Asks the user to confirm an irreversible action. The confirm is the
+  /// destructive pill (2dp rim, warning icon), not the filled primary.
   static Future<bool> destructive(
     BuildContext context, {
     required String title,
@@ -285,15 +292,15 @@ class ContrastDialog extends StatelessWidget {
       builder: (context) => ContrastDialog(
         title: title,
         message: message,
-        icon: destructive ? ContrastIcons.warning : null,
         actions: [
           ContrastButton(
             label: cancelLabel,
-            variant: ContrastButtonVariant.secondary,
+            variant: ContrastButtonVariant.tertiary,
             onPressed: () => Navigator.of(context).pop(false),
           ),
           ContrastButton(
             label: confirmLabel,
+            icon: destructive ? ContrastIcons.warning : null,
             variant: destructive
                 ? ContrastButtonVariant.destructive
                 : ContrastButtonVariant.primary,
@@ -309,7 +316,13 @@ class ContrastDialog extends StatelessWidget {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: ContrastSize.maxDialogWidth),
     child: AlertDialog(
-      icon: icon == null ? null : Icon(icon, size: ContrastSize.iconLg),
+      icon: icon == null
+          ? null
+          : ContrastIcon(
+              icon!,
+              size: ContrastSize.iconLg,
+              color: context.colors.status,
+            ),
       iconColor: context.colors.status,
       title: Text(title),
       scrollable: true,
@@ -325,7 +338,8 @@ class ContrastDialog extends StatelessWidget {
             ),
       actionsOverflowDirection: VerticalDirection.up,
       actionsOverflowButtonSpacing: ContrastSpace.sm,
-      actionsPadding: const EdgeInsets.fromLTRB(
+      actionsAlignment: MainAxisAlignment.end,
+      actionsPadding: const EdgeInsetsDirectional.fromSTEB(
         ContrastSpace.xl,
         0,
         ContrastSpace.xl,
@@ -342,29 +356,75 @@ class ContrastDialog extends StatelessWidget {
 /// pick an option, a short form). Don't use for: critical decisions (use
 /// [ContrastDialog]) or long flows (use a page).
 ///
-/// Anatomy: drag handle, [title] with a close button, scrollable content,
-/// optional sticky actions. Dismiss by swipe, scrim tap, close or back.
+/// Anatomy: 28dp top corners ([ContrastRadius.sheet]), a pill drag handle,
+/// a header with the title on the start side and a close button on the end
+/// side, content that hugs its height up to [maxHeightFactor] of the screen
+/// and scrolls inside beyond that, and optional sticky [actions] above a
+/// hairline. Dismiss by drag, scrim tap, close, Escape or back. Respects
+/// the keyboard inset and the bottom safe area.
 ///
-/// Tokens: [ContrastRadius.sheet], [ContrastColors.surface],
-/// [ContrastColors.scrim], [ContrastSpace.xl].
+/// Tokens: [ContrastRadius.sheet], [ContrastColors.surface] (or
+/// [ContrastColors.canvas] with `canvas: true`), [ContrastColors.scrim],
+/// [ContrastSpace.lg].
 abstract final class ContrastBottomSheet {
+  /// The share of the screen height a sheet grows to before it scrolls.
+  static const double maxHeightFactor = 0.85;
+
   /// Shows a modal sheet; resolves with the value it is popped with.
+  /// [canvas] draws the sheet in the grey canvas colour so white rows and
+  /// cards read on it (fields inside flip to a white fill).
   static Future<T?> show<T>(
     BuildContext context, {
     required String title,
     required Widget child,
     List<Widget> actions = const [],
+    bool canvas = false,
   }) => showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (context) =>
-        ContrastSheet(title: title, actions: actions, child: child),
+    showDragHandle: false,
+    backgroundColor: canvas ? context.colors.canvas : context.colors.surface,
+    builder: (context) => ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * maxHeightFactor,
+      ),
+      child: ContrastSheet(
+        title: title,
+        actions: actions,
+        canvas: canvas,
+        child: child,
+      ),
+    ),
   );
 }
 
-/// The body of a [ContrastBottomSheet]: title row, content and actions.
-/// Use directly to embed a sheet layout (e.g. in a side panel).
+/// The pill drag handle at the top of a sheet.
+class ContrastSheetHandle extends StatelessWidget {
+  /// A drag handle.
+  const ContrastSheetHandle({super.key});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: ContrastSpace.md),
+      child: Center(
+        child: Container(
+          width: ContrastSpace.xxl,
+          height: ContrastSpace.xs,
+          decoration: ShapeDecoration(
+            color: context.colors.borderStrong,
+            shape: ContrastShape.pill,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The body of a [ContrastBottomSheet]: handle, header, scrolling content
+/// and sticky actions. Use directly to embed a sheet layout (e.g. in a side
+/// panel).
 class ContrastSheet extends StatelessWidget {
   /// A sheet body.
   const ContrastSheet({
@@ -372,72 +432,115 @@ class ContrastSheet extends StatelessWidget {
     required this.title,
     required this.child,
     this.actions = const [],
+    this.canvas = false,
+    this.showHandle = true,
   });
 
   /// The title.
   final String title;
 
-  /// The content.
+  /// The content. It hugs its height and scrolls when taller than the
+  /// space the sheet may take.
   final Widget child;
 
-  /// Actions pinned under the content, full width.
+  /// Actions pinned under the content, full width, the primary first.
   final List<Widget> actions;
+
+  /// Whether the sheet sits on the canvas colour (fields flip to white).
+  final bool canvas;
+
+  /// Whether to draw the drag handle.
+  final bool showHandle;
 
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.of(context).canPop();
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              ContrastSpace.xl,
-              0,
-              ContrastSpace.sm,
-              ContrastSpace.sm,
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return ContrastSurfaceScope(
+      filled: canvas,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (showHandle) const ContrastSheetHandle(),
+            Padding(
+              // Start/end: in RTL the title sits on the 16dp start edge and
+              // the close button on the end edge.
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                ContrastSpace.lg,
+                0,
+                ContrastSpace.xs,
+                ContrastSpace.sm,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: ContrastSize.minTouch,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title,
+                          style: context.type.titleLarge.emphasized,
+                        ),
+                      ),
+                    ),
+                    if (canPop)
+                      ContrastIconButton(
+                        icon: ContrastIcons.close,
+                        semanticLabel: 'Close',
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                  ],
+                ),
+              ),
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(title, style: context.type.titleLarge),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  ContrastSpace.lg,
+                  0,
+                  ContrastSpace.lg,
+                  actions.isEmpty
+                      ? ContrastSpace.xl + bottom
+                      : ContrastSpace.lg,
+                ),
+                child: child,
+              ),
+            ),
+            if (actions.isNotEmpty)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: context.colors.borderSubtle),
                   ),
                 ),
-                if (canPop)
-                  ContrastIconButton(
-                    icon: ContrastIcons.close,
-                    semanticLabel: 'Close',
-                    onPressed: () => Navigator.of(context).maybePop(),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    ContrastSpace.lg,
+                    ContrastSpace.md,
+                    ContrastSpace.lg,
+                    ContrastSpace.md + bottom,
                   ),
-              ],
-            ),
-          ),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: ContrastSpace.xl),
-              child: child,
-            ),
-          ),
-          if (actions.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.all(ContrastSpace.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < actions.length; i++) ...[
-                    if (i > 0) ContrastSpace.gapSm,
-                    actions[i],
-                  ],
-                ],
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < actions.length; i++) ...[
+                        if (i > 0) ContrastSpace.gapSm,
+                        actions[i],
+                      ],
+                    ],
+                  ),
+                ),
               ),
-            )
-          else
-            ContrastSpace.gapXl,
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -627,7 +730,7 @@ enum ContrastEmptyKind {
   const ContrastEmptyKind(this.icon);
 
   /// The default icon.
-  final IconData icon;
+  final ContrastIconData icon;
 }
 
 /// A centred message for empty, error, offline and no-results screens.
@@ -662,7 +765,7 @@ class ContrastEmptyState extends StatelessWidget {
   final ContrastEmptyKind kind;
 
   /// A custom icon.
-  final IconData? icon;
+  final ContrastIconData? icon;
 
   /// The single action label.
   final String? actionLabel;
@@ -684,7 +787,7 @@ class ContrastEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            ContrastIcon(
               icon ?? kind.icon,
               size: ContrastSize.iconXl,
               color: c.textPrimary,
@@ -731,7 +834,10 @@ class ContrastEmptyState extends StatelessWidget {
 /// [ContrastIconButton]) and abbreviations. Don't use for: essential
 /// information or instructions (they are hidden on touch devices).
 ///
-/// Tokens: [ContrastColors.surfaceInverse], [ContrastRadius.md],
+/// Shape: [ContrastRadius.tooltip] — a pill at one line, a rounded
+/// rectangle when it wraps.
+///
+/// Tokens: [ContrastColors.surfaceInverse], [ContrastRadius.tooltip],
 /// [ContrastTypography.bodySmall].
 class ContrastTooltip extends StatelessWidget {
   /// A tooltip reading [message] on [child].

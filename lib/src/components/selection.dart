@@ -86,7 +86,7 @@ class ContrastCheckbox extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(
+                ContrastIcon(
                   ContrastIcons.error,
                   size: ContrastSize.iconXs,
                   color: c.status,
@@ -130,7 +130,7 @@ class ContrastOption<T> {
   final String? description;
 
   /// Optional icon (segmented controls only).
-  final IconData? icon;
+  final ContrastIconData? icon;
 
   /// Whether this option can be chosen.
   final bool enabled;
@@ -218,12 +218,14 @@ class ContrastRadioGroup<T> extends StatelessWidget {
 /// mode). Don't use for: choices confirmed later with a Save button (use
 /// [ContrastCheckbox]).
 ///
-/// States: off (outlined track, grey thumb), on (solid
-/// [ContrastColors.selected] track, thumb with a check mark — on is never
-/// shown by fill alone), disabled, focused.
+/// Anatomy: a 52 × 32dp pill track at the row's end. States: off (2dp
+/// outlined track, small grey thumb at the start), on (solid
+/// [ContrastColors.selected] track, a larger thumb at the end carrying a
+/// Hugeicons check — on is never shown by fill alone), disabled, focused.
+/// The thumb moves to the start/end, so it mirrors in RTL.
 ///
 /// Tokens: [ContrastColors.selected], [ContrastStroke.strong],
-/// [ContrastSize.minTouch].
+/// [ContrastRadius.control], [ContrastSize.minTouch].
 class ContrastSwitch extends StatelessWidget {
   /// A switch row reading [label].
   const ContrastSwitch({
@@ -247,13 +249,98 @@ class ContrastSwitch extends StatelessWidget {
   final String? description;
 
   @override
-  Widget build(BuildContext context) => SwitchListTile(
-    value: value,
-    onChanged: onChanged,
-    contentPadding: EdgeInsets.zero,
-    title: Text(label),
-    subtitle: _subtitle(context, description),
-  );
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return MergeSemantics(
+      child: Semantics(
+        toggled: value,
+        enabled: change != null,
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          enabled: change != null,
+          title: Text(label),
+          subtitle: _subtitle(context, description),
+          trailing: _SwitchTrack(value: value, enabled: change != null),
+          onTap: change == null ? null : () => change(!value),
+        ),
+      ),
+    );
+  }
+}
+
+/// The pill track and thumb of [ContrastSwitch].
+class _SwitchTrack extends StatelessWidget {
+  const _SwitchTrack({required this.value, required this.enabled});
+
+  final bool value;
+  final bool enabled;
+
+  static const double _width = 52;
+  static const double _height = 32;
+  static const double _thumbOn = ContrastSpace.xl;
+  static const double _thumbOff = ContrastSpace.lg;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final duration = ContrastMotion.of(context, ContrastMotion.normal);
+    final track = !enabled
+        ? (value ? c.actionDisabled : c.surface)
+        : value
+        ? c.selected
+        : c.surface;
+    final rim = !enabled
+        ? c.borderDisabled
+        : value
+        ? c.selected
+        : c.borderStrong;
+    final thumb = !enabled
+        ? (value ? c.onActionDisabled : c.borderDisabled)
+        : value
+        ? c.onSelected
+        : c.borderStrong;
+    final size = value ? _thumbOn : _thumbOff;
+    return ExcludeSemantics(
+      child: AnimatedContainer(
+        duration: duration,
+        curve: ContrastMotion.standard,
+        width: _width,
+        height: _height,
+        padding: const EdgeInsets.all(ContrastSpace.xs),
+        decoration: ShapeDecoration(
+          color: track,
+          shape: StadiumBorder(
+            side: BorderSide(color: rim, width: ContrastStroke.strong),
+          ),
+        ),
+        child: AnimatedAlign(
+          duration: duration,
+          curve: ContrastMotion.standard,
+          alignment: value
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
+          child: AnimatedContainer(
+            duration: duration,
+            curve: ContrastMotion.standard,
+            width: size,
+            height: size,
+            alignment: Alignment.center,
+            decoration: ShapeDecoration(
+              color: thumb,
+              shape: ContrastShape.circle,
+            ),
+            child: value
+                ? ContrastIcon(
+                    ContrastIcons.check,
+                    size: ContrastSize.iconXs,
+                    color: enabled ? c.selected : c.actionDisabled,
+                  )
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The behaviour of a [ContrastChip].
@@ -278,7 +365,10 @@ enum ContrastChipKind {
 /// [ContrastColors.selected] fill, white label, check mark), disabled,
 /// focused, pressed.
 ///
-/// Tokens: [ContrastRadius.md], [ContrastColors.selected],
+/// Anatomy: a pill ([ContrastShape.pill]) with an optional icon and the
+/// label; input chips end in a remove button.
+///
+/// Tokens: [ContrastRadius.control], [ContrastColors.selected],
 /// [ContrastTypography.labelMedium], [ContrastSize.minTouch] (hit area).
 class ContrastChip extends StatelessWidget {
   /// A chip reading [label].
@@ -308,7 +398,7 @@ class ContrastChip extends StatelessWidget {
   final VoidCallback? onDeleted;
 
   /// An optional leading icon (unselected state).
-  final IconData? icon;
+  final ContrastIconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -318,7 +408,7 @@ class ContrastChip extends StatelessWidget {
     );
     final avatar = icon == null || selected
         ? null
-        : Icon(icon, size: ContrastSize.iconSm, color: c.textPrimary);
+        : ContrastIcon(icon!, size: ContrastSize.iconSm, color: c.textPrimary);
     return switch (kind) {
       ContrastChipKind.filter => FilterChip(
         label: Text(label),
@@ -340,7 +430,11 @@ class ContrastChip extends StatelessWidget {
         selected: selected,
         onSelected: onSelected,
         onDeleted: onDeleted,
-        deleteIcon: const Icon(ContrastIcons.close, size: ContrastSize.iconXs),
+        deleteIcon: ContrastIcon(
+          ContrastIcons.close,
+          size: ContrastSize.iconXs,
+          color: selected ? c.onSelected : c.textPrimary,
+        ),
         deleteButtonTooltipMessage: 'Remove $label',
         avatar: avatar,
       ),
@@ -348,17 +442,25 @@ class ContrastChip extends StatelessWidget {
   }
 }
 
-/// A row of 2–4 connected segments; exactly one is selected.
+/// A pill track of 2–4 segments; exactly one is selected.
 ///
 /// Use for: switching a view or mode in place (List / Map, Day / Week /
-/// Month). Don't use for: navigation between pages (use [ContrastTabBar]
-/// or [ContrastBottomNav]) or form answers (use [ContrastRadioGroup]).
+/// Month, Upcoming / Past). Don't use for: navigation between pages (use
+/// [ContrastBottomNav]) or form answers (use [ContrastRadioGroup]).
 ///
-/// States: unselected (outline), selected (solid [ContrastColors.selected],
-/// bold label), disabled, focused.
+/// Anatomy: a 48dp [ContrastColors.surface] pill track with a hairline rim
+/// (it matches the white cards around it on the canvas and on sheets); the
+/// selected segment is a solid [ContrastColors.selected] pill inset 4dp,
+/// which slides to the chosen segment (instant under reduce motion).
+/// States: unselected ([ContrastColors.textPrimary], medium), selected
+/// (bold [ContrastColors.onSelected] label on the pill), disabled, focused
+/// (ring following the track), pressed (pill ink). Each segment's hit area
+/// spans the full 48dp height. Labels stay on one line and ellipsize.
 ///
-/// Tokens: [ContrastColors.selected], [ContrastRadius.md],
-/// [ContrastTypography.labelMedium].
+/// Tokens: [ContrastColors.selected], [ContrastColors.surface],
+/// [ContrastColors.borderSubtle], [ContrastRadius.control],
+/// [ContrastTypography.labelLarge], [ContrastSize.minTouch],
+/// [ContrastMotion.normal].
 class ContrastSegmentedControl<T> extends StatelessWidget {
   /// A segmented control over [segments].
   const ContrastSegmentedControl({
@@ -378,36 +480,125 @@ class ContrastSegmentedControl<T> extends StatelessWidget {
   /// Called with the new value. Null disables the control.
   final ValueChanged<T>? onChanged;
 
-  /// Whether to fill the available width.
+  /// Whether to fill the available width (otherwise 96dp per segment).
   final bool expand;
 
   @override
   Widget build(BuildContext context) {
-    final control = SegmentedButton<T>(
-      showSelectedIcon: false,
-      segments: [
-        for (final s in segments)
-          ButtonSegment<T>(
-            value: s.value,
-            enabled: s.enabled,
-            icon: s.icon == null ? null : Icon(s.icon),
-            label: Text(
-              s.label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: s.value == selected
-                  ? const TextStyle(fontWeight: ContrastWeight.bold)
-                  : null,
+    final c = context.colors;
+    final change = onChanged;
+    final n = segments.length;
+    final index = segments.indexWhere((s) => s.value == selected);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final step = n == 1 ? 0.0 : 2 / (n - 1);
+    final x = -1 + step * (index < 0 ? 0 : index);
+    const inset = ContrastSpace.xs + ContrastStroke.hairline;
+    final control = Container(
+      height: ContrastSize.minTouch,
+      decoration: ShapeDecoration(color: c.surface, shape: ContrastShape.pill),
+      // The rim is drawn over the track so every segment's hit area spans
+      // the full height; only the pill is inset.
+      foregroundDecoration: ShapeDecoration(
+        shape: StadiumBorder(side: BorderSide(color: c.borderSubtle)),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (index >= 0)
+            Padding(
+              padding: const EdgeInsets.all(inset),
+              child: AnimatedAlign(
+                duration: ContrastMotion.of(context, ContrastMotion.normal),
+                curve: ContrastMotion.standard,
+                alignment: Alignment(rtl ? -x : x, 0),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / n,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: change == null ? c.actionDisabled : c.selected,
+                      shape: ContrastShape.pill,
+                    ),
+                  ),
+                ),
+              ),
             ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < n; i++)
+                Expanded(child: _segment(context, segments[i], i == index)),
+            ],
           ),
-      ],
-      selected: {selected},
-      onSelectionChanged: onChanged == null
-          ? null
-          : (set) => onChanged!(set.first),
+        ],
+      ),
     );
-    return expand ? SizedBox(width: double.infinity, child: control) : control;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: expand
+          ? control
+          : SizedBox(width: n * ContrastSize.minTouch * 2, child: control),
+    );
+  }
+
+  Widget _segment(BuildContext context, ContrastOption<T> s, bool on) {
+    final c = context.colors;
+    final change = onChanged;
+    final enabled = change != null && s.enabled;
+    final fg = !enabled
+        ? (on ? c.onActionDisabled : c.textDisabled)
+        : on
+        ? c.onSelected
+        : c.textPrimary;
+    return Semantics(
+      button: true,
+      selected: on,
+      enabled: enabled,
+      inMutuallyExclusiveGroup: true,
+      label: s.label,
+      excludeSemantics: true,
+      onTap: enabled ? () => change(s.value) : null,
+      child: InkWell(
+        customBorder: ContrastShape.pill,
+        overlayColor: ContrastTheme.stateLayer(
+          on ? c.onSelected : c.textPrimary,
+        ),
+        onTap: enabled
+            ? () {
+                if (!on) change(s.value);
+              }
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ContrastSpace.md),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (s.icon != null) ...[
+                ContrastIcon(s.icon!, size: ContrastSize.iconSm, color: fg),
+                ContrastSpace.gapXs,
+              ],
+              Flexible(
+                child: AnimatedDefaultTextStyle(
+                  duration: ContrastMotion.of(context, ContrastMotion.fast),
+                  style: context.type.labelLarge.copyWith(
+                    color: fg,
+                    fontWeight: on
+                        ? ContrastWeight.bold
+                        : ContrastWeight.medium,
+                  ),
+                  child: Text(
+                    s.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -417,12 +608,14 @@ class ContrastSegmentedControl<T> extends StatelessWidget {
 /// Don't use for: large or precise numbers (use a numeric
 /// [ContrastTextField]) or continuous values (use [ContrastSlider]).
 ///
-/// States: idle, at [min] (minus disabled), at [max] (plus disabled),
-/// disabled. Screen readers get an adjustable value with increase and
-/// decrease actions.
+/// Anatomy: one 48dp pill with a hairline rim holding minus, the value and
+/// plus (circular icon buttons). States: idle, at [min] (minus disabled),
+/// at [max] (plus disabled), disabled. Screen readers get an adjustable
+/// value with increase and decrease actions.
 ///
-/// Tokens: [ContrastSize.minTouch], [ContrastTypography.titleMedium]
-/// (tabular figures), [ContrastColors.borderStrong].
+/// Tokens: [ContrastSize.minTouch], [ContrastRadius.control],
+/// [ContrastTypography.titleMedium] (tabular figures),
+/// [ContrastColors.borderStrong].
 class ContrastQuantityStepper extends StatelessWidget {
   /// A stepper for [value] between [min] and [max].
   const ContrastQuantityStepper({
@@ -465,36 +658,48 @@ class ContrastQuantityStepper extends StatelessWidget {
       decreasedValue: canDec ? ContrastFormat.number(value - step) : null,
       onIncrease: canInc ? () => change(value + step) : null,
       onDecrease: canDec ? () => change(value - step) : null,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ContrastIconButton(
-            icon: ContrastIcons.remove,
-            semanticLabel: 'Decrease $semanticLabel',
-            variant: ContrastIconButtonVariant.outlined,
-            onPressed: canDec ? () => change(value - step) : null,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: context.colors.surface,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: change == null
+                  ? context.colors.borderDisabled
+                  : context.colors.borderStrong,
+            ),
           ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: ContrastSize.minTouch),
-            child: ExcludeSemantics(
-              child: Text(
-                ContrastFormat.number(value),
-                textAlign: TextAlign.center,
-                style: context.type.titleMedium.tabular.copyWith(
-                  color: change == null
-                      ? context.colors.textDisabled
-                      : context.colors.textPrimary,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ContrastIconButton(
+              icon: ContrastIcons.remove,
+              semanticLabel: 'Decrease $semanticLabel',
+              onPressed: canDec ? () => change(value - step) : null,
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(
+                minWidth: ContrastSize.minTouch,
+              ),
+              child: ExcludeSemantics(
+                child: Text(
+                  ContrastFormat.number(value),
+                  textAlign: TextAlign.center,
+                  style: context.type.titleMedium.tabular.copyWith(
+                    color: change == null
+                        ? context.colors.textDisabled
+                        : context.colors.textPrimary,
+                  ),
                 ),
               ),
             ),
-          ),
-          ContrastIconButton(
-            icon: ContrastIcons.add,
-            semanticLabel: 'Increase $semanticLabel',
-            variant: ContrastIconButtonVariant.outlined,
-            onPressed: canInc ? () => change(value + step) : null,
-          ),
-        ],
+            ContrastIconButton(
+              icon: ContrastIcons.add,
+              semanticLabel: 'Increase $semanticLabel',
+              onPressed: canInc ? () => change(value + step) : null,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -506,8 +711,9 @@ class ContrastQuantityStepper extends StatelessWidget {
 /// (volume, price range ceiling, radius). Don't use for: exact values (use
 /// a numeric field) or few discrete options (use [ContrastSegmentedControl]).
 ///
-/// Anatomy: [label] and the formatted current value above the track.
-/// States: idle, dragging (value bubble), disabled, focused (arrow keys).
+/// Anatomy: [label] and the formatted current value above a fully rounded
+/// 4dp track with a round thumb (the pill language). States: idle,
+/// dragging (pill value bubble), disabled, focused (arrow keys).
 ///
 /// Tokens: [ContrastColors.selected] (active track and thumb),
 /// [ContrastColors.borderSubtle] (inactive track),

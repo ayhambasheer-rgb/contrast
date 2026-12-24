@@ -64,8 +64,8 @@ abstract final class ContrastPalette {
 
 /// The semantic colour roles every Contrast component reads.
 ///
-/// Two complete sets ship: [light] (white canvas, black ink) and [dark]
-/// (black canvas, white ink). They are built from the same roles, so a
+/// Two complete sets ship: [light] (grey-50 canvas, white surfaces, black
+/// ink) and [dark] (black canvas, grey-900 surfaces, white ink). They are built from the same roles, so a
 /// component never asks which theme it is in.
 ///
 /// Hierarchy, state and status are expressed without hue:
@@ -110,10 +110,11 @@ class ContrastColors {
     required this.shadow,
   });
 
-  /// Light theme: white canvas, black ink.
+  /// Light theme: a grey-50 canvas with white surfaces (cards, sheets,
+  /// the navigation island) on it, black ink.
   static const ContrastColors light = ContrastColors(
     brightness: Brightness.light,
-    canvas: ContrastPalette.white,
+    canvas: ContrastPalette.grey50,
     surface: ContrastPalette.white,
     surfaceSunken: ContrastPalette.grey50,
     surfaceMuted: ContrastPalette.grey100,

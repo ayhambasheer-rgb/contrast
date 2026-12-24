@@ -1,4 +1,5 @@
 export 'buttons.dart';
+export 'carousel.dart';
 export 'containers.dart';
 export 'data.dart';
 export 'feedback.dart';

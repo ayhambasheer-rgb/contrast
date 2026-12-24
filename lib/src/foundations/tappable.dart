@@ -16,15 +16,17 @@ class ContrastFocusRing extends StatelessWidget {
     super.key,
     required this.visible,
     required this.child,
-    this.shape = const RoundedRectangleBorder(
-      borderRadius: ContrastRadius.mdAll,
-    ),
+    this.shape = ContrastShape.pill,
   });
 
   /// Whether the ring shows (keyboard / switch focus only, not touch).
   final bool visible;
 
-  /// The outline the ring follows, before the gap is added.
+  /// The outline the ring follows, before the gap is added. Pass the
+  /// control's own shape ([ContrastShape.pill] for controls, the card or
+  /// field shape for containers) so the ring follows it exactly: rounded
+  /// rectangles grow their radius by the gap, pills and circles stay pills
+  /// and circles.
   final ShapeBorder shape;
 
   /// The focused control.
@@ -50,13 +52,20 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const out = ContrastStroke.focusGap + ContrastStroke.focus / 2;
     final rect = (Offset.zero & size).inflate(out);
-    final ShapeBorder grown = shape is RoundedRectangleBorder
+    // Rounded rectangles grow their radius by the offset so the ring stays
+    // concentric; pills and circles are concentric by construction.
+    final s = shape;
+    final ShapeBorder grown = s is RoundedRectangleBorder
         ? RoundedRectangleBorder(
-            borderRadius: (shape as RoundedRectangleBorder).borderRadius.add(
+            borderRadius: s.borderRadius.add(
               const BorderRadius.all(Radius.circular(out)),
             ),
           )
-        : shape;
+        : s is StadiumBorder
+        ? const StadiumBorder()
+        : s is CircleBorder
+        ? const CircleBorder()
+        : s;
     canvas.drawPath(
       grown.getOuterPath(rect, textDirection: direction),
       Paint()
@@ -96,9 +105,7 @@ class ContrastTappable extends StatefulWidget {
     this.onTap,
     this.semanticLabel,
     this.selected,
-    this.focusShape = const RoundedRectangleBorder(
-      borderRadius: ContrastRadius.mdAll,
-    ),
+    this.focusShape = ContrastShape.menu,
     this.focusNode,
     this.autofocus = false,
   });
@@ -116,7 +123,9 @@ class ContrastTappable extends StatefulWidget {
   /// For toggles: announced as selected / not selected.
   final bool? selected;
 
-  /// The outline of the focus ring.
+  /// The outline of the focus ring: the mark's own shape
+  /// ([ContrastShape.pill] for pill marks, [ContrastShape.circle] for dots
+  /// and swatches, [ContrastShape.card] for cards).
   final ShapeBorder focusShape;
 
   /// An optional external focus node.
@@ -204,16 +213,15 @@ class ContrastFocusHost extends StatefulWidget {
   const ContrastFocusHost({
     super.key,
     required this.builder,
-    this.shape = const RoundedRectangleBorder(
-      borderRadius: ContrastRadius.mdAll,
-    ),
+    this.shape = ContrastShape.pill,
     this.focusNode,
   });
 
   /// Builds the control with the node it must use.
   final Widget Function(BuildContext context, FocusNode node) builder;
 
-  /// The outline the ring follows.
+  /// The outline the ring follows: the control's shape (a pill by
+  /// default, since every Contrast control is one).
   final ShapeBorder shape;
 
   /// An optional external node; otherwise one is created.

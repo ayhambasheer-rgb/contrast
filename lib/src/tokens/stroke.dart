@@ -16,7 +16,8 @@ abstract final class ContrastStroke {
   /// 2 — the gap between a control and its focus ring.
   static const double focusGap = 2;
 
-  /// 3 — the active tab / step underline.
+  /// 3 — reserved for underline indicators. Contrast tabs use a filled
+  /// pill instead; kept for products that need an underline.
   static const double indicator = 3;
 
   /// 4 — the solid leading bar of an error notice.
