@@ -27,12 +27,12 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v1.1.0        # a tag; or main
+      ref: main          # pin a commit hash for reproducible builds
   flutter_localizations:
     sdk: flutter
 ```
 
-Requires Flutter ≥ 3.35 / Dart ≥ 3.8. For a local checkout use `contrast: { path: ../contrast }`. Then `flutter pub get`. Import everything with `import 'package:contrast/contrast.dart';` (it re-exports `HugeIcons` for one-off glyphs).
+The repository is private, so `flutter pub get` needs Git access to it (a signed-in `gh auth setup-git`, a credential helper or SSH with `url: git@github.com:ayhambasheer-rgb/contrast.git`). Requires Flutter ≥ 3.35 / Dart ≥ 3.8. For a local checkout use `contrast: { path: ../contrast }`. Then `flutter pub get`. Import everything with `import 'package:contrast/contrast.dart';` (it re-exports `HugeIcons` for one-off glyphs).
 
 ## 2. Install this skill in another project
 
@@ -40,8 +40,10 @@ Requires Flutter ≥ 3.35 / Dart ≥ 3.8. For a local checkout use `contrast: { 
 
   ```sh
   mkdir -p .claude/skills/contrast-design-system
-  curl -fsSL https://raw.githubusercontent.com/ayhambasheer-rgb/contrast/v1.1.0/SKILL.md \
-    -o .claude/skills/contrast-design-system/SKILL.md
+  # The repository is private: use the GitHub CLI (signed in) to fetch the file.
+  gh api repos/ayhambasheer-rgb/contrast/contents/SKILL.md \
+    -H 'Accept: application/vnd.github.raw' \
+    > .claude/skills/contrast-design-system/SKILL.md
   ```
 
 - **All your projects:** put it in `~/.claude/skills/contrast-design-system/SKILL.md` instead.

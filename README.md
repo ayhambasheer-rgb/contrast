@@ -19,7 +19,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v1.1.0
+      ref: main          # pin a commit hash for reproducible builds
   flutter_localizations:
     sdk: flutter
 ```
@@ -179,8 +179,10 @@ Install it in another project (it links to the docs by absolute GitHub URL, so t
 
 ```sh
 mkdir -p .claude/skills/contrast-design-system
-curl -fsSL https://raw.githubusercontent.com/ayhambasheer-rgb/contrast/v1.1.0/SKILL.md \
-  -o .claude/skills/contrast-design-system/SKILL.md
+# The repository is private: use the GitHub CLI (signed in) to fetch the file.
+gh api repos/ayhambasheer-rgb/contrast/contents/SKILL.md \
+  -H 'Accept: application/vnd.github.raw' \
+  > .claude/skills/contrast-design-system/SKILL.md
 ```
 
 Use `~/.claude/skills/contrast-design-system/SKILL.md` to make it available in all your projects. For offline use, copy `docs/GUIDELINES.md`, `TOKENS.md` and `COMPONENTS.md` into a `references/` folder next to it and point its three doc links there.
