@@ -2,6 +2,68 @@
 
 A monotone baseline design system for Flutter mobile apps. Black, white and a neutral grey ramp — nothing else. Contrast gives any product a clean, accessible, right-to-left-ready starting point that it can extend without breaking.
 
+## Use with Claude Code
+
+Contrast ships as a **Claude Code plugin** — a workbench that teaches Claude the system, checks every Dart file it writes, and generates screens that already follow the rules. Install it inside Claude Code with two commands:
+
+```text
+/plugin marketplace add ayhambasheer-rgb/contrast
+/plugin install contrast@contrast
+```
+
+(Or in one step: `/plugin install contrast --marketplace ayhambasheer-rgb/contrast`. From a shell: `claude plugin marketplace add ayhambasheer-rgb/contrast && claude plugin install contrast@contrast`.) Run `/reload-plugins` if Claude Code asks. Private fork? The same commands work with your fork's `owner/repo` once `git clone` of it works on your machine (SSH key or a credential helper such as `gh auth setup-git`).
+
+### What you get
+
+| Part | What it does |
+|---|---|
+| **Skill** `contrast-design-system` | Loads automatically for Flutter UI work. A lean core (rules, a picker for all 64 components, token cheat sheet, checklist) plus references Claude opens only when needed: 13 screen templates, 13 recipes (states, segmented control, filters sheet, reviews, tickets, confirm/undo …), Arabic/RTL, theming, anti-patterns, troubleshooting, and the full GUIDELINES, TOKENS and COMPONENTS docs. Every code block compiles and is tested. |
+| **Guardrail hook** | After every `Write`/`Edit` of a `.dart` file in an app that depends on Contrast, runs `contrast:check` on it (~0.1 s) and feeds violations — Material icons, hues, raw spacing/radii/fonts, left/right, unlabelled tap targets, fixed heights around text, a second primary button … — back to Claude with the fix, so they are corrected before you see them. |
+| **Commands** | `/contrast:setup` (dependency, themes, Arabic/RTL locales, island shell) · `/contrast:screen <type> <Name>` (home, list, detail, form, settings, checkout, sign-in, onboarding, search, profile, chat, empty — with all states and a test) · `/contrast:component <Name>` · `/contrast:audit [path]` · `/contrast:fix [path]` · `/contrast:states <screen>` · `/contrast:rtl [path]` |
+| **Reviewer agent** `contrast-ui-reviewer` | A read-only UI/UX reviewer for what a linter cannot see: hierarchy, one primary action, loading/empty/error/offline states, copy and tone, accessibility, RTL, 48dp targets, text scaling, destructive safety, navigation. Returns `file:line` findings with fixes, prioritised P0–P2. |
+| **Starter app** | `plugin/templates/starter_app`: a three-tab island app (Home, Orders with every state, Account) in light/dark and English/Arabic, with a widget test. |
+
+### 60-second quick start
+
+1. In an empty folder (or an existing Flutter app), start `claude` and run `/contrast:setup`. It adds the dependency, wraps `MaterialApp` in the Contrast themes with Arabic/RTL locales, sets up the island shell and runs the checker.
+2. `/contrast:screen list Orders` — a searchable list with skeleton, empty, error and offline states and a widget test that pumps it in LTR/RTL at 200% text.
+3. Ask for features in plain words (“add a checkout with a promo code”); the skill picks the components and the hook keeps the code on-system.
+4. `/contrast:audit` before you ship.
+
+### Update, disable, uninstall
+
+- **Update:** `/plugin` → *Marketplaces* → `contrast` → *Update marketplace* (or turn on auto-update there); from a shell `claude plugin update contrast@contrast`. Then `/reload-plugins`.
+- **Turn off just the hook:** set `CONTRAST_HOOK=off` in the environment (e.g. `"env": { "CONTRAST_HOOK": "off" }` in `.claude/settings.json`); `CONTRAST_HOOK=errors` reports errors only. To pause all hooks, `"disableAllHooks": true`.
+- **Disable / uninstall:** `/plugin disable contrast@contrast` / `/plugin uninstall contrast@contrast`, or `claude plugin uninstall contrast@contrast`; remove the marketplace with `/plugin marketplace remove contrast`.
+
+### Guardrails in CI
+
+The checker is a plain Dart CLI in the package, so it runs anywhere the package is a dependency:
+
+```sh
+dart run contrast:check lib              # exit 1 on errors
+dart run contrast:check --json lib       # machine-readable
+dart run contrast:check --list-rules     # the 19 rules
+```
+
+Add it after `flutter analyze` in your pipeline, for example in GitHub Actions:
+
+```yaml
+- run: flutter pub get
+- run: flutter analyze
+- run: dart run contrast:check lib
+- run: flutter test
+```
+
+This repository runs the same gates on itself in [`.github/workflows/contrast-check.yml`](.github/workflows/contrast-check.yml). Suppress a finding only with a reason: `// contrast-ignore: rule-id — why` (line) or `// contrast-ignore-file: rule-id — why` (file).
+
+### Without Claude Code
+
+The skill is plain Markdown: copy `plugin/skills/contrast-design-system/` into `.claude/skills/` (or any agent's skills folder), and use the checker directly.
+
+## Highlights
+
+
 - **Monotone by construction.** Hierarchy by weight and space; state by fill and stroke; status by icon and words. No hue anywhere.
 - **Accessible.** Every text pair meets WCAG 2.2 AA (most exceed 7:1), every control boundary 3:1, every target 48dp, a 2dp focus ring with a 2dp gap, reduce-motion support. Checked by tests.
 - **Multilingual.** Directional layouts that mirror in RTL, line heights ≥ 1.4 for tall scripts, bidi-safe number and currency formatting, 200% text scale tested.
@@ -10,7 +72,7 @@ A monotone baseline design system for Flutter mobile apps. Black, white and a ne
 - **Hugeicons.** Stroke-rounded icons named by meaning (`ContrastIcons`), drawn with `ContrastIcon`: token sizes, one stroke weight, RTL mirroring. No Material glyphs.
 - **Floating island navigation, Safeer-style headers and a hero carousel** out of the box; reviews, tickets and passes, messaging and checkout components for real products.
 - **Light and dark** from the same semantic roles: a grey canvas with white cards in light, black with grey-900 surfaces in dark.
-- **64 components**, 172 tokens, 786 tests, a web gallery, comprehensive guidelines and a Claude Code skill whose every snippet is compile-checked.
+- **64 components**, 172 tokens, 848 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
 
 ## Install
 
@@ -24,7 +86,7 @@ dependencies:
     sdk: flutter
 ```
 
-Requires Flutter ≥ 3.35 (for `RadioGroup`) / Dart ≥ 3.8. Built and tested on Flutter 3.50.
+Requires Flutter ≥ 3.35 (for `RadioGroup`) / Dart ≥ 3.8. Built and tested on Flutter 3.50. Pin `ref:` to a tag or commit for reproducible builds. Starting a new app? Copy [`plugin/templates/starter_app`](plugin/templates/starter_app) (see its README) or run `/contrast:setup`.
 
 ## Quick start
 
@@ -114,7 +176,9 @@ lib/
                        tickets, messaging, content
 test/                  theme, contrast ratios, tokens, foundations, every
                        component in LTR/RTL × text scale 1.0/2.0, a11y guidelines,
-                       every SKILL.md snippet (skill_recipes_test.dart)
+                       every skill snippet (skill_recipes_test.dart), the
+                       checker rules (check_test.dart, fixtures/)
+bin/check.dart         the guardrail checker CLI (dart run contrast:check)
 example/               the gallery app (web): foundations, components,
                        patterns, guidelines; light/dark and LTR/RTL toggles
 docs/
@@ -125,8 +189,20 @@ docs/
   screenshots/         gallery screenshots
 tool/
   generate_tokens_md.py    regenerates docs/TOKENS.md
-  sync_skill_snippets.py   copies the checked snippets into SKILL.md
-SKILL.md               Claude Code skill for building UI with Contrast
+  sync_skill_snippets.py   copies the checked snippets and docs into the skill
+.claude-plugin/
+  marketplace.json     the `contrast` marketplace (one plugin: ./plugin)
+plugin/                the Claude Code plugin
+  .claude-plugin/plugin.json
+  skills/
+    contrast-design-system/  SKILL.md (core) + references/ (templates,
+                             recipes, rtl-arabic, theming, anti-patterns,
+                             troubleshooting, GUIDELINES, TOKENS, COMPONENTS)
+    setup/ screen/ component/ audit/ fix/ states/ rtl/   the /contrast:* commands
+  agents/contrast-ui-reviewer.md
+  hooks/hooks.json, contrast-check.sh   PostToolUse guardrail
+  templates/starter_app/   minimal app on Contrast
+SKILL.md               pointer to the plugin skill (kept for old links)
 ```
 
 ## Gallery
@@ -166,28 +242,20 @@ In `docs/screenshots/` (phone 393×852, desktop 1280×800, captured from the web
 
 ```sh
 flutter analyze            # strict lints, public API docs required
-dart format --set-exit-if-changed lib test
-flutter test               # package
+dart format --set-exit-if-changed lib test bin
+flutter test               # package, skill snippets, checker
+dart run contrast:check lib example/lib    # design-system guardrails
+claude plugin validate .   # marketplace + plugin manifests
 cd example && flutter analyze && flutter test && flutter build web
 ```
 
+The starter app is checked with a local override: `cd plugin/templates/starter_app`, write `pubspec_overrides.yaml` with `dependency_overrides: {contrast: {path: ../../..}}`, then `flutter analyze && flutter test`. CI does all of this in [`.github/workflows/contrast-check.yml`](.github/workflows/contrast-check.yml).
+
 ## For AI coding agents
 
-[`SKILL.md`](SKILL.md) is a Claude Code skill (`contrast-design-system`): rules, a component picker for all 64 components, a token cheat sheet, twelve screen templates, recipes, Arabic/RTL guidance, anti-patterns and troubleshooting. Every code block in it compiles and is pumped in light/dark, LTR/RTL and 200% text by `test/skill_recipes_test.dart`, which also fails if the file drifts from the test.
+Use the Claude Code plugin ([Use with Claude Code](#use-with-claude-code)). The skill lives in [`plugin/skills/contrast-design-system/`](plugin/skills/contrast-design-system/SKILL.md); the root [`SKILL.md`](SKILL.md) only points there. Every ```dart block in the skill compiles, passes the checker and is pumped in light/dark, LTR/RTL and 200% text by `test/skill_recipes_test.dart`, which also fails if the Markdown drifts from the test or the copied docs drift from `docs/`.
 
-Install it in another project (it links to the docs by absolute GitHub URL, so the file works on its own):
-
-```sh
-mkdir -p .claude/skills/contrast-design-system
-# The repository is private: use the GitHub CLI (signed in) to fetch the file.
-gh api repos/ayhambasheer-rgb/contrast/contents/SKILL.md \
-  -H 'Accept: application/vnd.github.raw' \
-  > .claude/skills/contrast-design-system/SKILL.md
-```
-
-Use `~/.claude/skills/contrast-design-system/SKILL.md` to make it available in all your projects. For offline use, copy `docs/GUIDELINES.md`, `TOKENS.md` and `COMPONENTS.md` into a `references/` folder next to it and point its three doc links there.
-
-Editing a snippet: change it in `test/skill_recipes_test.dart`, then `dart format test && python3 tool/sync_skill_snippets.py && flutter test`.
+Editing a snippet: change it in `test/skill_recipes_test.dart`, then `dart format test && python3 tool/sync_skill_snippets.py && flutter test`. After editing `docs/GUIDELINES.md`, `TOKENS.md` or `COMPONENTS.md`, run the same script to refresh the skill's copies.
 
 ## License
 

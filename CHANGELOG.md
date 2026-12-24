@@ -2,6 +2,30 @@
 
 All notable changes to Contrast. The project follows [semantic versioning](https://semver.org): patch for fixes, minor for new components, roles or options, major for removed or renamed APIs and changed token values.
 
+## 1.2.0 — 2026-12-24
+
+Contrast becomes a Claude Code workbench: install it as a plugin and Claude builds on-system UI, catches its own design-system mistakes as it writes, and generates complete screens with every state. No library API changes.
+
+### Claude Code plugin
+
+- **Install:** `/plugin marketplace add ayhambasheer-rgb/contrast` then `/plugin install contrast@contrast`. The repository is a marketplace (`.claude-plugin/marketplace.json`, name `contrast`) listing one plugin in `plugin/` (`plugin.json`, MIT, version 1.2.0); the Flutter package at the root is unchanged as a git dependency.
+- **Skill, progressive disclosure:** `plugin/skills/contrast-design-system/SKILL.md` is a lean core (under 300 lines: rules, component picker, tokens, checker, checklist, workflow, and a "when to read which reference" table). Everything else moved to `references/`: `templates.md` (13 screens), `recipes.md` (13 patterns), `rtl-arabic.md`, `theming.md`, `anti-patterns.md` (now with the checker rule for each row and what only a reviewer can see), `troubleshooting.md`, and copies of `GUIDELINES.md`, `TOKENS.md` and `COMPONENTS.md`. The root `SKILL.md` is now a short pointer, so there is one source of truth.
+- **Commands:** `/contrast:setup`, `/contrast:screen <type> <Name>` (home, list, detail, form, settings, checkout, sign-in, onboarding, search, profile, chat, empty — with loading/empty/error/offline states and a widget test), `/contrast:component <Name>`, `/contrast:audit [path]`, `/contrast:fix [path]`, `/contrast:states <screen>`, `/contrast:rtl [path]`.
+- **Agent:** `contrast-ui-reviewer`, a read-only reviewer (Read, Grep, Glob) for hierarchy, one primary action, states, copy and tone, accessibility, RTL, 48dp targets, text scaling, destructive safety and navigation; findings with `file:line`, P0–P2 and a concrete fix.
+- **Hook:** a `PostToolUse` hook on `Write|Edit|MultiEdit` runs the checker on each edited `.dart` file in a project that depends on Contrast (POSIX `sh`, cached kernel snapshot, ~0.1 s). Errors go back to Claude on stderr with exit 2; warnings as `additionalContext`. A no-op for tests, generated files, other projects or without `dart`. `CONTRAST_HOOK=off` disables it, `CONTRAST_HOOK=errors` limits it to errors.
+- **Starter app:** `plugin/templates/starter_app` — island shell with Home, Orders (every state, injectable repository) and Account (confirmed sign-out), light/dark, English/Arabic, and a widget test across LTR/RTL × text scale 1/2 × light/dark.
+
+### Guardrail checker
+
+- `dart run contrast:check [paths]` (`bin/check.dart`, dependency-free Dart) with 19 rules: `material-icon`, `hue-color`, `raw-color`, `palette-in-ui`, `raw-radius`, `non-directional`, `hard-coded-direction`, `raw-font`, `raw-spacing`, `off-scale-spacing`, `raw-gesture`, `fixed-text-height`, `multiple-primary`, `material-icon-button`, `raw-duration`, `raw-curve`, `material-nav`, `material-segmented`, `material-widget`. Each finding has `file:line:column`, severity, message and the Contrast fix; `--json`, `--fatal-warnings`, `--no-warnings`, `--list-rules`; exit 1 on errors. Suppress with `// contrast-ignore: rule-id — reason` or `// contrast-ignore-file: …`.
+- Contrast's own `lib/` and the gallery pass clean; the few suppressions (token definitions, components built on Material primitives, LTR codes) carry their reason in place. The gallery's icon tooltips now use `ContrastTooltip`, and the elevation demo boxes use a minimum height instead of a fixed one.
+
+### Tests and CI
+
+- `test/check_test.dart`: a bad and a good fixture for every rule, suppressions, masking of comments and strings, CLI exit codes and JSON, and `test/fixtures/bad_screen.dart`, which trips all 19 rules.
+- `test/skill_recipes_test.dart` now guards every skill file (core, references, commands, agent), checks each snippet with the checker, keeps the core under 400 lines and the copied docs identical to `docs/`. `tool/sync_skill_snippets.py` syncs snippets and docs into the plugin.
+- `.github/workflows/contrast-check.yml`: format, analyze, tests, checker (clean on the library and gallery, findings on the bad fixture), skill sync, gallery, starter app, a hook smoke test and `claude plugin validate`.
+
 ## 1.1.0 — 2026-12-24
 
 ### Shape: pills for controls

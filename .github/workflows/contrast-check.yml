@@ -1,0 +1,104 @@
+# Quality gates for Contrast itself: format, analyze, tests, the design-system
+# checker, the gallery, the starter app, and the Claude Code plugin.
+name: contrast-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test bin
+      - name: Analyze
+        run: flutter analyze
+      - name: Test (package, skill snippets, checker)
+        run: flutter test
+      - name: Contrast check (library and gallery must be clean)
+        run: dart run contrast:check lib example/lib
+      - name: Contrast check catches the bad fixture
+        run: |
+          if dart run contrast:check test/fixtures/bad_screen.dart; then
+            echo "expected findings in the bad fixture"; exit 1
+          fi
+      - name: Skill is in sync with the tests and docs
+        run: |
+          python3 tool/sync_skill_snippets.py
+          git diff --exit-code -- plugin SKILL.md
+
+  gallery:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: example
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  starter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugin/templates/starter_app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Use this checkout of Contrast
+        run: |
+          printf 'dependency_overrides:\n  contrast:\n    path: ../../..\n' > pubspec_overrides.yaml
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+      - run: dart run contrast:check lib
+      - name: Guardrail hook reports a violation (exit 2)
+        run: |
+          cp ../../../test/fixtures/bad_screen.dart lib/zz_bad.dart
+          set +e
+          printf '{"tool_name":"Write","tool_input":{"file_path":"%s/lib/zz_bad.dart"}}' "$PWD" \
+            | sh ../../hooks/contrast-check.sh 2> hook.txt
+          code=$?
+          set -e
+          rm lib/zz_bad.dart
+          head -5 hook.txt
+          test "$code" -eq 2
+
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Manifests are valid JSON
+        run: |
+          for f in .claude-plugin/marketplace.json plugin/.claude-plugin/plugin.json plugin/hooks/hooks.json; do
+            python3 -m json.tool "$f" > /dev/null && echo "ok $f"
+          done
+      - name: Hook script is POSIX sh
+        run: sh -n plugin/hooks/contrast-check.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: claude plugin validate
+        run: |
+          npx -y @anthropic-ai/claude-code plugin validate ./plugin
+          npx -y @anthropic-ai/claude-code plugin validate .

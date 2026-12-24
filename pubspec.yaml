@@ -3,7 +3,7 @@ description: >-
   Contrast — a monotone (black, white and neutral grey) baseline design
   system for Flutter mobile apps. Product-agnostic, Material 3, RTL-ready,
   WCAG AA by construction.
-version: 1.1.0
+version: 1.2.0
 publish_to: none
 
 environment:
