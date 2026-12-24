@@ -50,7 +50,12 @@ class FoundationsPage extends StatelessWidget {
           note: '4/8 grid.',
           child: _Spacing(),
         ),
-        const DemoSection(title: 'Radius', child: _Radius()),
+        const DemoSection(
+          title: 'Radius & shape',
+          note:
+              'Pills for controls; rounded rectangles for containers. Semantic radii below are what components use.',
+          child: _Radius(),
+        ),
         const DemoSection(
           title: 'Stroke',
           note: '1dp is structure; 2dp means "this one".',
@@ -70,7 +75,8 @@ class FoundationsPage extends StatelessWidget {
         const DemoSection(title: 'Status without colour', child: _Status()),
         const DemoSection(
           title: 'Icons',
-          note: 'Material Symbols Rounded, named by meaning.',
+          note:
+              'Hugeicons stroke-rounded, named by meaning, drawn with ContrastIcon. Back, forward, chevrons, external, logout and send mirror in RTL.',
           child: _Icons(),
         ),
       ],
@@ -275,30 +281,52 @@ class _Radius extends StatelessWidget {
   const _Radius();
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: ContrastSpace.lg,
-    runSpacing: ContrastSpace.lg,
-    children: [
-      for (final e in ContrastRadius.all.entries)
-        Column(
-          children: [
-            Container(
-              width: ContrastSize.controlLg,
-              height: ContrastSize.controlLg,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: context.colors.textPrimary,
-                  width: ContrastStroke.strong,
-                ),
-                borderRadius: BorderRadius.circular(e.value),
-              ),
+  Widget build(BuildContext context) {
+    Widget sample(String label, double radius, double width) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: width,
+          height: ContrastSize.controlLg,
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: context.colors.textPrimary,
+              width: ContrastStroke.strong,
             ),
-            ContrastSpace.gapXs,
-            Text('${e.key} ${e.value.toInt()}', style: context.type.labelSmall),
+            borderRadius: BorderRadius.circular(radius),
+          ),
+        ),
+        ContrastSpace.gapXs,
+        Text(
+          '$label ${radius >= ContrastRadius.full ? 'full' : radius.toInt()}',
+          style: context.type.labelSmall,
+        ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const DemoLabel('Scale'),
+        Wrap(
+          spacing: ContrastSpace.lg,
+          runSpacing: ContrastSpace.lg,
+          children: [
+            for (final e in ContrastRadius.all.entries)
+              sample(e.key, e.value, ContrastSize.controlLg),
           ],
         ),
-    ],
-  );
+        const DemoLabel('Semantic'),
+        Wrap(
+          spacing: ContrastSpace.lg,
+          runSpacing: ContrastSpace.lg,
+          children: [
+            for (final e in ContrastRadius.semantic.entries)
+              sample(e.key, e.value, ContrastSize.controlLg * 2),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class _Stroke extends StatelessWidget {
@@ -474,7 +502,7 @@ class _Icons extends StatelessWidget {
           message: e.key,
           child: SizedBox.square(
             dimension: ContrastSize.minTouch,
-            child: Icon(e.value),
+            child: Center(child: ContrastIcon(e.value)),
           ),
         ),
     ],

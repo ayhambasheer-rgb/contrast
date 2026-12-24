@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'pages/components_page.dart';
+import 'pages/demo.dart';
 import 'pages/foundations_page.dart';
 import 'pages/guidelines_page.dart';
 import 'pages/patterns_page.dart';
@@ -79,26 +80,10 @@ class _GalleryHomeState extends State<GalleryHome> {
   int _index = int.tryParse(Uri.base.queryParameters['page'] ?? '') ?? 0;
 
   static const _destinations = [
-    ContrastDestination(
-      icon: Icons.palette_outlined,
-      selectedIcon: Icons.palette,
-      label: 'Foundations',
-    ),
-    ContrastDestination(
-      icon: Icons.widgets_outlined,
-      selectedIcon: Icons.widgets,
-      label: 'Components',
-    ),
-    ContrastDestination(
-      icon: Icons.view_quilt_outlined,
-      selectedIcon: Icons.view_quilt,
-      label: 'Patterns',
-    ),
-    ContrastDestination(
-      icon: Icons.menu_book_outlined,
-      selectedIcon: Icons.menu_book,
-      label: 'Guidelines',
-    ),
+    ContrastDestination(icon: ContrastIcons.palette, label: 'Foundations'),
+    ContrastDestination(icon: ContrastIcons.grid, label: 'Components'),
+    ContrastDestination(icon: ContrastIcons.layout, label: 'Patterns'),
+    ContrastDestination(icon: ContrastIcons.book, label: 'Guidelines'),
   ];
 
   static const _titles = [
@@ -128,23 +113,25 @@ class _GalleryHomeState extends State<GalleryHome> {
       ),
     );
     return Scaffold(
+      // The floating island: content scrolls under it.
+      extendBody: !wide,
       appBar: ContrastTopBar(
         title: _titles[_index.clamp(0, 3)],
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: ContrastSpace.lg),
-          child: Center(child: _Mark()),
+        leading: const SizedBox.square(
+          dimension: ContrastSize.minTouch,
+          child: Center(child: DemoMark()),
         ),
         actions: [
           ContrastIconButton(
-            icon: widget.rtl
-                ? Icons.format_textdirection_l_to_r
-                : Icons.format_textdirection_r_to_l,
+            icon: ContrastIcons.textDirection,
+            variant: ContrastIconButtonVariant.surface,
             semanticLabel: widget.rtl
                 ? 'Switch to left-to-right'
                 : 'Switch to right-to-left',
             onPressed: widget.onToggleRtl,
           ),
           ContrastIconButton(
+            variant: ContrastIconButtonVariant.surface,
             icon: widget.dark
                 ? ContrastIcons.lightMode
                 : ContrastIcons.darkMode,
@@ -174,33 +161,6 @@ class _GalleryHomeState extends State<GalleryHome> {
               selectedIndex: _index.clamp(0, 3),
               onSelected: (i) => setState(() => _index = i),
             ),
-    );
-  }
-}
-
-/// The Contrast mark: a half-black, half-white disc.
-class _Mark extends StatelessWidget {
-  const _Mark();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return ExcludeSemantics(
-      child: Container(
-        width: ContrastSize.iconMd,
-        height: ContrastSize.iconMd,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: c.textPrimary,
-            width: ContrastStroke.strong,
-          ),
-          gradient: LinearGradient(
-            colors: [c.textPrimary, c.textPrimary, c.canvas, c.canvas],
-            stops: const [0, 0.5, 0.5, 1],
-          ),
-        ),
-      ),
     );
   }
 }

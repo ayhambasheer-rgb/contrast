@@ -218,12 +218,12 @@ class _BlockView extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: ContrastSpace.xxs),
                   child: isDo
-                      ? const Icon(
+                      ? const ContrastIcon(
                           ContrastIcons.check,
                           size: ContrastSize.iconXs,
                         )
                       : isDont
-                      ? const Icon(
+                      ? const ContrastIcon(
                           ContrastIcons.close,
                           size: ContrastSize.iconXs,
                         )
