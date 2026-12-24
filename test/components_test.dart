@@ -94,7 +94,7 @@ void main() {
         tester,
         const ContrastTextField(label: 'Email', error: 'Enter a valid email.'),
       );
-      expect(find.byIcon(ContrastIcons.error), findsOneWidget);
+      expect(findIcon(ContrastIcons.error), findsOneWidget);
       expect(
         find.bySemanticsLabel('Error: Enter a valid email.'),
         findsOneWidget,
@@ -194,7 +194,7 @@ void main() {
       );
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.byIcon(ContrastIcons.success), findsOneWidget);
+      expect(findIcon(ContrastIcons.success), findsOneWidget);
       expect(find.text('Undo'), findsOneWidget);
       expect(find.bySemanticsLabel('Success: Saved'), findsOneWidget);
     });
@@ -217,7 +217,7 @@ void main() {
       );
       await tester.tap(find.text('Remove'));
       await tester.pumpAndSettle();
-      expect(find.byIcon(ContrastIcons.warning), findsOneWidget);
+      expect(findIcon(ContrastIcons.warning), findsOneWidget);
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       expect(result, isTrue);
@@ -315,8 +315,8 @@ void main() {
           ],
         ),
       );
-      expect(find.byIcon(ContrastIcons.warning), findsOneWidget);
-      expect(find.byIcon(ContrastIcons.error), findsOneWidget);
+      expect(findIcon(ContrastIcons.warning), findsOneWidget);
+      expect(findIcon(ContrastIcons.error), findsOneWidget);
       expect(find.bySemanticsLabel('Error: Late'), findsOneWidget);
     });
 

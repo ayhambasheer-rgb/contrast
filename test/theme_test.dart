@@ -12,7 +12,7 @@ void main() {
       expect(t.brightness, Brightness.light);
       expect(t.colorScheme.primary, ContrastPalette.black);
       expect(t.colorScheme.onPrimary, ContrastPalette.white);
-      expect(t.scaffoldBackgroundColor, ContrastPalette.white);
+      expect(t.scaffoldBackgroundColor, ContrastPalette.grey50);
       expect(t.extension<ContrastTheme>(), isNotNull);
       expect(t.materialTapTargetSize, MaterialTapTargetSize.padded);
     });

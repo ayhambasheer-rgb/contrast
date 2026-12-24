@@ -43,3 +43,9 @@ Future<void> pumpContrast(
   );
   await tester.pump(ContrastMotion.slow);
 }
+
+/// Finds the [ContrastIcon]s drawing [icon].
+Finder findIcon(ContrastIconData icon) => find.byWidgetPredicate(
+  (w) => w is ContrastIcon && identical(w.icon, icon),
+  description: 'ContrastIcon($icon)',
+);
