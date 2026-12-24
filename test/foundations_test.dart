@@ -36,10 +36,10 @@ void main() {
 
     test('formats currency with an isolated amount', () {
       final s = ContrastFormat.currency(1299.5, 'USD');
-      expect(s, 'USD ${ContrastFormat.fsi}1,299.50${ContrastFormat.pdi}');
+      expect(s, '${ContrastFormat.fsi}USD 1,299.50${ContrastFormat.pdi}');
       expect(
         ContrastFormat.currency(5, 'EUR', symbol: '€', symbolAfter: true),
-        endsWith(' €'),
+        endsWith(' €${ContrastFormat.pdi}'),
       );
     });
 

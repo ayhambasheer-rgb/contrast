@@ -57,7 +57,8 @@ abstract final class ContrastSpace {
   static const EdgeInsetsDirectional pageInsets =
       EdgeInsetsDirectional.symmetric(horizontal: page);
 
-  /// Vertical gap widgets, so layouts never use raw SizedBox literals.
+  /// A 4dp gap. Gap widgets work in rows and columns, so layouts never use
+  /// raw SizedBox literals.
   static const SizedBox gapXs = SizedBox(width: xs, height: xs);
 
   /// An 8dp gap.

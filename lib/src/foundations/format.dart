@@ -47,8 +47,9 @@ abstract final class ContrastFormat {
   }
 
   /// A price: `currency(1299.5, 'USD')` → `USD 1,299.50`. The code (or
-  /// [symbol]) goes before the amount unless [symbolAfter]; the amount is
-  /// bidi-isolated so it reads correctly inside right-to-left text.
+  /// [symbol]) goes before the amount unless [symbolAfter]. Code and amount
+  /// are bidi-isolated together, so they stay one unit, in order, inside
+  /// right-to-left text.
   static String currency(
     num amount,
     String code, {
@@ -56,9 +57,9 @@ abstract final class ContrastFormat {
     bool symbolAfter = false,
     int decimals = 2,
   }) {
-    final n = isolate(number(amount, decimals: decimals));
+    final n = number(amount, decimals: decimals);
     final s = symbol ?? code;
-    return symbolAfter ? '$n $s' : '$s $n';
+    return isolate(symbolAfter ? '$n $s' : '$s $n');
   }
 
   /// A compact count: 950 → `950`, 1200 → `1.2K`, 3400000 → `3.4M`.

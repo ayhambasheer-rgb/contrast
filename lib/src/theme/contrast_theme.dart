@@ -455,8 +455,10 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         disabledActiveTrackColor: c.borderDisabled,
         disabledInactiveTrackColor: c.borderSubtle,
         disabledThumbColor: c.borderDisabled,
-        activeTickMarkColor: c.onSelected,
-        inactiveTickMarkColor: c.borderStrong,
+        // Discrete steps snap without drawing a dot per step: a row of
+        // dots reads as noise in a monotone UI. The value label carries it.
+        activeTickMarkColor: Colors.transparent,
+        inactiveTickMarkColor: Colors.transparent,
         trackHeight: ContrastSize.progressTrack,
       ),
       datePickerTheme: DatePickerThemeData(
