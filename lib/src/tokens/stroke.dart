@@ -6,8 +6,8 @@ abstract final class ContrastStroke {
   /// 1 — dividers, card outlines, idle field and secondary button borders.
   static const double hairline = 1;
 
-  /// 2 — selected choices, error fields, status notices, active tab
-  /// indicator, destructive outline.
+  /// 2 — selected choices, focused and error fields, status notices,
+  /// the destructive outline.
   static const double strong = 2;
 
   /// 2 — the focus ring width.

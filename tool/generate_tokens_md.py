@@ -128,7 +128,12 @@ total += n
 consts("lib/src/tokens/typography.dart", "ContrastWeight", "Font weights")
 consts("lib/src/tokens/typography.dart", "ContrastLeading", "Line heights")
 consts("lib/src/tokens/spacing.dart", "ContrastSpace", "Spacing", "4/8 grid.")
-consts("lib/src/tokens/radius.dart", "ContrastRadius", "Radius")
+consts("lib/src/tokens/radius.dart", "ContrastRadius", "Radius",
+       "Pills for controls (`control` = full), rounded rectangles for containers. Components use "
+       "the semantic radii (`control`, `field`, `card`, `container`, `dialog`, `toast`, `tooltip`, "
+       "`media`, `menu`); the raw steps exist for the scale.")
+consts("lib/src/tokens/radius.dart", "ContrastShape", "Shape",
+       "Shapes built from the radii, for `shape:` parameters and focus rings.")
 consts("lib/src/tokens/stroke.dart", "ContrastStroke", "Stroke")
 consts("lib/src/tokens/size.dart", "ContrastSize", "Size")
 consts("lib/src/tokens/elevation.dart", "ContrastElevation", "Elevation",

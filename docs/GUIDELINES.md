@@ -62,14 +62,14 @@ Contrast is a monotone baseline design system for mobile products: black, white 
 
 ### Light and dark
 
-- Light uses a white canvas and black ink; dark uses a black canvas, grey-900 surfaces and white ink.
+- Light uses a grey-50 canvas, white surfaces and black ink; dark uses a black canvas, grey-900 surfaces and white ink. White cards on the grey canvas separate without shadows.
 - Both themes are generated from the same roles, so components never branch on brightness.
 - **Do** test every screen in both themes.
 - **Don’t** use shadows to separate surfaces in dark theme; floating surfaces use a `borderSubtle` outline there.
 
 ### Contrast ratios (WCAG 2.2 AA)
 
-- Light: textPrimary/canvas 21:1; textSecondary/canvas 7.8:1; textSecondary/surfaceMuted 7.0:1; onAction/action 21:1; onActionDisabled/actionDisabled 6.2:1; borderStrong/canvas 4.7:1; borderStrong/surfaceMuted 4.2:1.
+- Light: textPrimary/canvas 20.1:1; textSecondary/canvas 7.5:1; textSecondary/surfaceMuted 7.0:1; onAction/action 21:1; onActionDisabled/actionDisabled 6.2:1; borderStrong/canvas 4.5:1; borderStrong/surfaceMuted 4.2:1.
 - Dark: textPrimary/canvas 21:1; textSecondary/canvas 8.3:1; textSecondary/surfaceMuted 6.0:1; onAction/action 21:1; onActionDisabled/actionDisabled 6.0:1; borderStrong/surface 3.7:1; borderStrong/surfaceMuted 3.2:1.
 - **Do** keep every text pair at 4.5:1 or more and every control boundary at 3:1 or more; the test suite checks every promised pair.
 - **Don’t** place `textSecondary` on `surfaceHover` or any image without checking the ratio.
@@ -103,12 +103,25 @@ Contrast is a monotone baseline design system for mobile products: black, white 
 - **Don’t** use `EdgeInsets.only(left:/right:)` for content insets; use start/end.
 - **Don’t** centre long text; centre only short statements (empty states, dialogs with icons).
 
-### Radius, stroke and elevation
+### Shape: pills for controls, rounded rectangles for containers
 
-- Radius: 4 (checkboxes, tags), 8 (buttons, fields, chips, menus), 12 (cards, notices, toasts), 16 (dialogs, sheet tops), full (pills, avatars, switches).
-- Stroke: 1 for structure, 2 for selected, error, warning and focus, 3 for active tab underlines, 4 for the error bar.
-- Elevation: flat everywhere; floating surfaces (menus, dialogs, sheets, toasts) cast one soft shadow in light and use an outline in dark.
+Contrast has two shape families, and the shape tells people what a thing is before they read it.
+
+- **Pills for controls.** Every single-line thing you press, toggle or read as a label is fully rounded (`ContrastRadius.control` = full, `ContrastShape.pill`): buttons of every variant and size (including loading), chips, the segmented control (track *and* selected segment), tab indicators, search, the quantity stepper, tags and badges, menu-item highlights (pills inset 4dp from the menu edge), the bottom-navigation island and its indicators, the rail indicator, step segments, page dots, the pagination readout, progress tracks. Icon buttons, avatars and dots are circles.
+- **Rounded rectangles for containers.** Anything that holds content of unknown height keeps a finite radius: text fields 12 (`field`), notices 12 (`container`), menus and tables 8 (`menu`), cards 20 (`card`), dialogs, the date picker and sheet tops 28 (`dialog` / `sheet`), carousel media 16 (`media`).
+- **Why.** A pill is the strongest "press me" signal a monotone system has — it needs no colour. On a box that may grow (a card, a dialog, a field with a label, helper and error), a stadium turns into a blob and wastes its corners, so containers stay rectangles and the two families never blur.
+- **Toasts and tooltips** use a radius of half their one-line height (28 and 16): exactly a pill at one line, a rounded rectangle — not a blob — when the text wraps at large sizes.
+- **Single-line text fields** are filled rounded rectangles (12), not pills: they carry a label above and helper or error text below and share their shape with multi-line fields. Search, which is one line with no label, is the pill version of the same filled field.
+- **Focus rings follow the shape**: 2dp, 2dp outside the control, a pill around pills, a circle around circles, a 22dp-radius rounded rectangle around a 20dp card.
+- **Do** use `ContrastRadius` semantic names and `ContrastShape` — never `BorderRadius.circular(n)` in a component.
 - **Do** keep inner radius = outer radius − inset when nesting rounded shapes.
+- **Don’t** pill a container, or square a control.
+
+### Stroke and elevation
+
+- Stroke: 1 for structure, 2 for selected, error (focused), warning and focus, 4 for the error bar. Selected rims are drawn over the content, so selection never shifts layout.
+- Elevation: flat everywhere. Floating surfaces — menus, dialogs, sheets, toasts and the navigation island — are the one place a shadow is allowed: one soft shadow in light, an outline in dark (shadows vanish on black).
+- Surfaces: a grey-50 canvas with white cards, sheets and the island on it in light; black canvas with grey-900 surfaces in dark.
 - **Don’t** add shadows to cards, buttons or bars.
 
 ### Touch targets and density
@@ -119,11 +132,15 @@ Contrast is a monotone baseline design system for mobile products: black, white 
 
 ## Iconography & imagery
 
-- Icons come from `ContrastIcons` (Material Symbols Rounded), named by meaning: `back`, `delete`, `error`.
-- Icon sizes: 16 (inline, badges), 20 (inside buttons, chips, fields), 24 (default), 32 (feature), 48 (empty states).
-- **Do** use outlined glyphs for idle and filled glyphs for selected (nav, favourites).
-- **Do** give icon-only buttons a `semanticLabel`; it doubles as the tooltip.
-- **Do** let directional icons (back, forward, chevrons) mirror in RTL; do not mirror clocks, checkmarks, media controls or logos.
+- Icons are **Hugeicons stroke-rounded**, named by meaning in `ContrastIcons` (`back`, `delete`, `error`) and drawn with `ContrastIcon`. Contrast ships no Material glyphs: never use `Icon(Icons.x)`. The full Hugeicons set is reachable through `HugeIcons` for one-offs; promote anything used twice into `ContrastIcons`.
+- Icon sizes come from `ContrastSize`: 16 (inline, badges, tags), 20 (inside buttons, chips), 24 (default, fields, navigation), 32 (feature, rating input), 48 (empty states).
+- One stroke weight everywhere — 1.5dp at 24, scaled gently with size so small icons stay legible and large ones refined. Icons never get heavier for emphasis; colour, containers and fill carry state.
+- Colour follows the nearest `IconTheme` (so icons take a button's, chip's or navigation item's foreground) or a colour role — never a literal.
+- **Do** keep the glyph outlined when selected and let the container carry the state (the inverse pill in navigation); fill only closed shapes that mean "on" (`favoriteFilled`, `bookmarkFilled`, `starFilled`).
+- **Do** keep the four status icons distinct silhouettes: info (circle + i), success (circle + tick), warning (triangle), error (diamond) — status reads without colour.
+- **Do** give icon-only buttons a `semanticLabel`; it doubles as the tooltip. Pass `semanticLabel` to a standalone `ContrastIcon` that carries meaning; leave it null beside text.
+- **Do** let directional icons (`ContrastIcons.directional`: back, forward, chevrons, external, logout, send) mirror in RTL — `ContrastIcon` does it for you; do not mirror clocks, checkmarks, media controls or logos.
+- Material fallbacks you may still see come from Flutter internals Contrast does not draw: the data-table sort arrow and the date picker's month chevrons and edit glyph.
 - **Do** keep imagery in its own colour; the system around it stays monotone. Photography supplies the only colour on screen.
 - **Do** give informative images alt text and mark decorative images as excluded from semantics.
 - **Don’t** use an icon without a label for an action people use rarely.
@@ -135,7 +152,7 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 ### Button
 
-- **When to use:** an action that changes something or moves forward. **Anatomy:** optional icon, label (a verb), optional trailing icon. **States:** enabled, hover, focus (ring), pressed, disabled, loading.
+- **When to use:** an action that changes something or moves forward. **Anatomy:** a pill holding an optional icon, the label (a verb) and an optional trailing icon. **States:** enabled, hover, focus (ring following the pill), pressed, disabled, loading.
 - **Do** use one `primary` per view, `secondary` for alternatives, `tertiary` for low-emphasis inline actions, `destructive` for irreversible actions.
 - **Do** write labels as verbs that say the outcome: “Save address”, “Delete order”.
 - **Do** use `loading: true` while the action runs; keep the label so the button does not jump.
@@ -146,13 +163,14 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 ### Icon button
 
-- **When to use:** universally recognised actions (close, back, search, share, more, favourite). **States:** standard, filled, outlined; selected for toggles.
+- **When to use:** universally recognised actions (close, back, search, share, more, favourite). **Variants:** standard, filled, outlined, surface (a 40dp white disc in a 48dp target — top bars and media); selected for toggles.
 - **Do** always pass `semanticLabel`.
-- **Don’t** use more than three icon buttons in a top bar; move the rest into a `ContrastMenu`.
+- **Don’t** use more than two actions in a top bar; move the rest into a `ContrastMenu`.
 
 ### Text field
 
-- **When to use:** free text, numbers, email, passwords. **Anatomy:** label above, field, helper or error below. **States:** idle, focus (2dp), error (2dp + icon + bold message), disabled, read-only.
+- **When to use:** free text, numbers, email, passwords. **Anatomy:** label above; a 56dp filled field (neutral fill, no stroke at rest, 12dp corners, 16dp side padding); helper or error below. **States:** idle, focus (2dp ink ring), error (1dp strong stroke + diamond icon + bold message; 2dp while focused), disabled, read-only.
+- **The fill flip:** fields use the muted fill on the canvas and on white surfaces, and flip to white on a filled surface (a filled card, a canvas sheet). `ContrastSurfaceScope` carries this; filled cards and canvas sheets set it.
 - **Do** keep the label visible above the field at all times.
 - **Do** mark the few optional fields “(optional)” rather than the many required ones.
 - **Do** set `keyboardType`, `textInputAction` and `autofillHints`.
@@ -162,7 +180,7 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 ### Search field
 
-- **When to use:** searching or filtering a list. **States:** empty, typing (clear button), focus, disabled.
+- **When to use:** searching or filtering a list. **Anatomy:** the pill form of the filled field: leading search glyph, hint, clear button. **States:** empty, typing (clear button; clearing keeps focus and the keyboard), focus (2dp ring following the pill), disabled.
 - **Do** say what is searched in the hint: “Search orders”.
 - **Do** show the result count in words below and an empty state for no results.
 - **Don’t** use a search field for structured input.
@@ -182,37 +200,38 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 ### Switch
 
-- **When to use:** settings that take effect immediately. **States:** off, on (check in thumb), disabled.
+- **When to use:** settings that take effect immediately. **Anatomy:** a pill track at the row's end. **States:** off (outlined track, small thumb at the start), on (solid track, larger thumb at the end with a check), disabled; the thumb mirrors in RTL.
 - **Do** name the setting, not the action: “Notifications”, not “Turn on notifications”.
 - **Don’t** require a Save button after a switch.
 
 ### Chip
 
-- **When to use:** filters (`filter`), compact single choice (`choice`), entered values (`input`). **States:** unselected, selected (solid fill + check), disabled.
+- **When to use:** filters (`filter`), compact single choice (`choice`), entered values (`input`). **Anatomy:** a pill. **States:** unselected (hairline), selected (solid fill + check), disabled.
 - **Do** keep chip labels to one or two words.
 - **Don’t** use chips as primary actions or navigation.
 
 ### Segmented control
 
-- **When to use:** switching a view or mode in place (Day / Week / Month). **States:** selected (solid fill, bold), unselected, disabled.
-- **Do** keep 2–4 short segments.
-- **Don’t** use it for page-level navigation; use tabs.
+- **When to use:** switching a view or mode in place (Day / Week / Month, Upcoming / Past, List / Map). **Anatomy:** a 48dp white pill track with a hairline; the selected segment is a solid black (inverse) pill with a bold white label that slides to the choice. **States:** selected, unselected, disabled, pressed, focus. Every segment's hit area is the full 48dp height.
+- **Do** keep 2–4 short segments; labels stay on one line and ellipsize at large text sizes.
+- **Do** prefer it over tabs for in-place switches inside a page, a card or a sheet — it is the default "tabs" control of Contrast.
+- **Don’t** use it for page-level navigation; use bottom navigation.
 
 ### Quantity stepper
 
-- **When to use:** small integer quantities. **States:** idle, at minimum, at maximum, disabled.
+- **When to use:** small integer quantities. **Anatomy:** one pill with a hairline holding minus, the value and plus. **States:** idle, at minimum, at maximum, disabled.
 - **Do** set `min` and `max`; the buttons disable at the bounds and screen readers can adjust the value.
 - **Don’t** use it for values above ~20; use a numeric field.
 
 ### Slider
 
-- **When to use:** approximate values in a range. **States:** idle, dragging, disabled, focus (arrow keys).
+- **When to use:** approximate values in a range. **Anatomy:** a fully rounded 4dp track with a round thumb; the value bubble is a pill. **States:** idle, dragging, disabled, focus (arrow keys).
 - **Do** show the formatted value next to the label.
 - **Don’t** use a slider when the exact value matters.
 
 ### Card
 
-- **When to use:** one item in a collection or a group of related facts. **States:** idle, pressed, focus, selected (2dp), disabled.
+- **When to use:** one item in a collection or a group of related facts. **Anatomy:** optional media clipped to the top corners, content with 16dp padding, a white surface with a hairline and 20dp corners, no shadow. **States:** idle, pressed (ripple clipped to the radius), focus (ring following the radius), selected (2dp rim drawn over the content — layout never shifts), disabled. **Variants:** outlined (default), filled (quiet grouping; fields inside flip to white).
 - **Do** make the whole card the tap target when it opens one thing.
 - **Don’t** nest cards inside cards; use spacing or a divider.
 
@@ -226,7 +245,7 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 ### Divider & section header
 
 - **Do** use dividers between groups, not between every row.
-- **Do** title groups with `ContrastSectionHeader`; it is announced as a heading.
+- **Do** title groups with `ContrastSectionHeader`; it is announced as a heading. With an action ("See all") the whole header becomes one 48dp row that opens it.
 
 ### Badge
 
@@ -236,7 +255,7 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 ### Tag
 
-- **When to use:** static metadata and item status. **Variants:** neutral, outline, strong; optional status icon.
+- **When to use:** static metadata and item status. **Anatomy:** a pill. **Variants:** neutral, outline, strong; optional status icon.
 - **Do** use at most one `strong` tag per item.
 - **Don’t** make tags tappable; use chips.
 
@@ -254,21 +273,23 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 ### Toast
 
-- **When to use:** brief confirmation of an action the user just took. **Anatomy:** inverse surface, optional status icon, one line, optional single action.
+- **When to use:** brief confirmation of an action the user just took. **Anatomy:** inverse surface, optional status icon, one line, optional single action; a pill at one line, a rounded rectangle when it wraps.
 - **Do** offer “Undo” for reversible destructive actions instead of a confirmation dialog.
 - **Don’t** put errors that need action, or anything people must read later, in a toast.
 
 ### Dialog
 
-- **When to use:** a decision that blocks the task, especially destructive confirmation. **Anatomy:** optional icon, title, message, dismiss then confirm.
+- **When to use:** a decision that blocks the task, especially destructive confirmation. **Anatomy:** 28dp corners, title in headline-small, supporting text, actions at the end: a tertiary pill to dismiss, then the confirm pill.
 - **Do** repeat the verb in the confirm label: “Delete address”, never “OK”.
-- **Do** use `ContrastDialog.destructive` for irreversible actions; it adds the warning icon and the destructive button.
+- **Do** make the confirm the primary pill — except for destructive actions: `ContrastDialog.destructive` uses the destructive pill (secondary style with a strong 2dp rim and a warning icon), never the filled primary, so the dangerous choice is never the most inviting one.
+- **Do** keep dates and amounts together with no-break spaces (`ContrastFormat.date` does).
 - **Don’t** stack dialogs or open one on page load.
 
 ### Bottom sheet
 
-- **When to use:** short sub-tasks in context — sort, filter, share, pick an option. **Anatomy:** handle, title, close, content, sticky actions.
-- **Do** let people dismiss by swipe, scrim tap, close button and system back.
+- **When to use:** short sub-tasks in context — sort, filter, share, pick an option, a short form. **Anatomy:** 28dp top corners, a pill drag handle, a header with the title on the start side and a close button on the end side, content that hugs its height up to 85% of the screen and scrolls inside beyond it, an optional sticky footer (hairline on top) with the primary pill. `canvas: true` draws the sheet in the grey canvas so white rows and cards read on it (fields flip to white).
+- **Do** let people dismiss by swipe, scrim tap, close button, Escape and system back.
+- **Do** keep the keyboard from covering fields (the sheet adds the keyboard inset).
 - **Don’t** put multi-step flows in a sheet; use a page.
 
 ### Progress bar, spinner, skeleton
@@ -290,35 +311,48 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 ### Menu
 
-- **When to use:** secondary actions behind “More options”. **Anatomy:** items with optional icons; destructive last after a divider.
+- **When to use:** secondary actions behind “More options”. **Anatomy:** a rounded-rectangle surface; items with optional icons whose press and focus highlight is a pill inset 4dp from the edge; destructive last after a divider.
 - **Don’t** put the primary action in a menu.
 
 ### Tabs
 
-- **When to use:** 2–6 peer views of the same content. **States:** selected (bold + 3dp underline), unselected, focus.
-- **Do** keep labels to one or two words.
+- **When to use:** 2–6 peer views of the same content that scroll sideways. **Anatomy:** labels on the page with a solid pill behind the selected one — no underline, no track (a track would read as a segmented control and clips when tabs scroll). **States:** selected (white bold label on the black pill), unselected, focus.
+- **Do** prefer the segmented control for 2–4 fixed options; use the tab bar only when the views are many or their labels long.
 - **Don’t** use tabs for sequential steps.
 
-### Top bar
+### Top bar & headers
 
-- **Do** show the page title start-aligned, a back button when the page can go back, and at most three actions.
-- **Don’t** repeat the app name as every page’s title.
+- **Forms:** *title* — back on the start edge (mirrors in RTL), the title on the start side in title-large emphasized (one line, ellipsis), up to two actions on the end edge; *home* (`ContrastTopBar.home`) — search on the start edge, the product mark or name centred, menu on the end edge.
+- **Anatomy:** 64dp; back and actions are 40dp white discs (`ContrastIconButtonVariant.surface`) inside 48dp targets, placed so the disc edge sits on the 16dp content edge.
+- **Frosted header:** on long scrolling pages use `ContrastSliverHeader` as the first sliver: solid at rest, it turns translucent (canvas at 90% over a blur, hairline underneath) once content scrolls under it; `revealTitle: true` fades the title in only then, for pages that open with their own large heading.
+- **Do** show a back button whenever the page can go back.
+- **Don’t** repeat the app name as every page’s title, or put more than two actions in the bar.
 
 ### Bottom navigation & navigation rail
 
-- **When to use:** 3–5 top-level sections. Bottom bar below 600dp, rail at 600dp and wider.
+- **When to use:** 3–5 top-level sections. Bottom navigation below 600dp, rail at 600dp and wider.
+- **Island (default):** a 64dp white pill floating 16dp from the screen edges and above the bottom safe area, with the floating shadow (outline in dark). Selected = a solid black pill behind a white icon and a bold label. Use `Scaffold(extendBody: true)`: content scrolls under the island and the scaffold adds its height to the body's bottom padding, so the last item always clears it. Every destination is at least 48 × 48dp; labels scale up to 1.5× and stay on one line.
+- **Docked (`style: ContrastNavStyle.docked`):** a 72dp full-width bar with a hairline on top. Use it when content must never run under navigation (full-bleed maps, editors with bottom toolbars) or for dense, tool-like apps.
 - **Do** keep labels visible, one word each.
 - **Do** preserve each section’s scroll position and sub-navigation when switching.
-- **Don’t** use the bottom bar for actions or for more than five destinations.
+- **Don’t** use bottom navigation for actions, or show it together with a checkout `ContrastActionFooter`.
+
+### Carousel & page dots
+
+- **When to use:** a few (2–6) promotional or editorial slides at the top of a home or catalogue. **Anatomy:** full-width rounded media (16dp), page dots below — the current page an elongated black pill, others small grey dots.
+- **Autoplay rules:** advances every 5s, loops forwards; any touch (swipe, press, dot tap) holds it still for 8s; it never moves under reduce motion or while its screen or tab is hidden. Each slide is announced as “Slide n of m”; the dots are one adjustable control for screen readers and 24 × 48dp tap targets for touch.
+- **Do** make every slide make sense on its own and lead to something.
+- **Don’t** put content people must read in full, or the only path to a feature, in a carousel.
 
 ### Pagination
 
+- **Anatomy:** circular previous / next buttons around the readout in a muted pill.
 - **Do** use pagination for tables and large result sets where position matters; use “Load more” for feeds on phones.
 - **Do** announce the new page (“Page 3 of 12”).
 
 ### Step indicator
 
-- **When to use:** linear flows of 3–6 steps. **Anatomy:** segments plus “Step 2 of 4 · Delivery”.
+- **When to use:** linear flows of 3–6 steps. **Anatomy:** pill segments plus “Step 2 of 4 · Delivery”.
 - **Do** name the current step in words; fill alone is not enough.
 - **Don’t** use it for loading progress.
 
@@ -334,6 +368,33 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 - **Do** use the date field for dates where a calendar helps (bookings, deadlines).
 - **Do** format dates with the app’s locale (`ContrastFormat.date`).
 - **Don’t** use a calendar for dates of birth; use a text field with a format hint.
+
+### Reviews & ratings
+
+- **Stars** (`ContrastStars`) are solid: ink up to the score, grey after it; fractions round down (4.6 shows four). No outline stars — they read as “favourite”.
+- **Rating meta** (`ContrastRating`): star, average and count, beside a title or price. **Summary** (`ContrastRatingSummary`): the average large, stars, the counted plural (“1,204 reviews”) and per-star pill bars.
+- **Review card** (`ContrastReviewCard`): avatar, name, stars and date, then two lines with “More” — shown only when the text is longer.
+- **Rating input** (`ContrastRatingInput`): five 48dp star targets and a word for the score (“Very good”), announced live.
+- **Don’t** show an average without its count.
+
+### Tickets & passes
+
+- **When to use:** things people keep or show — receipts, passes, vouchers. Browsing stays on cards.
+- **Ticket** (`ContrastTicket`): two parts on one white shape with a hairline and card corners, torn along a dashed line between two round notches; the top holds header (status tag, title, one line), a from → to route row with an icon in the middle, and label-over-value facts; the stub holds the code mark, the reference (always left to right) and a hint.
+- **Pass** (`ContrastPass`, `ContrastStubTicket`): a wide ticket with the code on a side stub that moves to the left in RTL; `ContrastPass.today` puts the time large on the day of use. **Voucher** (`ContrastVoucher`): the amount large, the code with Copy.
+- `ContrastCodeMark` is a placeholder; render a real QR or barcode in its place in production.
+
+### Messaging
+
+- **Bubbles** (`ContrastChatBubble`): mine on the inverse fill at the end, theirs on the surface at the start (with name and avatar in groups); the corner toward the speaker is tight and mirrors in RTL; group a run with `grouped` and show the time once. Delivery is an icon (clock, faded tick, solid tick) and a spoken word.
+- **Typing** (`ContrastTypingIndicator`): three dots, still under reduce motion, announced live.
+- **Composer** (`ContrastChatComposer`): optional attach, a filled field that grows to five lines, and a solid send button enabled only with text.
+
+### Checkout & details
+
+- **Action footer** (`ContrastActionFooter`): sticky at the bottom — the total (label over a large price, optional struck original) on the start side, the large primary pill on the end, an optional tertiary action; a hairline on top and the safe area below.
+- **Price** (`ContrastPrice`): the amount, an optional unit and a struck-through original announced as “was …”; format amounts with `ContrastFormat.currency` first.
+- **Facts:** `ContrastInfoRow` and `ContrastKeyValueCard` for label–value details; `ContrastTimeline` for order tracking and agendas (done = solid dot, upcoming = ring, spoken); `ContrastResultHeader` for the outcome at the top of a confirmation; `ContrastAvatarGroup` for participants.
 
 ## Patterns
 
@@ -363,21 +424,23 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 - **Notice** — persistent information about the page; stays until resolved or dismissed.
 - **Field error** — a specific input is wrong; sits under the field.
 - **Dialog** — the user must decide now; blocks the task.
-- **Sheet** — a short sub-task in context; the page stays visible.
+- **Sheet** — a short sub-task in context; the page stays visible. Its primary action sits in the sticky footer.
+- **Choosing between sheet and dialog:** a dialog asks one question and has two answers; a sheet holds a small task (choose, filter, fill two fields). If it needs scrolling or more than two actions, it is a sheet; if it is irreversible, it is a destructive dialog.
 - **Do** pick the lightest pattern that does the job.
 - **Don’t** use a dialog to report success.
 
 ### Destructive actions
 
 - **Do** prefer undo (toast with Undo) for reversible deletions.
-- **Do** confirm irreversible actions with `ContrastDialog.destructive`, naming the object and the consequence.
+- **Do** confirm irreversible actions with `ContrastDialog.destructive`, naming the object and the consequence. Its confirm is the destructive pill (secondary style, strong 2dp rim, warning icon) next to a tertiary Cancel — never the filled primary.
 - **Do** put destructive menu items last, after a divider, and destructive list rows at the bottom of settings.
 - **Do** require typing the name for actions that destroy large amounts of data (delete workspace).
 - **Don’t** make the destructive option the default focus in a dialog.
 
 ### Navigation & back
 
-- **Do** keep top-level destinations in the bottom bar or rail; everything else is reached by drilling in.
+- **Do** keep top-level destinations in the bottom navigation island (or the rail on wide screens); everything else is reached by drilling in, with the title-form top bar and its back button.
+- **Do** hide the island on drilled-in task pages that end in an action footer (checkout, compose); one bottom bar at a time.
 - **Do** make system back and the top-bar back do the same thing.
 - **Do** ask before leaving a page with unsaved changes (confirm dialog with “Leave” and “Keep editing”).
 - **Don’t** trap people in flows without a way back or out.

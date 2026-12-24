@@ -27,7 +27,7 @@ Semantic roles read by every component through `context.colors`. Light and dark 
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| `canvas` | `white #FFFFFF` | `black #000000` | The page background behind everything. |
+| `canvas` | `grey50 #FAFAFA` | `black #000000` | The page background behind everything. |
 | `surface` | `white #FFFFFF` | `grey900 #1A1A1A` | Cards, sheets, dialogs, bars: content containers. |
 | `surfaceSunken` | `grey50 #FAFAFA` | `black #000000` | Recessed areas: page sections, table headers, code blocks. |
 | `surfaceMuted` | `grey100 #F2F2F2` | `grey800 #262626` | Filled fields, unselected chips, tracks, quiet containers. |
@@ -59,21 +59,21 @@ Measured WCAG ratios for every promised pair (text needs 4.5:1, UI strokes 3:1).
 
 | Pair | Light | Dark | Minimum |
 |---|---|---|---|
-| textPrimary / canvas | 21.00:1 | 21.00:1 | 4.5:1 |
+| textPrimary / canvas | 20.12:1 | 21.00:1 | 4.5:1 |
 | textPrimary / surface | 21.00:1 | 17.40:1 | 4.5:1 |
 | textPrimary / surfaceMuted | 18.76:1 | 15.13:1 | 4.5:1 |
-| textSecondary / canvas | 7.81:1 | 8.33:1 | 4.5:1 |
+| textSecondary / canvas | 7.49:1 | 8.33:1 | 4.5:1 |
 | textSecondary / surface | 7.81:1 | 6.90:1 | 4.5:1 |
 | textSecondary / surfaceMuted | 6.98:1 | 6.00:1 | 4.5:1 |
 | onAction / action | 21.00:1 | 21.00:1 | 4.5:1 |
 | onActionDisabled / actionDisabled | 6.20:1 | 6.00:1 | 4.5:1 |
 | onSelected / selected | 21.00:1 | 21.00:1 | 4.5:1 |
 | onSurfaceInverse / surfaceInverse | 21.00:1 | 21.00:1 | 4.5:1 |
-| borderStrong / canvas | 4.74:1 | 4.43:1 | 3:1 |
+| borderStrong / canvas | 4.54:1 | 4.43:1 | 3:1 |
 | borderStrong / surface | 4.74:1 | 3.67:1 | 3:1 |
 | borderStrong / surfaceMuted | 4.24:1 | 3.19:1 | 3:1 |
-| borderSelected / canvas | 21.00:1 | 21.00:1 | 3:1 |
-| focus / canvas | 21.00:1 | 21.00:1 | 3:1 |
+| borderSelected / canvas | 20.12:1 | 21.00:1 | 3:1 |
+| focus / canvas | 20.12:1 | 21.00:1 | 3:1 |
 | status / surface | 21.00:1 | 17.40:1 | 4.5:1 |
 
 ## Typography
@@ -141,30 +141,70 @@ System font by default; `ContrastTypography.withFamily(family, fallback: [...])`
 
 ## Radius
 
+Pills for controls (`control` = full), rounded rectangles for containers. Components use the semantic radii (`control`, `field`, `card`, `container`, `dialog`, `toast`, `tooltip`, `media`, `menu`); the raw steps exist for the scale.
+
 | Token | Value | Use |
 |---|---|---|
-| `ContrastRadius.none` | `0` | 0 — tables, dividers, full-bleed media. |
-| `ContrastRadius.sm` | `4` | 4 — checkboxes, tags, badges, skeleton lines. |
-| `ContrastRadius.md` | `8` | 8 — buttons, fields, chips, segmented controls, menus, tooltips. |
-| `ContrastRadius.lg` | `12` | 12 — cards, notices, toasts. |
-| `ContrastRadius.xl` | `16` | 16 — dialogs and the top corners of bottom sheets. |
-| `ContrastRadius.full` | `999` | 999 — pills, switches, avatars, progress tracks. |
+| `ContrastRadius.none` | `0` | 0 — tables' inner cells, dividers, full-bleed media. |
+| `ContrastRadius.sm` | `4` | 4 — checkboxes, skeleton lines. |
+| `ContrastRadius.md` | `8` | 8 — menus, data tables, small media. |
+| `ContrastRadius.lg` | `12` | 12 — text fields, notices, multi-line toasts. |
+| `ContrastRadius.xl` | `16` | 16 — carousel media, tooltips (a pill at one line), large media. |
+| `ContrastRadius.xxl` | `20` | 20 — cards. |
+| `ContrastRadius.xxxl` | `28` | 28 — dialogs, the top corners of bottom sheets, and toasts (a pill at one line, a rounded rectangle when the message wraps). |
+| `ContrastRadius.full` | `999` | 999 — pills and circles: every control, avatars, progress tracks. |
+| `ContrastRadius.control` | `full` | The radius of every single-line control: a pill ([full]). |
+| `ContrastRadius.field` | `lg` | Single- and multi-line text fields ([lg]). A field carries a label above and helper or error text below and may grow to several lines, so it stays a rounded rectangle; search, which is one line with no label, is a pill. |
+| `ContrastRadius.card` | `xxl` | Cards ([xxl]). |
+| `ContrastRadius.container` | `lg` | Notices, multi-line toasts and other inline containers ([lg]). |
+| `ContrastRadius.dialog` | `xxxl` | Dialogs, the date picker and the top corners of bottom sheets ([xxxl]). |
+| `ContrastRadius.toast` | `xxxl` | Toasts ([xxxl] = half of [ContrastSize.controlLg]): a single-line toast is exactly a pill; a wrapped one becomes a rounded rectangle instead of a blob. |
+| `ContrastRadius.tooltip` | `xl` | Tooltips ([xl]): a pill at one line, rounded when it wraps. |
+| `ContrastRadius.media` | `xl` | Carousel and other large media ([xl]). |
+| `ContrastRadius.menu` | `md` | Menus and data tables ([md]). |
 | `ContrastRadius.smAll` | `BorderRadius.all(Radius.circular(sm))` | [sm] on all corners. |
 | `ContrastRadius.mdAll` | `BorderRadius.all(Radius.circular(md))` | [md] on all corners. |
 | `ContrastRadius.lgAll` | `BorderRadius.all(Radius.circular(lg))` | [lg] on all corners. |
 | `ContrastRadius.xlAll` | `BorderRadius.all(Radius.circular(xl))` | [xl] on all corners. |
+| `ContrastRadius.xxlAll` | `BorderRadius.all(Radius.circular(xxl))` | [xxl] on all corners. |
+| `ContrastRadius.xxxlAll` | `BorderRadius.all(Radius.circular(xxxl))` | [xxxl] on all corners. |
 | `ContrastRadius.fullAll` | `BorderRadius.all(Radius.circular(full))` | [full] on all corners. |
-| `ContrastRadius.sheet` | `BorderRadius.vertical( top: Radius.circular(xl), )` | [xl] on the top corners only (bottom sheets). |
+| `ContrastRadius.controlAll` | `fullAll` | [control] on all corners (a pill). |
+| `ContrastRadius.fieldAll` | `lgAll` | [field] on all corners. |
+| `ContrastRadius.cardAll` | `xxlAll` | [card] on all corners. |
+| `ContrastRadius.containerAll` | `lgAll` | [container] on all corners. |
+| `ContrastRadius.dialogAll` | `xxxlAll` | [dialog] on all corners. |
+| `ContrastRadius.toastAll` | `xxxlAll` | [toast] on all corners. |
+| `ContrastRadius.tooltipAll` | `xlAll` | [tooltip] on all corners. |
+| `ContrastRadius.mediaAll` | `xlAll` | [media] on all corners. |
+| `ContrastRadius.menuAll` | `mdAll` | [menu] on all corners. |
+| `ContrastRadius.sheet` | `BorderRadius.vertical( top: Radius.circular(dialog), )` | [dialog] on the top corners only (bottom sheets). |
+
+## Shape
+
+Shapes built from the radii, for `shape:` parameters and focus rings.
+
+| Token | Value | Use |
+|---|---|---|
+| `ContrastShape.pill` | `StadiumBorder()` | A pill: every single-line control (buttons, chips, segments, tab indicators, search, steppers, tags, navigation indicators). |
+| `ContrastShape.circle` | `CircleBorder()` | A circle: icon buttons, avatars, page dots. |
+| `ContrastShape.field` | `RoundedRectangleBorder( borderRadius: ContrastRadius.fieldAll, )` | Text fields. |
+| `ContrastShape.card` | `RoundedRectangleBorder( borderRadius: ContrastRadius.cardAll, )` | Cards. |
+| `ContrastShape.container` | `RoundedRectangleBorder( borderRadius: ContrastRadius.containerAll, )` | Notices and other inline containers. |
+| `ContrastShape.toast` | `RoundedRectangleBorder( borderRadius: ContrastRadius.toastAll, )` | Toasts. |
+| `ContrastShape.dialog` | `RoundedRectangleBorder( borderRadius: ContrastRadius.dialogAll, )` | Dialogs and the date picker. |
+| `ContrastShape.menu` | `RoundedRectangleBorder( borderRadius: ContrastRadius.menuAll, )` | Menus and tables. |
+| `ContrastShape.small` | `RoundedRectangleBorder( borderRadius: ContrastRadius.smAll, )` | Checkbox boxes and skeleton lines. |
 
 ## Stroke
 
 | Token | Value | Use |
 |---|---|---|
 | `ContrastStroke.hairline` | `1` | 1 — dividers, card outlines, idle field and secondary button borders. |
-| `ContrastStroke.strong` | `2` | 2 — selected choices, error fields, status notices, active tab indicator, destructive outline. |
+| `ContrastStroke.strong` | `2` | 2 — selected choices, focused and error fields, status notices, the destructive outline. |
 | `ContrastStroke.focus` | `2` | 2 — the focus ring width. |
 | `ContrastStroke.focusGap` | `2` | 2 — the gap between a control and its focus ring. |
-| `ContrastStroke.indicator` | `3` | 3 — the active tab / step underline. |
+| `ContrastStroke.indicator` | `3` | 3 — reserved for underline indicators. Contrast tabs use a filled pill instead; kept for products that need an underline. |
 | `ContrastStroke.bar` | `4` | 4 — the solid leading bar of an error notice. |
 
 ## Size
@@ -173,9 +213,10 @@ System font by default; `ContrastTypography.withFamily(family, fallback: [...])`
 |---|---|---|
 | `ContrastSize.minTouch` | `48` | 48 — the minimum touch target on every interactive element. |
 | `ContrastSize.minTouchSize` | `Size.square(minTouch)` | The minimum touch target as a [Size]. |
-| `ContrastSize.controlSm` | `36` | 36 — the visual height of a small button (its hit area stays 48). |
+| `ContrastSize.controlSm` | `36` | 36 — the visual height of a small button and a chip (its hit area stays 48). |
 | `ContrastSize.controlMd` | `48` | 48 — the default height of buttons, fields and list rows. |
-| `ContrastSize.controlLg` | `56` | 56 — the large button height (primary, bottom-of-screen actions). |
+| `ContrastSize.controlLg` | `56` | 56 — the large button height (primary, bottom-of-screen actions), and the height of text and search fields. |
+| `ContrastSize.iconButton` | `40` | 40 — the visible disc of an icon button and of top-bar actions; the hit area around it stays [minTouch]. |
 | `ContrastSize.iconXs` | `16` | 16 — inline icons in small text, badges. |
 | `ContrastSize.iconSm` | `20` | 20 — icons in buttons, chips and fields. |
 | `ContrastSize.iconMd` | `24` | 24 — the default icon size. |
@@ -186,8 +227,12 @@ System font by default; `ContrastTypography.withFamily(family, fallback: [...])`
 | `ContrastSize.avatarMd` | `40` | 40 — the default avatar. |
 | `ContrastSize.avatarLg` | `56` | 56 — profile headers. |
 | `ContrastSize.selectionBox` | `20` | 20 — the selection box of checkboxes and radios. |
-| `ContrastSize.topBar` | `56` | 56 — the top bar height. |
-| `ContrastSize.bottomNav` | `72` | 72 — the bottom navigation bar height (icon + label). |
+| `ContrastSize.topBar` | `64` | 64 — the top bar height (48dp targets with 8dp above and below). |
+| `ContrastSize.bottomNav` | `72` | 72 — the docked bottom navigation bar height (icon + label). |
+| `ContrastSize.navIsland` | `64` | 64 — the height of the floating navigation island (the default bottom navigation). |
+| `ContrastSize.carousel` | `208` | 208 — the default height of a carousel's media. |
+| `ContrastSize.pageDot` | `8` | 8 — the height of a page dot (and the width of an inactive one). |
+| `ContrastSize.pageDotActive` | `24` | 24 — the width of the current page dot (an elongated pill). |
 | `ContrastSize.rail` | `80` | 80 — the navigation rail width. |
 | `ContrastSize.progressTrack` | `4` | 4 — progress bar height. |
 | `ContrastSize.badge` | `20` | 20 — the minimum badge height (a count). |
@@ -216,6 +261,8 @@ Always wrap durations in `ContrastMotion.of(context, duration)`; it returns zero
 | `ContrastMotion.normal` | `Duration(milliseconds: 200)` | 200ms — toggles, tabs, chips, fades, expand/collapse. |
 | `ContrastMotion.slow` | `Duration(milliseconds: 300)` | 300ms — sheets, dialogs, page transitions. |
 | `ContrastMotion.loop` | `Duration(milliseconds: 1200)` | 1200ms — one loop of a skeleton shimmer or indeterminate spinner. |
+| `ContrastMotion.carouselInterval` | `Duration(seconds: 5)` | 5s — how long a carousel slide stays before autoplay advances. |
+| `ContrastMotion.carouselResume` | `Duration(seconds: 8)` | 8s — how long a carousel stays still after the user touches it. |
 | `ContrastMotion.standard` | `Curves.easeInOutCubic` | Standard easing for on-screen changes. |
 | `ContrastMotion.enter` | `Curves.easeOutCubic` | Easing for elements entering the screen. |
 | `ContrastMotion.exit` | `Curves.easeInCubic` | Easing for elements leaving the screen. |
@@ -233,4 +280,4 @@ Always wrap durations in `ContrastMotion.of(context, duration)`; it returns zero
 
 ## Total
 
-**134 tokens** (each light/dark role counted once; includes convenience constants such as gap widgets and `BorderRadius` presets).
+**172 tokens** (each light/dark role counted once; includes convenience constants such as gap widgets and `BorderRadius` presets).

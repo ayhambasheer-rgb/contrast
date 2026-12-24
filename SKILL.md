@@ -5,7 +5,7 @@ description: Build Flutter mobile UI with the Contrast design system — a monot
 
 # Contrast design system
 
-Contrast is a Flutter package (`package:contrast`) with tokens, a Material 3 theme, foundations and 36 components. Everything is monotone: hierarchy by weight and space, state by fill and stroke, status by icon and words — never by hue.
+Contrast is a Flutter package (`package:contrast`) with tokens, a Material 3 theme, foundations and 64 components. Everything is monotone: hierarchy by weight and space, state by fill and stroke, status by icon and words — never by hue. Single-line controls are pills; containers are rounded rectangles. Icons are Hugeicons stroke-rounded via `ContrastIcons` / `ContrastIcon`.
 
 Docs in this repo (read the relevant one before building):
 
@@ -22,7 +22,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v1.0.0        # or main
+      ref: v1.1.0        # or main
   flutter_localizations:
     sdk: flutter
 ```
@@ -61,7 +61,10 @@ Read the theme in widgets with `context.colors` (roles), `context.type` (type sc
 9. **Reduce motion.** Wrap durations in `ContrastMotion.of(context, d)`.
 10. **Components first.** Use a Contrast component before writing a custom widget; compose before you customise; never fork a component to restyle it.
 11. **One primary action per view.** Secondary for alternatives, tertiary for inline, destructive (always confirmed) for irreversible.
-12. **Check GUIDELINES.md** for the component or pattern you are building before you write it.
+12. **Icons: `ContrastIcons` + `ContrastIcon` only.** Pass `ContrastIcons.x` to a component's `icon:`; draw standalone icons with `ContrastIcon(ContrastIcons.x, size: ContrastSize.iconSm)`. **Never** use Material `Icon(...)` / `Icons.*`. Missing glyph? `ContrastIcon(HugeIcons.strokeRoundedX)`, and promote it to `ContrastIcons` once used twice. Directional icons mirror in RTL automatically.
+13. **Shapes from tokens.** Controls are pills (`ContrastShape.pill`, `ContrastRadius.controlAll`); containers use `ContrastRadius.card` / `field` / `container` / `dialog` / `menu`. Never `BorderRadius.circular(n)`; pass the control's shape to `ContrastTappable.focusShape` so the focus ring follows it.
+14. **Navigation:** `ContrastBottomNav` is a floating island by default — put it in `Scaffold(bottomNavigationBar:)` with `extendBody: true`. Use `style: ContrastNavStyle.docked` only when content must not run under it. Headers are `ContrastTopBar` (title form) or `ContrastTopBar.home`; top-bar actions use `ContrastIconButtonVariant.surface`, at most two.
+15. **Check GUIDELINES.md** for the component or pattern you are building before you write it.
 
 ## 4. Recipes
 
@@ -94,6 +97,7 @@ Validate on submit, then live. Keep the button enabled. Mark optional fields, no
 
 ```dart
 Scaffold(
+  extendBody: true, // the island floats over the list; ListView pads for it
   appBar: const ContrastTopBar(title: 'Orders'),
   body: ListView(padding: ContrastSpace.pageInsets, children: [
     ContrastSpace.gapLg,
@@ -121,8 +125,9 @@ Scaffold(
 ```dart
 Scaffold(
   appBar: ContrastTopBar(title: 'Order #1042', actions: [
-    ContrastIconButton(icon: ContrastIcons.share, semanticLabel: 'Share', onPressed: _share),
-    ContrastMenu(items: [
+    ContrastIconButton(icon: ContrastIcons.share, semanticLabel: 'Share',
+        variant: ContrastIconButtonVariant.surface, onPressed: _share),
+    ContrastMenu(variant: ContrastIconButtonVariant.surface, items: [
       ContrastMenuItem(label: 'Edit', icon: ContrastIcons.edit, onSelected: _edit),
       ContrastMenuItem(label: 'Cancel order', destructive: true, onSelected: _confirmCancel),
     ]),
@@ -161,6 +166,90 @@ ContrastEmptyState(kind: ContrastEmptyKind.offline, title: 'You are offline',
     message: 'Connect to the internet to see new messages.', actionLabel: 'Retry', onAction: _reload);
 ```
 
+### App shell with the island and a frosted header
+
+```dart
+Scaffold(
+  extendBody: true,
+  body: CustomScrollView(slivers: [
+    ContrastSliverHeader(title: 'Explore', revealTitle: true, actions: [
+      ContrastIconButton(icon: ContrastIcons.search, semanticLabel: 'Search',
+          variant: ContrastIconButtonVariant.surface, onPressed: _search),
+    ]),
+    SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.all(ContrastSpace.lg),
+        child: ContrastCarousel(count: slides.length, itemBuilder: (c, i) => SlideImage(slides[i])))),
+    SliverPadding(
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom), // clears the island
+      sliver: SliverList.list(children: [...]),
+    ),
+  ]),
+  bottomNavigationBar: ContrastBottomNav(destinations: _destinations, selectedIndex: 0, onSelected: _go),
+);
+```
+
+### Segmented switch (the "tabs" of Contrast)
+
+```dart
+ContrastSegmentedControl<int>(
+  selected: _view,
+  onChanged: (v) => setState(() => _view = v),
+  segments: const [ContrastOption(value: 0, label: 'Upcoming'), ContrastOption(value: 1, label: 'Past')],
+);
+```
+
+### Bottom sheet with a sticky action
+
+```dart
+ContrastBottomSheet.show<void>(context, title: 'Filters',
+    actions: [ContrastButton(label: 'Show 24 results', onPressed: () => Navigator.pop(context))],
+    child: Column(children: [/* chips, radios, fields */]));
+```
+
+### Reviews
+
+```dart
+const ContrastRatingSummary(average: 4.6, count: 1204, distribution: [0.72, 0.17, 0.06, 0.03, 0.02]);
+ContrastReviewCard(name: r.author, date: ContrastFormat.date(context, r.date), rating: r.stars, text: r.body);
+ContrastRatingInput(value: _stars, onChanged: (v) => setState(() => _stars = v));
+```
+
+### Ticket, pass and voucher
+
+```dart
+ContrastTicket(
+  top: Column(children: [
+    const ContrastTicketHeader(title: 'Order #1042', status: 'Confirmed'),
+    ContrastSpace.gapLg,
+    const ContrastTicketRoute(from: 'Warehouse', to: 'Home', middle: '1 day'),
+    ContrastSpace.gapLg,
+    const ContrastTicketFacts(facts: [('Items', '3'), ('Total', '120.00')]),
+  ]),
+  stub: const ContrastTicketCode(code: 'CX-1042-7Q', hint: 'Show this at pickup'),
+);
+ContrastPass(title: 'Design conference', status: 'Confirmed', code: 'DC-2027',
+    details: const [(ContrastIcons.calendar, 'Jan 5, 09:00'), (ContrastIcons.location, 'Hall B')]);
+```
+
+### Messaging
+
+```dart
+ListView(children: [
+  for (final m in messages) ContrastChatBubble(text: m.text, mine: m.mine, time: m.time, author: m.author),
+  if (typing) const ContrastTypingIndicator(label: 'Alex is typing…'),
+]);
+ContrastChatComposer(onSend: _send, onAttach: _attach);
+```
+
+### Checkout footer
+
+```dart
+Scaffold(
+  bottomNavigationBar: ContrastActionFooter(totalLabel: 'Total',
+      total: ContrastFormat.currency(120, 'USD'), actionLabel: 'Pay now', onAction: _pay),
+  body: ...,
+);
+```
+
 ### Confirm a destructive action
 
 ```dart
@@ -175,7 +264,10 @@ Prefer Undo (`ContrastToast.show(..., actionLabel: 'Undo', onAction: _restore)`)
 
 Before you hand work back, check every item:
 
-- [ ] No `Color(0x…)`, `Colors.*` hue, raw padding numbers, raw font sizes or `ContrastPalette` reads in UI code.
+- [ ] No `Color(0x…)`, `Colors.*` hue, raw padding numbers, raw font sizes, raw radii or `ContrastPalette` reads in UI code.
+- [ ] No Material `Icon`/`Icons.*`; every icon is `ContrastIcons` via `ContrastIcon` or a component `icon:`.
+- [ ] Controls are pills, containers rounded rectangles; custom focus rings follow the shape.
+- [ ] Phone shells use the floating island with `extendBody: true`, and nothing hides behind it.
 - [ ] Status shown with `ContrastStatus` (icon + words), never colour; errors say how to fix.
 - [ ] One primary button per view; destructive actions confirmed or undoable.
 - [ ] Every interactive element ≥ 48dp and has an accessible name; icon buttons have `semanticLabel`.

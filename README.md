@@ -6,8 +6,11 @@ A monotone baseline design system for Flutter mobile apps. Black, white and a ne
 - **Accessible.** Every text pair meets WCAG 2.2 AA (most exceed 7:1), every control boundary 3:1, every target 48dp, a 2dp focus ring with a 2dp gap, reduce-motion support. Checked by tests.
 - **Multilingual.** Directional layouts that mirror in RTL, line heights ≥ 1.4 for tall scripts, bidi-safe number and currency formatting, 200% text scale tested.
 - **Material 3 underneath.** `ContrastTheme.material()` returns a complete `ThemeData` with every component theme filled, so plain Material widgets look right too.
-- **Light and dark** from the same semantic roles.
-- **36 components**, 134 tokens, 320+ tests, a web gallery and comprehensive guidelines.
+- **Pills for controls, rounded rectangles for containers.** Buttons, chips, segmented controls, tabs, search, steppers, tags and navigation indicators are pills; cards (20), fields (12), dialogs and sheets (28) keep finite radii. Focus rings follow the shape.
+- **Hugeicons.** Stroke-rounded icons named by meaning (`ContrastIcons`), drawn with `ContrastIcon`: token sizes, one stroke weight, RTL mirroring. No Material glyphs.
+- **Floating island navigation, Safeer-style headers and a hero carousel** out of the box; reviews, tickets and passes, messaging and checkout components for real products.
+- **Light and dark** from the same semantic roles: a grey canvas with white cards in light, black with grey-900 surfaces in dark.
+- **64 components**, 172 tokens, 495 tests, a web gallery and comprehensive guidelines.
 
 ## Install
 
@@ -16,7 +19,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v1.0.0
+      ref: v1.1.0
   flutter_localizations:
     sdk: flutter
 ```
@@ -42,7 +45,17 @@ class Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    extendBody: true, // content scrolls under the floating island
     appBar: const ContrastTopBar(title: 'Home'),
+    bottomNavigationBar: ContrastBottomNav(
+      selectedIndex: 0,
+      onSelected: (_) {},
+      destinations: const [
+        ContrastDestination(icon: ContrastIcons.home, label: 'Home'),
+        ContrastDestination(icon: ContrastIcons.search, label: 'Search'),
+        ContrastDestination(icon: ContrastIcons.person, label: 'Account'),
+      ],
+    ),
     body: Padding(
       padding: const EdgeInsets.all(ContrastSpace.lg),
       child: Column(
@@ -63,7 +76,9 @@ class Home extends StatelessWidget {
 }
 ```
 
-Inside widgets: `context.colors.textSecondary`, `context.type.titleMedium`, `ContrastSpace.lg`, `ContrastRadius.mdAll`, `ContrastMotion.of(context, ContrastMotion.normal)`.
+Inside widgets: `context.colors.textSecondary`, `context.type.titleMedium`, `ContrastSpace.lg`, `ContrastRadius.cardAll`, `ContrastShape.pill`, `ContrastIcon(ContrastIcons.search)`, `ContrastMotion.of(context, ContrastMotion.normal)`.
+
+Icons: always `ContrastIcon(ContrastIcons.x)` (or pass `ContrastIcons.x` to a component's `icon:`). Never `Icon(Icons.x)`; for a glyph not in the set, use `ContrastIcon(HugeIcons.strokeRoundedX)` and promote it to `ContrastIcons` once it is used twice.
 
 ## Theming
 
@@ -91,10 +106,12 @@ lib/
     tokens/            colors, typography, spacing, radius, stroke, size,
                        elevation, motion, opacity
     theme/             ContrastTheme (ThemeExtension) + Material 3 ThemeData
-    foundations/       ContrastFormat, ContrastIcons, ContrastStatus,
+    foundations/       ContrastFormat, ContrastIcons + ContrastIcon
+                       (Hugeicons), ContrastStatus, ContrastSurfaceScope,
                        ContrastTappable, ContrastFocusRing, ContrastFocusHost
     components/        buttons, inputs, selection, containers, labels,
-                       feedback, navigation, data
+                       feedback, navigation, carousel, data, reviews,
+                       tickets, messaging, content
 test/                  theme, contrast ratios, tokens, foundations, every
                        component in LTR/RTL × text scale 1.0/2.0, a11y guidelines
 example/               the gallery app (web): foundations, components,
@@ -121,17 +138,27 @@ Query parameters for direct links: `?page=0..3` (Foundations, Components, Patter
 
 ## Screenshots
 
-In `docs/screenshots/`:
+In `docs/screenshots/` (phone 393×852, desktop 1280×800, captured from the web gallery):
 
 | | |
 |---|---|
-| `phone-light-components.png` | Components, light, LTR, 393×852 |
-| `phone-dark-foundations.png` | Foundations (contrast ratios), dark, 393×852 |
-| `phone-light-rtl-patterns.png` | Patterns, light, RTL, 393×852 |
-| `phone-dark-rtl-patterns.png` | Patterns (settings, checkout), dark, RTL, 393×852 |
-| `desktop-light-foundations.png` | Foundations, light, 1280×800 |
-| `desktop-dark-components.png` | Components, dark, 1280×800 |
-| `desktop-light-rtl-guidelines.png` | Guidelines, light, RTL, 1280×800 |
+| `phone-light-components.png` | Buttons (pills), icon buttons, the island — light, LTR |
+| `phone-light-segmented.png` | Segmented control, stepper, slider, card — light |
+| `phone-light-fields.png` | Filled fields, search pill, checkbox — light |
+| `phone-light-navigation.png` | Tabs, top bar forms, island and docked navigation — light |
+| `phone-light-carousel-reviews.png` | Carousel, rating summary, review, rating input — light |
+| `phone-light-tickets.png` | Ticket, passes, voucher — light |
+| `phone-light-messaging-checkout.png` | Chat, result header, key-value card, timeline — light |
+| `phone-dark-components.png` | Buttons and the island — dark |
+| `phone-dark-tickets.png` | Tickets and passes — dark |
+| `phone-light-rtl-components.png` | Buttons and the island — light, RTL |
+| `phone-dark-rtl-navigation.png` | Top bars and navigation — dark, RTL |
+| `phone-light-foundations-icons.png` | The Hugeicons set — light |
+| `phone-dark-foundations.png` | Foundations — dark |
+| `phone-light-rtl-patterns.png` | Patterns — light, RTL |
+| `desktop-light-foundations.png` | Foundations with the rail — light |
+| `desktop-dark-components.png` | Components — dark |
+| `desktop-light-rtl-guidelines.png` | Guidelines — light, RTL |
 
 ## Quality gates
 

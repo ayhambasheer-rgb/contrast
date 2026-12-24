@@ -160,8 +160,8 @@ abstract final class ContrastRadius {
 /// Shapes built from [ContrastRadius], for `shape:` parameters and focus
 /// rings. Components use these, never an ad-hoc border.
 abstract final class ContrastShape {
-  /// A pill: every single-line control (buttons, chips, segments, tabs,
-  /// search, steppers, toasts, navigation indicators).
+  /// A pill: every single-line control (buttons, chips, segments, tab
+  /// indicators, search, steppers, tags, navigation indicators).
   static const OutlinedBorder pill = StadiumBorder();
 
   /// A circle: icon buttons, avatars, page dots.
