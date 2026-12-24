@@ -7,7 +7,7 @@ A monotone baseline design system for Flutter mobile apps. Black, white and a ne
 - **Multilingual.** Directional layouts that mirror in RTL, line heights ≥ 1.4 for tall scripts, bidi-safe number and currency formatting, 200% text scale tested.
 - **Material 3 underneath.** `ContrastTheme.material()` returns a complete `ThemeData` with every component theme filled, so plain Material widgets look right too.
 - **Light and dark** from the same semantic roles.
-- **36 components**, 134 tokens, 330+ tests, a web gallery and comprehensive guidelines.
+- **36 components**, 134 tokens, 320+ tests, a web gallery and comprehensive guidelines.
 
 ## Install
 
@@ -21,7 +21,7 @@ dependencies:
     sdk: flutter
 ```
 
-Requires Flutter ≥ 3.32 / Dart ≥ 3.8.
+Requires Flutter ≥ 3.35 (for `RadioGroup`) / Dart ≥ 3.8. Built and tested on Flutter 3.50.
 
 ## Quick start
 
