@@ -5,7 +5,7 @@
 #   FLUTTER=/opt/flutter/bin/flutter site/scripts/build-flutter.sh
 #
 # Needs Flutter >= 3.35 on PATH (or FLUTTER set). The output is committed so
-# hosts without Flutter (Vercel) can serve it as static files.
+# a plain static host without Flutter can serve it as static files.
 set -euo pipefail
 
 SITE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -30,4 +30,10 @@ rm -f "$OUT/.last_build_id" "$OUT/flutter.js.map"
 rm -rf "$OUT/canvaskit/webparagraph"
 rm -f "$OUT"/canvaskit/skwasm* "$OUT"/canvaskit/wimp*
 find "$OUT/canvaskit" -name '*.symbols' -delete
+# Not needed by the embed: the license text, the (empty) service worker and
+# the Android-only ink-sparkle / stretch shaders.
+rm -f "$OUT/assets/NOTICES" "$OUT/flutter_service_worker.js"
+rm -rf "$OUT/assets/shaders"
+# Never reach a CDN at runtime: CanvasKit and font fallbacks resolve locally.
+sed -i 's#_flutter.loader.load();#_flutter.loader.load({config:{canvasKitBaseUrl:"/flutter/canvaskit/",fontFallbackBaseUrl:"/flutter/assets/fonts/fallback/"}});#' "$OUT/flutter_bootstrap.js"
 du -sh "$SITE_DIR/public/flutter"

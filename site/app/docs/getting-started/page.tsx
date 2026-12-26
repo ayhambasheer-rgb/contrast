@@ -110,7 +110,7 @@ npx shadcn@latest add https://<this-site>/r/contrast-button.json
 npx shadcn@latest add https://<this-site>/r/contrast-segmented-control.json
 npx shadcn@latest add https://<this-site>/r/contrast-all.json   # everything`} />
       <P className="mt-md text-text-secondary">
-        Replace <C>&lt;this-site&gt;</C> with the deployed domain. The registry is built with <C>npx shadcn@latest build</C> into <C>public/r/</C>.
+        Replace <C>&lt;this-site&gt;</C> with the host serving the static build. Items link to each other by absolute URL, so build with <C>REGISTRY_URL=https://&lt;this-site&gt; npm run build</C>; the registry is written by <C>npx shadcn@latest build</C> into <C>out/r/</C>.
       </P>
       <Pager href="/docs/getting-started" />
     </>

@@ -25,7 +25,7 @@ export default function Gallery() {
       )}
       <H2 id="build">Rebuild</H2>
       <P className="mt-md">
-        The gallery is built by <C>site/scripts/build-flutter.sh</C> and committed under <C>site/public/flutter/</C> (about 18 MB) so hosts without Flutter can serve it as static files.
+        The gallery is built by <C>site/scripts/build-flutter.sh</C> and committed under <C>site/public/flutter/</C> (about 17 MB) so the static site serves it without Flutter.
       </P>
       <CodeBlock className="mt-md" lang="sh" code={`# from the repository root
 FLUTTER=/path/to/flutter site/scripts/build-flutter.sh

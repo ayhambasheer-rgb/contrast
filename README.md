@@ -222,13 +222,15 @@ Query parameters for direct links: `?page=0..3` (Foundations, Components, Patter
 cd site
 npm install
 npm run dev            # http://localhost:3000
-npm run build          # also regenerates tokens, icons, API tables and the registry
-npm start
+npm run build          # static export to site/out (regenerates tokens, icons, API tables, registry)
+cd out && python3 -m http.server 8080   # any plain static server, at the root path
 npm run check          # no-hue check, ESLint, TypeScript
 npm run flutter        # rebuild the embedded Flutter gallery (needs Flutter)
 ```
 
-Tokens are generated from `lib/src/tokens/*.dart` (`site/scripts/tokens.mjs` → `site/app/contrast-tokens.css`), icons from `lib/src/foundations/icons.dart`, and the props tables from the Dart constructors (`site/scripts/api.mjs`), so the site cannot drift from the package. The components are also a shadcn registry (`site/registry.json`, built to `/r/*.json`): `npx shadcn@latest add https://<site>/r/contrast-theme.json`, `…/r/contrast-button.json`, `…/r/contrast-all.json`. Set `REGISTRY_URL` when building outside Vercel so the items link to each other (on Vercel the production URL is used). To deploy on Vercel, import the repository with **Root Directory** `site`.
+The build is a fully static site (`output: 'export'`): every page is prerendered, theme/direction and search run client-side, and nothing is fetched from external hosts at runtime (system fonts, Hugeicons from npm, the Flutter gallery loads its own CanvasKit from `/flutter/canvaskit/`).
+
+Tokens are generated from `lib/src/tokens/*.dart` (`site/scripts/tokens.mjs` → `site/app/contrast-tokens.css`), icons from `lib/src/foundations/icons.dart`, and the props tables from the Dart constructors (`site/scripts/api.mjs`), so the site cannot drift from the package. The components are also a shadcn registry (`site/registry.json`, built into `site/out/r/*.json`). Registry items link to each other by absolute URL, so to make it installable build with the real host: `REGISTRY_URL=https://<host> npm run build`, then `npx shadcn@latest add https://<host>/r/contrast-theme.json` (or `…/r/contrast-button.json`, `…/r/contrast-all.json`).
 
 ## Screenshots
 

@@ -45,7 +45,17 @@ export function CommandMenu({ className }: { className?: string }) {
         </kbd>
       </button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Search documentation" description="Pages, components, patterns and guidelines">
-        <Command>
+        <Command
+          filter={(value, search, keywords) => {
+            const s = search.trim().toLowerCase();
+            if (!s) return 1;
+            const v = value.toLowerCase();
+            if (v.startsWith(s)) return 1;
+            if (v.split(" · ")[0].includes(s)) return 0.8;
+            if (v.includes(s)) return 0.5;
+            return (keywords ?? []).join(" ").toLowerCase().includes(s) ? 0.3 : 0;
+          }}
+        >
         <CommandInput placeholder="Search pages and components…" />
         <CommandList>
           <CommandEmpty>No results. Try a component name.</CommandEmpty>
@@ -53,7 +63,7 @@ export function CommandMenu({ className }: { className?: string }) {
             <React.Fragment key={section.title}>
               <CommandGroup heading={section.title}>
                 {section.items.map((it) => (
-                  <CommandItem key={it.href} value={it.href} keywords={[it.title, section.title, ...(it.keywords?.split(" ") ?? [])]} onSelect={() => go(it.href)}>
+                  <CommandItem key={it.href} value={`${it.title} · ${section.title}`} keywords={[ ...(it.keywords?.split(" ") ?? [])]} onSelect={() => go(it.href)}>
                     <Icon name={section.title === "Components" ? "grid" : section.title === "Patterns" ? "layout" : section.title === "Foundations" ? "palette" : "book"} size={20} />
                     {it.title}
                   </CommandItem>
@@ -62,7 +72,7 @@ export function CommandMenu({ className }: { className?: string }) {
               {section.groups?.map((g) => (
                 <CommandGroup key={g.title} heading={`Components · ${g.title}`}>
                   {g.items.map((it) => (
-                    <CommandItem key={it.href} value={it.href} keywords={[it.title, g.title, ...(it.keywords?.split(" ") ?? [])]} onSelect={() => go(it.href)}>
+                    <CommandItem key={it.href} value={`${it.title} · ${g.title}`} keywords={[ ...(it.keywords?.split(" ") ?? [])]} onSelect={() => go(it.href)}>
                       <Icon name="grid" size={20} />
                       {it.title}
                     </CommandItem>

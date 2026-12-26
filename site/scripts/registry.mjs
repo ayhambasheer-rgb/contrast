@@ -9,11 +9,10 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tokens = JSON.parse(fs.readFileSync(path.join(root, "lib/generated/tokens.json"), "utf8"));
-// Items reference each other by URL, so the registry works from any host.
-const base = (
-  process.env.REGISTRY_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
-).replace(/\/$/, "");
+// Items reference each other by absolute URL (the shadcn CLI needs one), so
+// set REGISTRY_URL to the host that serves site/out before building, e.g.
+// REGISTRY_URL=https://contrast.example.com npm run build.
+const base = (process.env.REGISTRY_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const ref = (name) => `${base}/r/${name}.json`;
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([a-z])([0-9])/g, "$1-$2").toLowerCase();
 const px = (n) => (n >= 999 ? "9999px" : `${n}px`);

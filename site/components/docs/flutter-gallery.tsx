@@ -17,7 +17,7 @@ export function FlutterGallery() {
   return (
     <div className="flex flex-col gap-lg">
       <div className="flex flex-col gap-md">
-        <SegmentedControl label="Gallery page" className="max-w-[560px]" value={page} onValueChange={setPage} segments={pages.map((p, i) => ({ value: String(i), label: p }))} />
+        <div className="scrollbar-none -mx-xs overflow-x-auto px-xs"><SegmentedControl label="Gallery page" expand={false} className="min-w-max" value={page} onValueChange={setPage} segments={pages.map((p, i) => ({ value: String(i), label: p }))} /></div>
         <div className="flex flex-wrap gap-sm">
           <SegmentedControl label="Device" expand={false} value={device} onValueChange={setDevice} segments={[{ value: "phone", label: "Phone" }, { value: "desktop", label: "Wide" }]} />
           <SegmentedControl label="Theme" expand={false} value={theme} onValueChange={setTheme} segments={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />
