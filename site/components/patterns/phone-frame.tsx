@@ -54,8 +54,8 @@ export function PatternPreview({ render, name }: { render: () => React.ReactNode
         <SegmentedControl label="Theme" expand={false} value={theme} onValueChange={setTheme} segments={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]} />
         <SegmentedControl label="Direction" expand={false} value={dir} onValueChange={setDir} segments={[{ value: "ltr", label: "LTR" }, { value: "rtl", label: "RTL" }]} />
       </div>
-      <div className="flex justify-center overflow-x-auto rounded-card border border-border-subtle bg-surface-muted px-lg py-xxl">
-        <PhoneScreen theme={theme} dir={dir} label={`${name}, ${theme}, ${dir.toUpperCase()}`}>
+      <div className="flex justify-center overflow-x-auto rounded-card border border-border-subtle bg-surface-muted px-sm py-xl sm:px-lg sm:py-xxl">
+        <PhoneScreen theme={theme} dir={dir} label={`${name}, ${theme}, ${dir.toUpperCase()}`} className="max-sm:[zoom:0.8]">
           {render()}
         </PhoneScreen>
       </div>

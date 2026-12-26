@@ -456,7 +456,7 @@ function SearchScreen() {
     <>
       <div className="flex items-center gap-xs px-xs pt-xs">
         <IconButton icon="back" semanticLabel="Back" noTooltip />
-        <SearchField hint="Search products" defaultValue="linen" className="me-md" />
+        <SearchField hint="Search products" defaultValue="linen" className="me-md w-auto min-w-0 flex-1" />
       </div>
       <Body className="pt-md">
         <div className="flex flex-wrap gap-sm">

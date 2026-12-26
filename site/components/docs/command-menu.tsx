@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Icon } from "@/components/contrast";
 import { nav } from "@/lib/docs/nav";
 import { cn } from "@/lib/utils";
@@ -45,6 +45,7 @@ export function CommandMenu({ className }: { className?: string }) {
         </kbd>
       </button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Search documentation" description="Pages, components, patterns and guidelines">
+        <Command>
         <CommandInput placeholder="Search pages and components…" />
         <CommandList>
           <CommandEmpty>No results. Try a component name.</CommandEmpty>
@@ -52,7 +53,7 @@ export function CommandMenu({ className }: { className?: string }) {
             <React.Fragment key={section.title}>
               <CommandGroup heading={section.title}>
                 {section.items.map((it) => (
-                  <CommandItem key={it.href} value={`${section.title} ${it.title} ${it.keywords ?? ""}`} onSelect={() => go(it.href)}>
+                  <CommandItem key={it.href} value={it.href} keywords={[it.title, section.title, ...(it.keywords?.split(" ") ?? [])]} onSelect={() => go(it.href)}>
                     <Icon name={section.title === "Components" ? "grid" : section.title === "Patterns" ? "layout" : section.title === "Foundations" ? "palette" : "book"} size={20} />
                     {it.title}
                   </CommandItem>
@@ -61,7 +62,7 @@ export function CommandMenu({ className }: { className?: string }) {
               {section.groups?.map((g) => (
                 <CommandGroup key={g.title} heading={`Components · ${g.title}`}>
                   {g.items.map((it) => (
-                    <CommandItem key={it.href} value={`${it.title} ${it.keywords ?? ""}`} onSelect={() => go(it.href)}>
+                    <CommandItem key={it.href} value={it.href} keywords={[it.title, g.title, ...(it.keywords?.split(" ") ?? [])]} onSelect={() => go(it.href)}>
                       <Icon name="grid" size={20} />
                       {it.title}
                     </CommandItem>
@@ -71,6 +72,7 @@ export function CommandMenu({ className }: { className?: string }) {
             </React.Fragment>
           ))}
         </CommandList>
+        </Command>
       </CommandDialog>
     </>
   );

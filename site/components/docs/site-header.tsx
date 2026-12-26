@@ -30,10 +30,13 @@ function MobileNav() {
       <SheetTrigger asChild>
         <IconButton icon="menu" semanticLabel="Open navigation" variant="surface" className="lg:hidden" noTooltip />
       </SheetTrigger>
-      <SheetContent side="left" className="w-[300px] gap-0 border-e border-border-subtle bg-canvas p-0 sm:max-w-[300px]">
-        <SheetTitle className="flex h-[64px] items-center gap-sm px-xl text-title-medium">
-          <ContrastMark size={24} /> Contrast
-        </SheetTitle>
+      <SheetContent side="left" aria-describedby={undefined} className="w-[300px] gap-0 border-e border-border-subtle bg-canvas p-0 sm:max-w-[300px]">
+        <div className="flex h-[64px] shrink-0 items-center gap-sm border-b border-border-subtle px-xl">
+          <ContrastMark size={24} />
+          <SheetTitle asChild>
+            <span className="text-title-medium font-bold">Contrast</span>
+          </SheetTitle>
+        </div>
         <div className="overflow-y-auto px-md pt-sm">
           <SidebarNav onNavigate={() => setOpen(false)} />
         </div>

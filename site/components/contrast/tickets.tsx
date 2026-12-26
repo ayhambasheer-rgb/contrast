@@ -21,19 +21,19 @@ function useTicketPath(axis: "horizontal" | "vertical") {
     const s = seam.current;
     if (!el || !s) return;
     const update = () => {
-      const r = el.getBoundingClientRect();
-      const sr = s.getBoundingClientRect();
-      const w = r.width;
-      const h = r.height;
+      // Layout sizes (not getBoundingClientRect), so zoom and transforms
+      // on ancestors (scaled previews) never skew the outline.
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
       const R = ticketMetrics.radius;
       const n = ticketMetrics.notch;
       const o = 0.5; // half the hairline, so the stroke sits inside
       let p: string;
       if (axis === "horizontal") {
-        const y = sr.top + sr.height / 2 - r.top;
+        const y = s.offsetTop + s.offsetHeight / 2;
         p = `M${R},${o} H${w - R} A${R - o},${R - o} 0 0 1 ${w - o},${R} V${y - n} A${n},${n} 0 0 0 ${w - o},${y + n} V${h - R} A${R - o},${R - o} 0 0 1 ${w - R},${h - o} H${R} A${R - o},${R - o} 0 0 1 ${o},${h - R} V${y + n} A${n},${n} 0 0 0 ${o},${y - n} V${R} A${R - o},${R - o} 0 0 1 ${R},${o} Z`;
       } else {
-        const x = sr.left + sr.width / 2 - r.left;
+        const x = s.offsetLeft + s.offsetWidth / 2;
         p = `M${R},${o} H${x - n} A${n},${n} 0 0 0 ${x + n},${o} H${w - R} A${R - o},${R - o} 0 0 1 ${w - o},${R} V${h - R} A${R - o},${R - o} 0 0 1 ${w - R},${h - o} H${x + n} A${n},${n} 0 0 0 ${x - n},${h - o} H${R} A${R - o},${R - o} 0 0 1 ${o},${h - R} V${R} A${R - o},${R - o} 0 0 1 ${R},${o} Z`;
       }
       setSize({ w, h });
