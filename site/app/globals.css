@@ -3,6 +3,10 @@
 @import "shadcn/tailwind.css";
 @import "./contrast-tokens.css";
 
+@source not "../public";
+@source not "../out";
+@source not "../out-artifact";
+
 @custom-variant dark (&:is(.dark *));
 /* RTL follows the nearest dir attribute, so an LTR preview inside an RTL
    page (and the reverse) mirrors correctly. */

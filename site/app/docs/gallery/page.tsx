@@ -1,14 +1,13 @@
-import fs from "node:fs";
-import path from "node:path";
 import type { Metadata } from "next";
 import { C, Callout, H2, P, PageHeader, Pager } from "@/components/docs/page";
 import { CodeBlock } from "@/components/docs/code-block";
 import { FlutterGallery } from "@/components/docs/flutter-gallery";
+import { flutterBuilt } from "@/lib/docs/guidelines-source";
 
 export const metadata: Metadata = { title: "Live Flutter gallery" };
 
 export default function Gallery() {
-  const built = fs.existsSync(path.join(process.cwd(), "public/flutter/index.html"));
+  const built = flutterBuilt();
   return (
     <>
       <PageHeader

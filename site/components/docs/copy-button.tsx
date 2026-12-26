@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Icon } from "@/components/contrast";
 import { cn } from "@/lib/utils";
+import { copyText } from "@/lib/site";
 
 export function CopyButton({ value, label = "Copy code", className }: { value: string; label?: string; className?: string }) {
   const [copied, setCopied] = React.useState(false);
@@ -11,13 +12,11 @@ export function CopyButton({ value, label = "Copy code", className }: { value: s
       type="button"
       aria-label={copied ? "Copied" : label}
       onClick={() => {
-        navigator.clipboard?.writeText(value).then(
-          () => {
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1600);
-          },
-          () => {},
-        );
+        copyText(value).then((ok) => {
+          if (!ok) return;
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1600);
+        });
       }}
       className={cn("state-layer inline-flex size-[36px] items-center justify-center rounded-full text-text-secondary hover:text-text-primary", className)}
     >

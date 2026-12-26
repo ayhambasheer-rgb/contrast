@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Icon, SearchField, contrastIcons, type ContrastIconName } from "@/components/contrast";
 import { cn } from "@/lib/utils";
+import { copyText } from "@/lib/site";
 
 /** The ContrastIcons semantic set: search, and click to copy the Dart name. */
 export function IconGrid() {
@@ -23,7 +24,7 @@ export function IconGrid() {
               type="button"
               title={i.doc}
               onClick={() => {
-                navigator.clipboard?.writeText(`ContrastIcons.${i.name}`).catch(() => {});
+                void copyText(`ContrastIcons.${i.name}`);
                 setCopied(i.name);
                 setTimeout(() => setCopied(null), 1500);
               }}

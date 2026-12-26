@@ -3,6 +3,7 @@
 import * as React from "react";
 import { SegmentedControl } from "@/components/contrast";
 import { useSettings } from "./settings";
+import { ARTIFACT, FLUTTER_INDEX } from "@/lib/site";
 
 const pages = ["Foundations", "Components", "Patterns", "Guidelines"];
 
@@ -13,7 +14,7 @@ export function FlutterGallery() {
   const [device, setDevice] = React.useState("phone");
   const [theme, setTheme] = React.useState<string>(site.theme);
   const [dir, setDir] = React.useState<string>(site.dir);
-  const src = `/flutter/index.html?page=${page}&theme=${theme}&dir=${dir}`;
+  const src = `${FLUTTER_INDEX}?page=${page}&theme=${theme}&dir=${dir}`;
   return (
     <div className="flex flex-col gap-lg">
       <div className="flex flex-col gap-md">
@@ -32,12 +33,14 @@ export function FlutterGallery() {
           <iframe key={src} src={src} title={`Contrast Flutter gallery — ${pages[+page]}`} className="size-full border-0 bg-canvas" style={device === "phone" ? { borderRadius: 34 } : undefined} />
         </div>
       </div>
+      {!ARTIFACT && (
       <p className="text-body-small text-text-secondary">
         Open it full screen:{" "}
         <a className="underline underline-offset-4" href={src} target="_blank" rel="noreferrer">
           {src}
         </a>
       </p>
+      )}
     </div>
   );
 }

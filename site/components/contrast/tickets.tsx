@@ -319,7 +319,11 @@ export function Voucher({ amount, title, code, expiry, onCopy, copyLabel = "Copy
             variant="secondary"
             size="small"
             onClick={() => {
-              navigator.clipboard?.writeText(code).catch(() => {});
+              try {
+                void navigator.clipboard?.writeText(code).catch(() => {});
+              } catch {
+                /* clipboard unavailable */
+              }
               setCopied(true);
               setTimeout(() => setCopied(false), 2000);
               onCopy?.();

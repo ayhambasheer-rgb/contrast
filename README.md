@@ -224,11 +224,14 @@ npm install
 npm run dev            # http://localhost:3000
 npm run build          # static export to site/out (regenerates tokens, icons, API tables, registry)
 cd out && python3 -m http.server 8080   # any plain static server, at the root path
+npm run build:artifact # single-page artifact build to site/out-artifact (hash routes, relative paths)
 npm run check          # no-hue check, ESLint, TypeScript
 npm run flutter        # rebuild the embedded Flutter gallery (needs Flutter)
 ```
 
 The build is a fully static site (`output: 'export'`): every page is prerendered, theme/direction and search run client-side, and nothing is fetched from external hosts at runtime (system fonts, Hugeicons from npm, the Flutter gallery loads its own CanvasKit from `/flutter/canvaskit/`).
+
+`npm run build:artifact` builds the same pages and components with Vite (`site/vite.config.mts`, entry `site/artifact/main.tsx`) into one `index.html` + `app.js` + `app.css` and a copy of the Flutter gallery: hash routes (`#components-button`, `#patterns-checkout`), only relative paths, no inline scripts, so it runs from any subpath or a sandboxed iframe.
 
 Tokens are generated from `lib/src/tokens/*.dart` (`site/scripts/tokens.mjs` → `site/app/contrast-tokens.css`), icons from `lib/src/foundations/icons.dart`, and the props tables from the Dart constructors (`site/scripts/api.mjs`), so the site cannot drift from the package. The components are also a shadcn registry (`site/registry.json`, built into `site/out/r/*.json`). Registry items link to each other by absolute URL, so to make it installable build with the real host: `REGISTRY_URL=https://<host> npm run build`, then `npx shadcn@latest add https://<host>/r/contrast-theme.json` (or `…/r/contrast-button.json`, `…/r/contrast-all.json`).
 

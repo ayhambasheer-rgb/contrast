@@ -20,3 +20,4 @@ site/out/
 site/public/r/
 site/*.tsbuildinfo
 site/next-env.d.ts
+site/out-artifact/

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Direction } from "radix-ui";
 import { IconButton } from "@/components/contrast";
+import { safeStorage } from "@/lib/site";
 
 export type Theme = "light" | "dark";
 export type Dir = "ltr" | "rtl";
@@ -42,12 +43,12 @@ export function useSettings() {
     const d = document.documentElement;
     d.classList.remove("light", "dark");
     d.classList.add(t);
-    localStorage.setItem("contrast-theme", t);
+    safeStorage.set("contrast-theme", t);
     window.dispatchEvent(new Event(EVENT));
   }, []);
   const setDir = React.useCallback((dir: Dir) => {
     document.documentElement.dir = dir;
-    localStorage.setItem("contrast-dir", dir);
+    safeStorage.set("contrast-dir", dir);
     window.dispatchEvent(new Event(EVENT));
   }, []);
   return { ...s, setTheme, setDir };

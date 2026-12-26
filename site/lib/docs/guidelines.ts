@@ -1,11 +1,7 @@
-import fs from "node:fs";
-import path from "node:path";
 import GithubSlugger from "github-slugger";
+import { guidelinesMarkdown } from "@/lib/docs/guidelines-source";
 
-/** GUIDELINES.md (copied into content/ by scripts/docs.mjs). */
-export function guidelinesMarkdown() {
-  return fs.readFileSync(path.join(process.cwd(), "content/GUIDELINES.md"), "utf8");
-}
+export { guidelinesMarkdown };
 
 export interface GuidelineSection {
   slug: string;

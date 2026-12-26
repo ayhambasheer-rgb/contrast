@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const dirs = ["app", "components", "lib", "registry"].map((d) => path.join(root, d));
+const dirs = ["app", "components", "lib", "artifact"].map((d) => path.join(root, d));
 const built = path.join(root, ".next/static");
 const exts = new Set([".ts", ".tsx", ".css", ".mjs", ".js", ".json"]);
 
@@ -49,7 +49,7 @@ function check(file, text, css) {
 }
 
 for (const f of dirs.flatMap((d) => walk(d))) check(f, fs.readFileSync(f, "utf8"), f.endsWith(".css"));
-const cssFiles = walk(built).filter((f) => f.endsWith(".css"));
+const cssFiles = [...walk(built), ...walk(path.join(root, "out-artifact")).filter((f) => !f.includes("/flutter/"))].filter((f) => f.endsWith(".css"));
 for (const f of cssFiles) check(f, fs.readFileSync(f, "utf8"), true);
 
 if (problems.length) {

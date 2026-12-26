@@ -12,7 +12,8 @@
     "lint": "eslint",
     "check:monotone": "node scripts/check-monotone.mjs",
     "check": "node scripts/check-monotone.mjs && eslint && tsc --noEmit",
-    "flutter": "bash scripts/build-flutter.sh"
+    "flutter": "bash scripts/build-flutter.sh",
+    "build:artifact": "npm run sync && vite build && node artifact/postbuild.mjs"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.5.1",
@@ -34,13 +35,15 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.6"
   },
   "engines": {
     "node": ">=20.9"

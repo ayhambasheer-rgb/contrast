@@ -16,18 +16,34 @@ export function TableOfContents() {
   const [items, setItems] = React.useState<Heading[]>([]);
   const [active, setActive] = React.useState<string | null>(null);
   React.useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("article [data-toc]:is(h2,h3), article .prose-contrast :is(h2,h3)[id]"));
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- headings are read from the rendered DOM
-    setItems(els.filter((e) => e.id).map((e) => ({ id: e.id, text: e.textContent ?? "", level: e.tagName === "H2" ? 2 : 3 })));
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (vis[0]) setActive(vis[0].target.id);
-      },
-      { rootMargin: "-80px 0px -65% 0px" },
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
+    let io: IntersectionObserver | undefined;
+    let raf = 0;
+    const scan = () => {
+      io?.disconnect();
+      const els = Array.from(document.querySelectorAll<HTMLElement>("article [data-toc]:is(h2,h3), article .prose-contrast :is(h2,h3)[id]")).filter((e) => e.id);
+      setItems(els.map((e) => ({ id: e.id, text: e.textContent ?? "", level: e.tagName === "H2" ? 2 : 3 })));
+      io = new IntersectionObserver(
+        (entries) => {
+          const vis = entries.filter((e) => e.isIntersecting).sort((x, y) => x.boundingClientRect.top - y.boundingClientRect.top);
+          if (vis[0]) setActive(vis[0].target.id);
+        },
+        { rootMargin: "-80px 0px -65% 0px" },
+      );
+      els.forEach((e) => io!.observe(e));
+    };
+    scan();
+    // Re-scan when the article changes (client navigation renders later).
+    const article = document.querySelector("article");
+    const mo = new MutationObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(scan);
+    });
+    if (article) mo.observe(article, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      io?.disconnect();
+      cancelAnimationFrame(raf);
+    };
   }, [path]);
   if (items.length < 2) return null;
   return (
