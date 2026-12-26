@@ -214,6 +214,22 @@ flutter run -d chrome          # or: flutter build web
 
 Query parameters for direct links: `?page=0..3` (Foundations, Components, Patterns, Guidelines), `&theme=dark`, `&dir=rtl`. The RTL toggle mirrors the layout and switches Material localisations to Arabic; sample copy stays English, so a translated product supplies its own strings. The guidelines page renders a bundled copy of `docs/GUIDELINES.md`; run `example/tool/sync_guidelines.sh` after editing it (a test fails if the copy drifts).
 
+## Website
+
+`site/` is the documentation and preview website: a Next.js + Tailwind + [shadcn/ui](https://ui.shadcn.com) app with React ports of all 64 components, live previews of every variant and state (with Flutter snippets), the foundations (colour roles with live contrast ratios, type, space, radius, elevation, stroke, motion, icons), 12 full-screen patterns in phone frames, the guidelines, and the real Flutter gallery embedded from `site/public/flutter/`.
+
+```sh
+cd site
+npm install
+npm run dev            # http://localhost:3000
+npm run build          # also regenerates tokens, icons, API tables and the registry
+npm start
+npm run check          # no-hue check, ESLint, TypeScript
+npm run flutter        # rebuild the embedded Flutter gallery (needs Flutter)
+```
+
+Tokens are generated from `lib/src/tokens/*.dart` (`site/scripts/tokens.mjs` → `site/app/contrast-tokens.css`), icons from `lib/src/foundations/icons.dart`, and the props tables from the Dart constructors (`site/scripts/api.mjs`), so the site cannot drift from the package. The components are also a shadcn registry (`site/registry.json`, built to `/r/*.json`): `npx shadcn@latest add https://<site>/r/contrast-theme.json`, `…/r/contrast-button.json`, `…/r/contrast-all.json`. Set `REGISTRY_URL` when building outside Vercel so the items link to each other (on Vercel the production URL is used). To deploy on Vercel, import the repository with **Root Directory** `site`.
+
 ## Screenshots
 
 In `docs/screenshots/` (phone 393×852, desktop 1280×800, captured from the web gallery):

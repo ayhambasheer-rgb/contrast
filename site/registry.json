@@ -1,0 +1,1270 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "contrast",
+  "homepage": "https://github.com/ayhambasheer-rgb/contrast",
+  "items": [
+    {
+      "name": "contrast-theme",
+      "type": "registry:theme",
+      "title": "Contrast theme",
+      "description": "Contrast's monotone tokens as CSS variables: 25 colour roles (light + dark), the type scale, space, radius, size, stroke, motion and opacity — generated from the Flutter source.",
+      "cssVars": {
+        "theme": {
+          "spacing-none": "0px",
+          "spacing-xxs": "2px",
+          "spacing-xs": "4px",
+          "spacing-sm": "8px",
+          "spacing-md": "12px",
+          "spacing-lg": "16px",
+          "spacing-xl": "24px",
+          "spacing-xxl": "32px",
+          "spacing-xxxl": "48px",
+          "spacing-huge": "64px",
+          "spacing-page": "16px",
+          "radius-none": "0px",
+          "radius-sm": "4px",
+          "radius-md": "8px",
+          "radius-lg": "12px",
+          "radius-xl": "16px",
+          "radius-xxl": "20px",
+          "radius-xxxl": "28px",
+          "radius-full": "9999px",
+          "radius-control": "9999px",
+          "radius-field": "12px",
+          "radius-card": "20px",
+          "radius-container": "12px",
+          "radius-dialog": "28px",
+          "radius-toast": "28px",
+          "radius-tooltip": "16px",
+          "radius-media": "16px",
+          "radius-menu": "8px",
+          "text-display-large": "48px",
+          "text-display-large--line-height": "1.4",
+          "text-display-large--font-weight": "700",
+          "text-display-medium": "40px",
+          "text-display-medium--line-height": "1.4",
+          "text-display-medium--font-weight": "700",
+          "text-display-small": "34px",
+          "text-display-small--line-height": "1.4",
+          "text-display-small--font-weight": "700",
+          "text-headline-large": "30px",
+          "text-headline-large--line-height": "1.4",
+          "text-headline-large--font-weight": "700",
+          "text-headline-medium": "26px",
+          "text-headline-medium--line-height": "1.4",
+          "text-headline-medium--font-weight": "700",
+          "text-headline-small": "22px",
+          "text-headline-small--line-height": "1.4",
+          "text-headline-small--font-weight": "700",
+          "text-title-large": "20px",
+          "text-title-large--line-height": "1.4",
+          "text-title-large--font-weight": "600",
+          "text-title-medium": "17px",
+          "text-title-medium--line-height": "1.4",
+          "text-title-medium--font-weight": "600",
+          "text-title-small": "15px",
+          "text-title-small--line-height": "1.4",
+          "text-title-small--font-weight": "600",
+          "text-body-large": "16px",
+          "text-body-large--line-height": "1.5",
+          "text-body-large--font-weight": "400",
+          "text-body-medium": "14px",
+          "text-body-medium--line-height": "1.5",
+          "text-body-medium--font-weight": "400",
+          "text-body-small": "13px",
+          "text-body-small--line-height": "1.5",
+          "text-body-small--font-weight": "400",
+          "text-label-large": "15px",
+          "text-label-large--line-height": "1.4",
+          "text-label-large--font-weight": "600",
+          "text-label-medium": "13px",
+          "text-label-medium--line-height": "1.4",
+          "text-label-medium--font-weight": "600",
+          "text-label-small": "12px",
+          "text-label-small--line-height": "1.4",
+          "text-label-small--font-weight": "600",
+          "font-weight-regular": "400",
+          "font-weight-medium": "500",
+          "font-weight-semibold": "600",
+          "font-weight-bold": "700",
+          "leading-tight": "1.4",
+          "leading-body": "1.5",
+          "ease-standard": "cubic-bezier(0.645, 0.045, 0.355, 1)",
+          "ease-enter": "cubic-bezier(0.215, 0.61, 0.355, 1)",
+          "ease-exit": "cubic-bezier(0.55, 0.055, 0.675, 0.19)",
+          "color-canvas": "var(--canvas)",
+          "color-surface": "var(--surface)",
+          "color-surface-sunken": "var(--surface-sunken)",
+          "color-surface-muted": "var(--surface-muted)",
+          "color-surface-hover": "var(--surface-hover)",
+          "color-surface-inverse": "var(--surface-inverse)",
+          "color-on-surface-inverse": "var(--on-surface-inverse)",
+          "color-text-primary": "var(--text-primary)",
+          "color-text-secondary": "var(--text-secondary)",
+          "color-text-disabled": "var(--text-disabled)",
+          "color-border-subtle": "var(--border-subtle)",
+          "color-border-strong": "var(--border-strong)",
+          "color-border-selected": "var(--border-selected)",
+          "color-border-disabled": "var(--border-disabled)",
+          "color-action": "var(--action)",
+          "color-on-action": "var(--on-action)",
+          "color-action-disabled": "var(--action-disabled)",
+          "color-on-action-disabled": "var(--on-action-disabled)",
+          "color-selected": "var(--selected)",
+          "color-on-selected": "var(--on-selected)",
+          "color-status": "var(--status)",
+          "color-focus": "var(--focus)",
+          "color-scrim": "var(--scrim)",
+          "color-skeleton": "var(--skeleton)",
+          "color-shadow": "var(--shadow)",
+          "shadow-floating": "var(--shadow-floating-value)"
+        },
+        "light": {
+          "canvas": "#FAFAFA",
+          "surface": "#FFFFFF",
+          "surface-sunken": "#FAFAFA",
+          "surface-muted": "#F2F2F2",
+          "surface-hover": "#E5E5E5",
+          "surface-inverse": "#000000",
+          "on-surface-inverse": "#FFFFFF",
+          "text-primary": "#000000",
+          "text-secondary": "#525252",
+          "text-disabled": "#737373",
+          "border-subtle": "#E5E5E5",
+          "border-strong": "#737373",
+          "border-selected": "#000000",
+          "border-disabled": "#D4D4D4",
+          "action": "#000000",
+          "on-action": "#FFFFFF",
+          "action-disabled": "#E5E5E5",
+          "on-action-disabled": "#525252",
+          "selected": "#000000",
+          "on-selected": "#FFFFFF",
+          "status": "#000000",
+          "focus": "#000000",
+          "scrim": "rgb(0 0 0 / 55%)",
+          "skeleton": "#E5E5E5",
+          "shadow": "rgb(0 0 0 / 12%)",
+          "shadow-floating-value": "0px 4px 16px rgb(0 0 0 / 12%)",
+          "border-floating": "transparent",
+          "size-min-touch": "48px",
+          "size-control-sm": "36px",
+          "size-control-md": "48px",
+          "size-control-lg": "56px",
+          "size-icon-button": "40px",
+          "size-icon-xs": "16px",
+          "size-icon-sm": "20px",
+          "size-icon-md": "24px",
+          "size-icon-lg": "32px",
+          "size-icon-xl": "48px",
+          "size-avatar-xs": "24px",
+          "size-avatar-sm": "32px",
+          "size-avatar-md": "40px",
+          "size-avatar-lg": "56px",
+          "size-selection-box": "20px",
+          "size-top-bar": "64px",
+          "size-bottom-nav": "72px",
+          "size-nav-island": "64px",
+          "size-carousel": "208px",
+          "size-page-dot": "8px",
+          "size-page-dot-active": "24px",
+          "size-rail": "80px",
+          "size-progress-track": "4px",
+          "size-badge": "20px",
+          "size-badge-dot": "8px",
+          "size-max-content-width": "640px",
+          "size-max-dialog-width": "560px",
+          "size-rail-breakpoint": "600px",
+          "stroke-hairline": "1px",
+          "stroke-strong": "2px",
+          "stroke-focus": "2px",
+          "stroke-focus-gap": "2px",
+          "stroke-indicator": "3px",
+          "stroke-bar": "4px",
+          "opacity-hover": "0.06",
+          "opacity-focus": "0.1",
+          "opacity-pressed": "0.12",
+          "opacity-dragged": "0.16",
+          "opacity-disabled": "0.38",
+          "opacity-pressed-mark": "0.6",
+          "motion-instant": "0ms",
+          "motion-fast": "100ms",
+          "motion-normal": "200ms",
+          "motion-slow": "300ms",
+          "motion-loop": "1200ms",
+          "motion-carousel-interval": "5000ms",
+          "motion-carousel-resume": "8000ms"
+        },
+        "dark": {
+          "canvas": "#000000",
+          "surface": "#1A1A1A",
+          "surface-sunken": "#000000",
+          "surface-muted": "#262626",
+          "surface-hover": "#404040",
+          "surface-inverse": "#FFFFFF",
+          "on-surface-inverse": "#000000",
+          "text-primary": "#FFFFFF",
+          "text-secondary": "#A3A3A3",
+          "text-disabled": "#737373",
+          "border-subtle": "#262626",
+          "border-strong": "#737373",
+          "border-selected": "#FFFFFF",
+          "border-disabled": "#404040",
+          "action": "#FFFFFF",
+          "on-action": "#000000",
+          "action-disabled": "#262626",
+          "on-action-disabled": "#A3A3A3",
+          "selected": "#FFFFFF",
+          "on-selected": "#000000",
+          "status": "#FFFFFF",
+          "focus": "#FFFFFF",
+          "scrim": "rgb(0 0 0 / 70%)",
+          "skeleton": "#262626",
+          "shadow": "rgb(0 0 0 / 0%)",
+          "shadow-floating-value": "0 0 #0000",
+          "border-floating": "var(--border-subtle)",
+          "size-min-touch": "48px",
+          "size-control-sm": "36px",
+          "size-control-md": "48px",
+          "size-control-lg": "56px",
+          "size-icon-button": "40px",
+          "size-icon-xs": "16px",
+          "size-icon-sm": "20px",
+          "size-icon-md": "24px",
+          "size-icon-lg": "32px",
+          "size-icon-xl": "48px",
+          "size-avatar-xs": "24px",
+          "size-avatar-sm": "32px",
+          "size-avatar-md": "40px",
+          "size-avatar-lg": "56px",
+          "size-selection-box": "20px",
+          "size-top-bar": "64px",
+          "size-bottom-nav": "72px",
+          "size-nav-island": "64px",
+          "size-carousel": "208px",
+          "size-page-dot": "8px",
+          "size-page-dot-active": "24px",
+          "size-rail": "80px",
+          "size-progress-track": "4px",
+          "size-badge": "20px",
+          "size-badge-dot": "8px",
+          "size-max-content-width": "640px",
+          "size-max-dialog-width": "560px",
+          "size-rail-breakpoint": "600px",
+          "stroke-hairline": "1px",
+          "stroke-strong": "2px",
+          "stroke-focus": "2px",
+          "stroke-focus-gap": "2px",
+          "stroke-indicator": "3px",
+          "stroke-bar": "4px",
+          "opacity-hover": "0.06",
+          "opacity-focus": "0.1",
+          "opacity-pressed": "0.12",
+          "opacity-dragged": "0.16",
+          "opacity-disabled": "0.38",
+          "opacity-pressed-mark": "0.6",
+          "motion-instant": "0ms",
+          "motion-fast": "100ms",
+          "motion-normal": "200ms",
+          "motion-slow": "300ms",
+          "motion-loop": "1200ms",
+          "motion-carousel-interval": "5000ms",
+          "motion-carousel-resume": "8000ms"
+        }
+      },
+      "css": {
+        "@utility state-layer": {
+          "position": "relative",
+          "isolation": "isolate",
+          "&::after": {
+            "content": "\"\"",
+            "position": "absolute",
+            "inset": "0",
+            "z-index": "-1",
+            "border-radius": "inherit",
+            "background": "currentColor",
+            "opacity": "0",
+            "pointer-events": "none",
+            "transition": "opacity var(--motion-fast) var(--ease-standard)"
+          },
+          "&:hover:not(:disabled)::after": {
+            "opacity": "var(--opacity-hover)"
+          },
+          "&:focus-visible::after": {
+            "opacity": "var(--opacity-focus)"
+          },
+          "&:active:not(:disabled)::after": {
+            "opacity": "var(--opacity-pressed)"
+          }
+        },
+        "@utility hit-target": {
+          "position": "relative",
+          "&::before": {
+            "content": "\"\"",
+            "position": "absolute",
+            "top": "50%",
+            "left": "50%",
+            "width": "max(100%, 48px)",
+            "height": "max(100%, 48px)",
+            "transform": "translate(-50%, -50%)"
+          }
+        },
+        "@utility tabular": {
+          "font-variant-numeric": "tabular-nums"
+        },
+        "@utility scrollbar-none": {
+          "scrollbar-width": "none"
+        },
+        "@utility duration-fast": {
+          "transition-duration": "var(--motion-fast)"
+        },
+        "@utility duration-normal": {
+          "transition-duration": "var(--motion-normal)"
+        },
+        "@utility duration-slow": {
+          "transition-duration": "var(--motion-slow)"
+        },
+        "@keyframes contrast-pulse": {
+          "0%, 100%": {
+            "opacity": "1"
+          },
+          "50%": {
+            "opacity": "0.45"
+          }
+        },
+        "@keyframes contrast-spin": {
+          "to": {
+            "transform": "rotate(360deg)"
+          }
+        },
+        "@keyframes contrast-indeterminate": {
+          "0%": {
+            "inset-inline-start": "-40%"
+          },
+          "100%": {
+            "inset-inline-start": "100%"
+          }
+        },
+        "@keyframes contrast-typing": {
+          "0%, 80%, 100%": {
+            "opacity": "0.3"
+          },
+          "40%": {
+            "opacity": "1"
+          }
+        },
+        "@keyframes contrast-toast-in": {
+          "from": {
+            "opacity": "0",
+            "transform": "translateY(16px)"
+          },
+          "to": {
+            "opacity": "1",
+            "transform": "none"
+          }
+        },
+        "@layer base": {
+          ":focus-visible": {
+            "outline": "2px solid var(--focus)",
+            "outline-offset": "2px"
+          },
+          ":where(:dir(ltr))": {
+            "--dir-sign": "1"
+          },
+          ":where(:dir(rtl))": {
+            "--dir-sign": "-1"
+          }
+        }
+      }
+    },
+    {
+      "name": "contrast-core",
+      "type": "registry:lib",
+      "title": "Contrast core",
+      "description": "The class merger tuned to Contrast tokens, the ContrastIcons set (Hugeicons stroke-rounded), Icon, ContrastScope, Spinner and Tooltip.",
+      "dependencies": [
+        "cn",
+        "radix-ui",
+        "@hugeicons/react",
+        "@hugeicons/core-free-icons"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-theme.json"
+      ],
+      "files": [
+        {
+          "path": "lib/utils.ts",
+          "type": "registry:lib",
+          "target": "lib/utils.ts"
+        },
+        {
+          "path": "lib/generated/icons.ts",
+          "type": "registry:lib",
+          "target": "lib/generated/icons.ts"
+        },
+        {
+          "path": "components/contrast/icon.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/icon.tsx"
+        },
+        {
+          "path": "components/contrast/scope.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/scope.tsx"
+        },
+        {
+          "path": "components/contrast/spinner.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/spinner.tsx"
+        },
+        {
+          "path": "components/contrast/tooltip.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/tooltip.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-buttons",
+      "type": "registry:component",
+      "title": "Contrast buttons",
+      "description": "Contrast buttons components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/buttons.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/buttons.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-inputs",
+      "type": "registry:component",
+      "title": "Contrast inputs",
+      "description": "Contrast inputs components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json",
+        "calendar"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/inputs.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/inputs.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-selection",
+      "type": "registry:component",
+      "title": "Contrast selection",
+      "description": "Contrast selection components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-inputs.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/selection.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/selection.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-containers",
+      "type": "registry:component",
+      "title": "Contrast containers",
+      "description": "Contrast containers components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/containers.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/containers.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-labels",
+      "type": "registry:component",
+      "title": "Contrast labels",
+      "description": "Contrast labels components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/labels.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/labels.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-data",
+      "type": "registry:component",
+      "title": "Contrast data",
+      "description": "Contrast data components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/data.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/data.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-carousel",
+      "type": "registry:component",
+      "title": "Contrast carousel",
+      "description": "Contrast carousel components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/carousel.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/carousel.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-reviews",
+      "type": "registry:component",
+      "title": "Contrast reviews",
+      "description": "Contrast reviews components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-labels.json",
+        "http://localhost:3000/r/contrast-containers.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/reviews.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/reviews.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-tickets",
+      "type": "registry:component",
+      "title": "Contrast tickets",
+      "description": "Contrast tickets components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-labels.json",
+        "http://localhost:3000/r/contrast-buttons.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/tickets.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/tickets.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-messaging",
+      "type": "registry:component",
+      "title": "Contrast messaging",
+      "description": "Contrast messaging components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-labels.json",
+        "http://localhost:3000/r/contrast-buttons.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/messaging.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/messaging.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-feedback",
+      "type": "registry:component",
+      "title": "Contrast feedback",
+      "description": "Contrast feedback components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-buttons.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/feedback.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/feedback.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-navigation",
+      "type": "registry:component",
+      "title": "Contrast navigation",
+      "description": "Contrast navigation components.",
+      "dependencies": [
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-labels.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/navigation.tsx",
+          "type": "registry:component",
+          "target": "components/contrast/navigation.tsx"
+        }
+      ]
+    },
+    {
+      "name": "contrast-button",
+      "type": "registry:component",
+      "title": "Contrast button",
+      "description": "Adds the Contrast button (from contrast-buttons).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-buttons.json"
+      ]
+    },
+    {
+      "name": "contrast-icon-button",
+      "type": "registry:component",
+      "title": "Contrast icon button",
+      "description": "Adds the Contrast icon button (from contrast-buttons).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-buttons.json"
+      ]
+    },
+    {
+      "name": "contrast-text-field",
+      "type": "registry:component",
+      "title": "Contrast text field",
+      "description": "Adds the Contrast text field (from contrast-inputs).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-inputs.json"
+      ]
+    },
+    {
+      "name": "contrast-search-field",
+      "type": "registry:component",
+      "title": "Contrast search field",
+      "description": "Adds the Contrast search field (from contrast-inputs).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-inputs.json"
+      ]
+    },
+    {
+      "name": "contrast-date-field",
+      "type": "registry:component",
+      "title": "Contrast date field",
+      "description": "Adds the Contrast date field (from contrast-inputs).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-inputs.json"
+      ]
+    },
+    {
+      "name": "contrast-checkbox",
+      "type": "registry:component",
+      "title": "Contrast checkbox",
+      "description": "Adds the Contrast checkbox (from contrast-selection).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-selection.json"
+      ]
+    },
+    {
+      "name": "contrast-radio-group",
+      "type": "registry:component",
+      "title": "Contrast radio group",
+      "description": "Adds the Contrast radio group (from contrast-selection).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-selection.json"
+      ]
+    },
+    {
+      "name": "contrast-switch",
+      "type": "registry:component",
+      "title": "Contrast switch",
+      "description": "Adds the Contrast switch (from contrast-selection).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-selection.json"
+      ]
+    },
+    {
+      "name": "contrast-chip",
+      "type": "registry:component",
+      "title": "Contrast chip",
+      "description": "Adds the Contrast chip (from contrast-selection).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-selection.json"
+      ]
+    },
+    {
+      "name": "contrast-segmented-control",
+      "type": "registry:component",
+      "title": "Contrast segmented control",
+      "description": "Adds the Contrast segmented control (from contrast-selection).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-selection.json"
+      ]
+    },
+    {
+      "name": "contrast-quantity-stepper",
+      "type": "registry:component",
+      "title": "Contrast quantity stepper",
+      "description": "Adds the Contrast quantity stepper (from contrast-selection).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-selection.json"
+      ]
+    },
+    {
+      "name": "contrast-slider",
+      "type": "registry:component",
+      "title": "Contrast slider",
+      "description": "Adds the Contrast slider (from contrast-selection).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-selection.json"
+      ]
+    },
+    {
+      "name": "contrast-card",
+      "type": "registry:component",
+      "title": "Contrast card",
+      "description": "Adds the Contrast card (from contrast-containers).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-containers.json"
+      ]
+    },
+    {
+      "name": "contrast-list-tile",
+      "type": "registry:component",
+      "title": "Contrast list tile",
+      "description": "Adds the Contrast list tile (from contrast-containers).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-containers.json"
+      ]
+    },
+    {
+      "name": "contrast-divider",
+      "type": "registry:component",
+      "title": "Contrast divider",
+      "description": "Adds the Contrast divider (from contrast-containers).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-containers.json"
+      ]
+    },
+    {
+      "name": "contrast-section-header",
+      "type": "registry:component",
+      "title": "Contrast section header",
+      "description": "Adds the Contrast section header (from contrast-containers).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-containers.json"
+      ]
+    },
+    {
+      "name": "contrast-badge",
+      "type": "registry:component",
+      "title": "Contrast badge",
+      "description": "Adds the Contrast badge (from contrast-labels).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-labels.json"
+      ]
+    },
+    {
+      "name": "contrast-tag",
+      "type": "registry:component",
+      "title": "Contrast tag",
+      "description": "Adds the Contrast tag (from contrast-labels).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-labels.json"
+      ]
+    },
+    {
+      "name": "contrast-avatar",
+      "type": "registry:component",
+      "title": "Contrast avatar",
+      "description": "Adds the Contrast avatar (from contrast-labels).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-labels.json"
+      ]
+    },
+    {
+      "name": "contrast-avatar-group",
+      "type": "registry:component",
+      "title": "Contrast avatar group",
+      "description": "Adds the Contrast avatar group (from contrast-labels).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-labels.json"
+      ]
+    },
+    {
+      "name": "contrast-table",
+      "type": "registry:component",
+      "title": "Contrast table",
+      "description": "Adds the Contrast table (from contrast-data).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-data.json"
+      ]
+    },
+    {
+      "name": "contrast-info-row",
+      "type": "registry:component",
+      "title": "Contrast info row",
+      "description": "Adds the Contrast info row (from contrast-data).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-data.json"
+      ]
+    },
+    {
+      "name": "contrast-key-value-card",
+      "type": "registry:component",
+      "title": "Contrast key value card",
+      "description": "Adds the Contrast key value card (from contrast-data).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-data.json"
+      ]
+    },
+    {
+      "name": "contrast-price",
+      "type": "registry:component",
+      "title": "Contrast price",
+      "description": "Adds the Contrast price (from contrast-data).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-data.json"
+      ]
+    },
+    {
+      "name": "contrast-timeline",
+      "type": "registry:component",
+      "title": "Contrast timeline",
+      "description": "Adds the Contrast timeline (from contrast-data).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-data.json"
+      ]
+    },
+    {
+      "name": "contrast-carousel",
+      "type": "registry:component",
+      "title": "Contrast carousel",
+      "description": "Adds the Contrast carousel (from contrast-carousel).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-carousel.json"
+      ]
+    },
+    {
+      "name": "contrast-page-dots",
+      "type": "registry:component",
+      "title": "Contrast page dots",
+      "description": "Adds the Contrast page dots (from contrast-carousel).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-carousel.json"
+      ]
+    },
+    {
+      "name": "contrast-stars",
+      "type": "registry:component",
+      "title": "Contrast stars",
+      "description": "Adds the Contrast stars (from contrast-reviews).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-reviews.json"
+      ]
+    },
+    {
+      "name": "contrast-rating",
+      "type": "registry:component",
+      "title": "Contrast rating",
+      "description": "Adds the Contrast rating (from contrast-reviews).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-reviews.json"
+      ]
+    },
+    {
+      "name": "contrast-rating-summary",
+      "type": "registry:component",
+      "title": "Contrast rating summary",
+      "description": "Adds the Contrast rating summary (from contrast-reviews).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-reviews.json"
+      ]
+    },
+    {
+      "name": "contrast-review-card",
+      "type": "registry:component",
+      "title": "Contrast review card",
+      "description": "Adds the Contrast review card (from contrast-reviews).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-reviews.json"
+      ]
+    },
+    {
+      "name": "contrast-rating-input",
+      "type": "registry:component",
+      "title": "Contrast rating input",
+      "description": "Adds the Contrast rating input (from contrast-reviews).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-reviews.json"
+      ]
+    },
+    {
+      "name": "contrast-ticket",
+      "type": "registry:component",
+      "title": "Contrast ticket",
+      "description": "Adds the Contrast ticket (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-ticket-header",
+      "type": "registry:component",
+      "title": "Contrast ticket header",
+      "description": "Adds the Contrast ticket header (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-ticket-route",
+      "type": "registry:component",
+      "title": "Contrast ticket route",
+      "description": "Adds the Contrast ticket route (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-ticket-facts",
+      "type": "registry:component",
+      "title": "Contrast ticket facts",
+      "description": "Adds the Contrast ticket facts (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-ticket-lines",
+      "type": "registry:component",
+      "title": "Contrast ticket lines",
+      "description": "Adds the Contrast ticket lines (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-ticket-code",
+      "type": "registry:component",
+      "title": "Contrast ticket code",
+      "description": "Adds the Contrast ticket code (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-stub-ticket",
+      "type": "registry:component",
+      "title": "Contrast stub ticket",
+      "description": "Adds the Contrast stub ticket (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-pass",
+      "type": "registry:component",
+      "title": "Contrast pass",
+      "description": "Adds the Contrast pass (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-voucher",
+      "type": "registry:component",
+      "title": "Contrast voucher",
+      "description": "Adds the Contrast voucher (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-code-mark",
+      "type": "registry:component",
+      "title": "Contrast code mark",
+      "description": "Adds the Contrast code mark (from contrast-tickets).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-tickets.json"
+      ]
+    },
+    {
+      "name": "contrast-chat-bubble",
+      "type": "registry:component",
+      "title": "Contrast chat bubble",
+      "description": "Adds the Contrast chat bubble (from contrast-messaging).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-messaging.json"
+      ]
+    },
+    {
+      "name": "contrast-typing-indicator",
+      "type": "registry:component",
+      "title": "Contrast typing indicator",
+      "description": "Adds the Contrast typing indicator (from contrast-messaging).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-messaging.json"
+      ]
+    },
+    {
+      "name": "contrast-chat-composer",
+      "type": "registry:component",
+      "title": "Contrast chat composer",
+      "description": "Adds the Contrast chat composer (from contrast-messaging).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-messaging.json"
+      ]
+    },
+    {
+      "name": "contrast-notice",
+      "type": "registry:component",
+      "title": "Contrast notice",
+      "description": "Adds the Contrast notice (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-toast",
+      "type": "registry:component",
+      "title": "Contrast toast",
+      "description": "Adds the Contrast toast (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-dialog",
+      "type": "registry:component",
+      "title": "Contrast dialog",
+      "description": "Adds the Contrast dialog (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-bottom-sheet",
+      "type": "registry:component",
+      "title": "Contrast bottom sheet",
+      "description": "Adds the Contrast bottom sheet (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-result-header",
+      "type": "registry:component",
+      "title": "Contrast result header",
+      "description": "Adds the Contrast result header (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-action-footer",
+      "type": "registry:component",
+      "title": "Contrast action footer",
+      "description": "Adds the Contrast action footer (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-progress-bar",
+      "type": "registry:component",
+      "title": "Contrast progress bar",
+      "description": "Adds the Contrast progress bar (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-spinner",
+      "type": "registry:component",
+      "title": "Contrast spinner",
+      "description": "Adds the Contrast spinner (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-skeleton",
+      "type": "registry:component",
+      "title": "Contrast skeleton",
+      "description": "Adds the Contrast skeleton (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-empty-state",
+      "type": "registry:component",
+      "title": "Contrast empty state",
+      "description": "Adds the Contrast empty state (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-tooltip",
+      "type": "registry:component",
+      "title": "Contrast tooltip",
+      "description": "Adds the Contrast tooltip (from contrast-feedback).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-feedback.json"
+      ]
+    },
+    {
+      "name": "contrast-top-bar",
+      "type": "registry:component",
+      "title": "Contrast top bar",
+      "description": "Adds the Contrast top bar (from contrast-navigation).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-navigation.json"
+      ]
+    },
+    {
+      "name": "contrast-sliver-header",
+      "type": "registry:component",
+      "title": "Contrast sliver header",
+      "description": "Adds the Contrast sliver header (from contrast-navigation).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-navigation.json"
+      ]
+    },
+    {
+      "name": "contrast-tab-bar",
+      "type": "registry:component",
+      "title": "Contrast tab bar",
+      "description": "Adds the Contrast tab bar (from contrast-navigation).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-navigation.json"
+      ]
+    },
+    {
+      "name": "contrast-bottom-nav",
+      "type": "registry:component",
+      "title": "Contrast bottom nav",
+      "description": "Adds the Contrast bottom nav (from contrast-navigation).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-navigation.json"
+      ]
+    },
+    {
+      "name": "contrast-navigation-rail",
+      "type": "registry:component",
+      "title": "Contrast navigation rail",
+      "description": "Adds the Contrast navigation rail (from contrast-navigation).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-navigation.json"
+      ]
+    },
+    {
+      "name": "contrast-menu",
+      "type": "registry:component",
+      "title": "Contrast menu",
+      "description": "Adds the Contrast menu (from contrast-navigation).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-navigation.json"
+      ]
+    },
+    {
+      "name": "contrast-pagination",
+      "type": "registry:component",
+      "title": "Contrast pagination",
+      "description": "Adds the Contrast pagination (from contrast-navigation).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-navigation.json"
+      ]
+    },
+    {
+      "name": "contrast-step-indicator",
+      "type": "registry:component",
+      "title": "Contrast step indicator",
+      "description": "Adds the Contrast step indicator (from contrast-navigation).",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-navigation.json"
+      ]
+    },
+    {
+      "name": "contrast-all",
+      "type": "registry:component",
+      "title": "Contrast — every component",
+      "description": "All 64 Contrast web components and the theme.",
+      "registryDependencies": [
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-inputs.json",
+        "http://localhost:3000/r/contrast-selection.json",
+        "http://localhost:3000/r/contrast-containers.json",
+        "http://localhost:3000/r/contrast-labels.json",
+        "http://localhost:3000/r/contrast-data.json",
+        "http://localhost:3000/r/contrast-carousel.json",
+        "http://localhost:3000/r/contrast-reviews.json",
+        "http://localhost:3000/r/contrast-tickets.json",
+        "http://localhost:3000/r/contrast-messaging.json",
+        "http://localhost:3000/r/contrast-feedback.json",
+        "http://localhost:3000/r/contrast-navigation.json"
+      ],
+      "files": [
+        {
+          "path": "components/contrast/index.ts",
+          "type": "registry:component",
+          "target": "components/contrast/index.ts"
+        }
+      ]
+    }
+  ]
+}
