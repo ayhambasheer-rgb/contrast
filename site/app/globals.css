@@ -1,0 +1,271 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./contrast-tokens.css";
+
+@custom-variant dark (&:is(.dark *));
+/* RTL follows the nearest dir attribute, so an LTR preview inside an RTL
+   page (and the reverse) mirrors correctly. */
+@custom-variant rtl (&:dir(rtl));
+@custom-variant ltr (&:dir(ltr));
+
+/* shadcn's theme slots, pointed at Contrast roles: every shadcn/ui primitive
+   used by the docs shell renders in Contrast's monotone. */
+@theme inline {
+  --color-background: var(--canvas);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--action);
+  --color-primary-foreground: var(--on-action);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--text-secondary);
+  --color-accent: var(--surface-muted);
+  --color-accent-foreground: var(--text-primary);
+  --color-destructive: var(--status);
+  --color-border: var(--border-subtle);
+  --color-input: var(--border-strong);
+  --color-ring: var(--focus);
+  --font-sans: var(--font-system);
+  --font-heading: var(--font-system);
+  --font-mono: var(--font-code);
+}
+
+:root {
+  --font-system: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --header-height: 64px;
+}
+
+@layer base {
+  * {
+    @apply border-border-subtle;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-height) + 24px);
+  }
+  body {
+    @apply bg-canvas text-text-primary text-body-large antialiased;
+    font-feature-settings: "kern";
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  /* Focus: the 2px inverse ring with a 2px gap, on every interactive element. */
+  :focus-visible {
+    outline: var(--stroke-focus) solid var(--focus);
+    outline-offset: var(--stroke-focus-gap);
+  }
+  ::selection {
+    background: var(--selected);
+    color: var(--on-selected);
+  }
+  code,
+  kbd,
+  pre {
+    font-family: var(--font-code);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: var(--stroke-focus) solid var(--focus);
+    outline-offset: var(--stroke-focus-gap);
+  }
+}
+
+/* The ink state layer: hover 6%, focus 10%, pressed 12% of the content
+   colour, painted between the control's fill and its content. */
+@utility state-layer {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-fast) var(--ease-standard);
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"], [data-disabled])::after {
+      opacity: var(--opacity-hover);
+    }
+  }
+  &:focus-visible::after {
+    opacity: var(--opacity-focus);
+  }
+  &:active:not(:disabled, [aria-disabled="true"], [data-disabled])::after {
+    opacity: var(--opacity-pressed);
+  }
+}
+
+/* A 48px hit area around a control that draws smaller (36px buttons,
+   chips, page dots). */
+@utility hit-target {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--size-min-touch));
+    height: max(100%, var(--size-min-touch));
+    transform: translate(-50%, -50%);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Motion utilities that honour reduce motion (durations are tokens that
+   collapse to 0ms under prefers-reduced-motion). */
+@utility duration-fast {
+  transition-duration: var(--motion-fast);
+}
+@utility duration-normal {
+  transition-duration: var(--motion-normal);
+}
+@utility duration-slow {
+  transition-duration: var(--motion-slow);
+}
+
+@keyframes contrast-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes contrast-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes contrast-indeterminate {
+  0% {
+    inset-inline-start: -40%;
+  }
+  100% {
+    inset-inline-start: 100%;
+  }
+}
+@keyframes contrast-typing {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes contrast-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Prose: rendered markdown (Guidelines) and long-form docs text. */
+.prose-contrast {
+  @apply text-body-large text-text-primary;
+}
+.prose-contrast > * + * {
+  margin-top: var(--spacing-lg);
+}
+.prose-contrast h2 {
+  @apply text-headline-small mt-xxl scroll-mt-24 border-b border-border-subtle pb-sm;
+}
+.prose-contrast h3 {
+  @apply text-title-large mt-xl scroll-mt-24;
+}
+.prose-contrast h4 {
+  @apply text-title-medium mt-lg;
+}
+.prose-contrast p {
+  @apply leading-body;
+}
+.prose-contrast a {
+  @apply font-medium underline underline-offset-4;
+}
+.prose-contrast ul {
+  @apply list-disc ps-xl;
+}
+.prose-contrast ol {
+  @apply list-decimal ps-xl;
+}
+.prose-contrast li + li {
+  margin-top: var(--spacing-sm);
+}
+.prose-contrast li::marker {
+  color: var(--text-secondary);
+}
+.prose-contrast strong {
+  @apply font-semibold;
+}
+.prose-contrast code:not(pre code) {
+  @apply rounded-sm bg-surface-muted px-[6px] py-[1px] text-[0.875em];
+}
+.prose-contrast pre {
+  @apply overflow-x-auto rounded-lg border border-border-subtle bg-surface-sunken p-lg text-body-small;
+}
+.prose-contrast blockquote {
+  @apply rounded-lg border border-border-subtle bg-surface p-lg text-title-small;
+}
+.prose-contrast table {
+  @apply w-full border-collapse text-body-medium;
+}
+.prose-contrast th {
+  @apply border-b border-border-strong px-md py-sm text-start text-label-small uppercase;
+}
+.prose-contrast td {
+  @apply border-b border-border-subtle px-md py-sm align-top;
+}
+.prose-contrast hr {
+  @apply border-border-subtle;
+}
+
+/* Direction sign for transforms that must mirror (carousel track). */
+:where(:dir(ltr)) {
+  --dir-sign: 1;
+}
+:where(:dir(rtl)) {
+  --dir-sign: -1;
+}
