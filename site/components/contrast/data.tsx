@@ -7,6 +7,7 @@ import { Icon, type ContrastIconName } from "./icon";
 import { Button } from "./buttons";
 import { Card } from "./containers";
 import { QuantityStepper } from "./selection";
+import { useWords } from "./scope";
 
 /* ── Table ────────────────────────────────────────────────────────────── */
 
@@ -33,6 +34,7 @@ export interface TableProps {
 
 /** ContrastTable: a neutral header, hairline rows, optional selection; scrolls sideways when wide. */
 export function Table({ columns, rows, sortColumnIndex, sortAscending = true, onSort, caption, className }: TableProps) {
+  const say = useWords();
   const selectable = rows.some((r) => r.onSelectChange);
   const box =
     "inline-flex size-[20px] items-center justify-center rounded-xs border-2 border-border-strong data-[state=checked]:border-border-selected data-[state=checked]:bg-surface-selected data-[state=indeterminate]:border-border-selected data-[state=indeterminate]:bg-surface-selected";
@@ -46,7 +48,7 @@ export function Table({ columns, rows, sortColumnIndex, sortAscending = true, on
             {selectable && (
               <th className="w-[56px] border-b border-border-subtle ps-lg">
                 <CB.Root
-                  aria-label="Select all rows"
+                  aria-label={say("Select all rows")}
                   checked={all}
                   onCheckedChange={(v) => rows.forEach((r) => r.onSelectChange?.(v === true))}
                   className={box}
@@ -96,7 +98,7 @@ export function Table({ columns, rows, sortColumnIndex, sortAscending = true, on
             >
               {selectable && (
                 <td className="border-b border-border-subtle ps-lg last:border-0">
-                  <CB.Root aria-label={`Select row ${ri + 1}`} checked={!!r.selected} onCheckedChange={(v) => r.onSelectChange?.(v === true)} className={box}>
+                  <CB.Root aria-label={say("Select row {n}", { n: ri + 1 })} checked={!!r.selected} onCheckedChange={(v) => r.onSelectChange?.(v === true)} className={box}>
                     <CB.Indicator>
                       <Icon name="check" size={16} />
                     </CB.Indicator>
@@ -159,13 +161,14 @@ export function SummaryRow({ label, value, caption, emphasized, className }: { l
 
 /** ContrastKeyValueCard: a card of label–value facts, with an optional Edit and footer. */
 export function KeyValueCard({ rows, title, onEdit, editLabel = "Edit", footer, className }: { rows: [string, React.ReactNode][]; title?: string; onEdit?: () => void; editLabel?: string; footer?: React.ReactNode; className?: string }) {
+  const say = useWords();
   return (
     <Card padding="none" className={className}>
       <div className="px-lg py-md">
         {(title || onEdit) && (
           <div className="flex min-h-[48px] items-center justify-between gap-md">
             <h3 className="text-title-medium font-bold">{title}</h3>
-            {onEdit && <Button label={editLabel} semanticLabel={title ? `${editLabel}: ${title}` : undefined} variant="tertiary" onClick={onEdit} />}
+            {onEdit && <Button label={say(editLabel)} semanticLabel={title ? `${say(editLabel)}: ${title}` : undefined} variant="tertiary" onClick={onEdit} />}
           </div>
         )}
         <div>
@@ -183,17 +186,18 @@ export function KeyValueCard({ rows, title, onEdit, editLabel = "Edit", footer, 
 
 /** ContrastPrice: a price, with an optional struck original, a unit and a "from"; discount never by colour. */
 export function Price({ amount, original, unit, from, large, className }: { amount: string; original?: string; unit?: string; from?: string; large?: boolean; className?: string }) {
+  const say = useWords();
   return (
     <span className={cn("inline-flex flex-wrap items-center gap-x-sm", className)}>
       {from && <span className="text-body-small text-text-secondary">{from}</span>}
       <span className={cn("tabular", large ? "text-title-large" : "text-label-large font-bold")}>
-        {original && <span className="sr-only">Now </span>}
+        {original && <span className="sr-only">{say("Now")} </span>}
         {amount}
       </span>
       {unit && <span className="text-body-small text-text-secondary">{unit}</span>}
       {original && (
         <s className="tabular text-body-small text-text-secondary">
-          <span className="sr-only">Was </span>
+          <span className="sr-only">{say("Was")} </span>
           {original}
         </s>
       )}
@@ -290,6 +294,7 @@ export function MeterRow({ label, value, reading, showReading = true, labelWidth
 
 /** ContrastLevelMeter: a named level out of a few; the name is written out, never the bars alone. */
 export function LevelMeter({ label, level, levels, note, icon, className }: { label: string; level: number; levels: string[]; note?: string; icon?: ContrastIconName; className?: string }) {
+  const say = useWords();
   return (
     <div className={cn("flex flex-col gap-xs", className)}>
       <div className="flex items-center gap-sm">
@@ -297,7 +302,7 @@ export function LevelMeter({ label, level, levels, note, icon, className }: { la
         <span className="flex-1 text-body-small text-text-secondary">{label}</span>
         <span className="text-label-large">{levels[level - 1]}</span>
       </div>
-      <div role="img" aria-label={`${level} of ${levels.length}`} className="flex gap-xs">
+      <div role="img" aria-label={say("{n} of {count}", { n: level, count: levels.length })} className="flex gap-xs">
         {levels.map((l, i) => (
           <span key={l} className={cn("h-[6px] flex-1 rounded-full", i < level ? "bg-selected" : "bg-border-subtle")} />
         ))}
@@ -343,6 +348,7 @@ export interface TimelineItem {
 
 /** ContrastTimeline: solid dots for done stops, rings for upcoming — the state is also spoken. */
 export function Timeline({ items, className }: { items: TimelineItem[]; className?: string }) {
+  const say = useWords();
   return (
     <ol className={cn("flex flex-col", className)}>
       {items.map((it, i) => {
@@ -362,7 +368,7 @@ export function Timeline({ items, className }: { items: TimelineItem[]; classNam
             </span>
             <span className="flex min-w-0 flex-col gap-xxs pb-xs">
               <span className={cn("text-label-large", it.done && "font-bold")}>
-                <span className="sr-only">{it.done ? "Done: " : "Upcoming: "}</span>
+                <span className="sr-only">{say(it.done ? "Done" : "Upcoming")}: </span>
                 {it.title}
               </span>
               {it.time && <span className="tabular text-body-small text-text-secondary">{it.time}</span>}

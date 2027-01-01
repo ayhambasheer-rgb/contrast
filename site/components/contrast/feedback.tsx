@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Icon, statusMeta, type ContrastIconName, type ContrastStatus } from "./icon";
 import { Button, IconButton } from "./buttons";
 import { Card, IconBubble } from "./containers";
-import { slotted, useContrastScope, useScopeAttrs } from "./scope";
+import { slotted, useContrastScope, useScopeAttrs, useWords } from "./scope";
 
 export { Spinner } from "./spinner";
 export { Tooltip } from "./tooltip";
@@ -29,6 +29,7 @@ export interface NoticeProps {
  * a bold title.
  */
 export function Notice({ message, status = "info", title, actionLabel, onAction, onDismiss, className }: NoticeProps) {
+  const say = useWords();
   const meta = statusMeta[status];
   const isError = status === "error";
   return (
@@ -44,12 +45,12 @@ export function Notice({ message, status = "info", title, actionLabel, onAction,
       <div className="flex flex-1 items-start gap-sm py-md ps-md pe-xs">
         <Icon name={meta.icon} size={20} className="text-status" />
         <div className="flex min-w-0 flex-1 flex-col items-start pe-sm">
-          <span className="sr-only">{meta.label}: </span>
+          <span className="sr-only">{say(meta.label)}: </span>
           {title && <p className={cn("text-label-large", isError && "font-bold")}>{title}</p>}
           <p className="text-body-small">{message}</p>
           {actionLabel && <Button label={actionLabel} onClick={onAction} variant="secondary" size="small" className="mt-sm" />}
         </div>
-        {onDismiss && <IconButton icon="close" semanticLabel="Dismiss" onClick={onDismiss} className="-my-xs" noTooltip />}
+        {onDismiss && <IconButton icon="close" semanticLabel={say("Dismiss")} onClick={onDismiss} className="-my-xs" noTooltip />}
       </div>
     </div>
   );
@@ -99,6 +100,7 @@ export function ToastProvider({ children, className }: { children: React.ReactNo
 
 /** The toast surface: inverse fill, 4px corners, status icon, one line, optional Undo. */
 export function ToastView({ message, status, actionLabel, onAction, onClose, className }: ToastOptions & { onClose?: () => void; className?: string }) {
+  const say = useWords();
   return (
     <div
       role="status"
@@ -110,7 +112,7 @@ export function ToastView({ message, status, actionLabel, onAction, onClose, cla
       )}
     >
       {status && <Icon name={statusMeta[status].icon} size={20} />}
-      {status && <span className="sr-only">{statusMeta[status].label}: </span>}
+      {status && <span className="sr-only">{say(statusMeta[status].label)}: </span>}
       <span className="flex-1 py-sm text-body-medium">{message}</span>
       {actionLabel && (
         <button
@@ -222,6 +224,7 @@ export interface SheetHeaderProps {
 
 /** ContrastSheetHeader: the top of a sheet — one component, one form per kind of content. */
 export function SheetHeader({ title, subtitle, form = "plain", onBack, actionLabel, onAction, bottom, leading, detail, icon = "info", media, close, photoClose, radix, showHandle }: SheetHeaderProps & { close?: React.ReactNode; photoClose?: React.ReactNode; radix?: boolean; showHandle?: boolean }) {
+  const say = useWords();
   const Title = radix ? D.Title : "h2";
   const handle = showHandle ? <SheetHandle /> : null;
   const words = (centered?: boolean) => (
@@ -263,7 +266,7 @@ export function SheetHeader({ title, subtitle, form = "plain", onBack, actionLab
     <div>
       {handle}
       <div className={cn("flex min-h-[48px] items-center gap-xs pb-sm pe-xs", onBack && form === "plain" ? "ps-xs" : "ps-lg")}>
-        {form === "plain" && onBack && <IconButton icon="back" semanticLabel="Back" onClick={onBack} noTooltip />}
+        {form === "plain" && onBack && <IconButton icon="back" semanticLabel={say("Back")} onClick={onBack} noTooltip />}
         {form === "lead" && <span className="me-sm inline-flex size-[56px] shrink-0 items-center justify-center overflow-hidden rounded-container">{leading}</span>}
         <div className="flex min-w-0 flex-1 flex-col gap-xs">
           {words()}
@@ -296,8 +299,9 @@ export interface SheetProps {
 
 /** ContrastSheet: handle, header, scrolling content and sticky actions. Embeddable. */
 export function Sheet({ title, header, children, actions, canvas, showHandle = true, onClose, className, radix }: SheetProps) {
+  const say = useWords();
   const close = (onPhoto: boolean) => {
-    const button = <IconButton icon="close" semanticLabel="Close" onClick={radix ? undefined : onClose} variant={onPhoto ? "surface" : "standard"} onImage={onPhoto} noTooltip />;
+    const button = <IconButton icon="close" semanticLabel={say("Close")} onClick={radix ? undefined : onClose} variant={onPhoto ? "surface" : "standard"} onImage={onPhoto} noTooltip />;
     return radix ? <D.Close {...slotted}>{button}</D.Close> : onClose ? button : null;
   };
   return (
@@ -354,10 +358,11 @@ export function BottomSheet({ open, defaultOpen, onOpenChange, trigger, maxHeigh
 
 /** ContrastResultHeader: an 80px mark that settles once, a title, a number to keep and a line. */
 export function ResultHeader({ title, message, reference, status = "success", className }: { title: string; message?: string; reference?: [label: string, value: string]; status?: ContrastStatus; className?: string }) {
+  const say = useWords();
   return (
     <div role="status" className={cn("flex flex-col items-center text-center", className)}>
       <span className="flex size-[80px] animate-[contrast-settle_var(--motion-slow)_var(--ease-enter)] items-center justify-center rounded-full bg-surface-inverse text-on-surface-inverse motion-reduce:animate-none">
-        <Icon name={status === "success" ? "check" : statusMeta[status].icon} size={44} label={statusMeta[status].label} />
+        <Icon name={status === "success" ? "check" : statusMeta[status].icon} size={44} label={say(statusMeta[status].label)} />
       </span>
       <h2 className="mt-lg text-headline-medium">{title}</h2>
       {reference && (
@@ -387,15 +392,16 @@ export interface ActionFooterProps {
 
 /** ContrastActionFooter: the docked checkout footer — the total on one line, a full-width button, a text action. */
 export function ActionFooter({ actionLabel, onAction, totalLabel = "Total", total, original, secondaryLabel, onSecondary, loading, disabled, className }: ActionFooterProps) {
+  const say = useWords();
   return (
     <div className={cn("on-surface flex flex-col border-t border-border-subtle bg-surface px-lg pt-md pb-[max(8px,env(safe-area-inset-bottom))]", className)}>
       {total && (
         <div className="flex flex-wrap items-baseline justify-between gap-x-md pb-md">
-          <span className="text-label-large">{totalLabel}</span>
+          <span className="text-label-large">{say(totalLabel)}</span>
           <span className="flex items-baseline gap-sm">
             {original && (
               <s className="tabular text-body-small text-text-secondary">
-                <span className="sr-only">Was </span>
+                <span className="sr-only">{say("Was")} </span>
                 {original}
               </s>
             )}
@@ -413,6 +419,7 @@ export function ActionFooter({ actionLabel, onAction, totalLabel = "Total", tota
 
 /** ContrastProgressBar: determinate (0–1) or indeterminate (no value); optional label and percentage. */
 export function ProgressBar({ value, label, className }: { value?: number; label?: string; className?: string }) {
+  const say = useWords();
   const pct = value === undefined ? undefined : Math.round(Math.min(1, Math.max(0, value)) * 100);
   return (
     <div className={cn("flex flex-col gap-sm", className)}>
@@ -424,7 +431,7 @@ export function ProgressBar({ value, label, className }: { value?: number; label
       )}
       <div
         role="progressbar"
-        aria-label={label ?? "Progress"}
+        aria-label={label ?? say("Progress")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}

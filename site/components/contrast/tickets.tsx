@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Icon, type ContrastIconName } from "./icon";
 import { Tag } from "./labels";
 import { Button } from "./buttons";
+import { useWords } from "./scope";
 
 /** Ticket geometry (ContrastTicketMetrics). */
 export const ticketMetrics = { notch: 10, inset: 24, dash: 4, codeSize: 72, stubCodeSize: 56, radius: 20 };
@@ -137,11 +138,12 @@ export function TicketHeader({ title, subtitle, status, statusVariant = "strong"
 
 /** ContrastTicketRoute: from and to, large, with an icon in the middle and dotted leaders. */
 export function TicketRoute({ from, to, fromDetail, toDetail, middle, icon = "route", fromLabel = "From", toLabel = "To" }: { from: string; to: string; fromDetail?: string; toDetail?: string; middle?: string; icon?: ContrastIconName; fromLabel?: string; toLabel?: string }) {
+  const say = useWords();
   const dots = "h-[2px] flex-1 bg-[radial-gradient(circle,var(--border-strong)_1px,transparent_1.5px)] bg-[length:6px_2px] bg-repeat-x";
   return (
     <div className="flex items-start gap-sm">
       <div className="flex min-w-0 flex-col">
-        <span className="sr-only">{fromLabel}: </span>
+        <span className="sr-only">{say(fromLabel)}: </span>
         <span className="truncate text-title-large font-bold">{from}</span>
         {fromDetail && <span className="text-body-small text-text-secondary">{fromDetail}</span>}
       </div>
@@ -154,7 +156,7 @@ export function TicketRoute({ from, to, fromDetail, toDetail, middle, icon = "ro
         <span className={dots} />
       </div>
       <div className="flex min-w-0 flex-col">
-        <span className="sr-only">{toLabel}: </span>
+        <span className="sr-only">{say(toLabel)}: </span>
         <span className="truncate text-title-large font-bold">{to}</span>
         {toDetail && <span className="text-body-small text-text-secondary">{toDetail}</span>}
       </div>
@@ -179,6 +181,7 @@ export function TicketFacts({ facts, columns = 3 }: { facts: [string, string][];
 
 /** ContrastTicketLines: a receipt's lines and a bold total. */
 export function TicketLines({ lines, totalLabel = "Total", total }: { lines: [string, string][]; totalLabel?: string; total?: string }) {
+  const say = useWords();
   return (
     <dl className="flex flex-col gap-sm">
       {lines.map(([k, v]) => (
@@ -189,7 +192,7 @@ export function TicketLines({ lines, totalLabel = "Total", total }: { lines: [st
       ))}
       {total && (
         <div className="mt-xs flex justify-between gap-lg border-t border-border-subtle pt-md text-title-medium font-bold">
-          <dt>{totalLabel}</dt>
+          <dt>{say(totalLabel)}</dt>
           <dd className="tabular">{total}</dd>
         </div>
       )}
@@ -295,6 +298,7 @@ export function PassToday({ when, time, title, details, code, hint, onClick, cla
 
 /** ContrastVoucher: the amount large, what it covers and when it ends; the code with Copy on the stub. */
 export function Voucher({ amount, title, code, expiry, onCopy, copyLabel = "Copy", className }: { amount: string; title: string; code: string; expiry?: string; onCopy?: () => void; copyLabel?: string; className?: string }) {
+  const say = useWords();
   const [copied, setCopied] = React.useState(false);
   return (
     <Ticket
@@ -314,7 +318,7 @@ export function Voucher({ amount, title, code, expiry, onCopy, copyLabel = "Copy
             {code}
           </span>
           <Button
-            label={copied ? "Copied" : copyLabel}
+            label={say(copied ? "Copied" : copyLabel)}
             icon={copied ? "check" : "copy"}
             variant="secondary"
             size="small"
@@ -381,9 +385,10 @@ function codeCells(data: string): [number, number][] {
 
 /** ContrastCodeMark: a QR-style placeholder drawn from `data` (same data, same mark). */
 export function CodeMark({ data, size = 72, className }: { data: string; size?: number; className?: string }) {
+  const say = useWords();
   const cells = React.useMemo(() => codeCells(data), [data]);
   return (
-    <svg role="img" aria-label={`Code ${data}`} width={size} height={size} viewBox={`0 0 ${N} ${N}`} shapeRendering="crispEdges" className={cn("shrink-0 text-text-primary", className)}>
+    <svg role="img" aria-label={say("Code {data}", { data })} width={size} height={size} viewBox={`0 0 ${N} ${N}`} shapeRendering="crispEdges" className={cn("shrink-0 text-text-primary", className)}>
       <path fill="currentColor" d={cells.map(([x, y]) => `M${x} ${y}h1.02v1.02h-1.02z`).join("")} />
     </svg>
   );

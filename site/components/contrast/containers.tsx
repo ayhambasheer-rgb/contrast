@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Icon, type ContrastIconName } from "./icon";
+import { useWords } from "./scope";
 
 /* ── Card ─────────────────────────────────────────────────────────────── */
 
@@ -71,6 +72,7 @@ export interface ListTileProps {
 
 /** ContrastListTile: a row in lists, settings and menus. */
 export function ListTile({ title, subtitle, leading, leadingIcon, trailing, onClick, selected, disabled, showChevron, destructive, className, href }: ListTileProps) {
+  const say = useWords();
   const interactive = !!onClick || !!href;
   const lead = leadingIcon ?? (destructive ? "delete" : undefined);
   const Comp: React.ElementType = href ? "a" : onClick ? "button" : "div";
@@ -95,7 +97,7 @@ export function ListTile({ title, subtitle, leading, leadingIcon, trailing, onCl
         {subtitle && <span className={cn("text-body-small", disabled ? "text-text-disabled" : "text-text-secondary")}>{subtitle}</span>}
       </span>
       {trailing && <span className="shrink-0 text-body-small text-text-secondary">{trailing}</span>}
-      {selected && <Icon name="check" aria-label="Selected" />}
+      {selected && <Icon name="check" label={say("Selected")} />}
       {showChevron && <Icon name="chevronForward" size={20} className="text-text-secondary" />}
     </Comp>
   );

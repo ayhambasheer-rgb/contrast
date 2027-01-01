@@ -7,14 +7,16 @@ import { Avatar } from "./labels";
 import { Button } from "./buttons";
 import { Card } from "./containers";
 import { MeterRow } from "./data";
+import { useWords } from "./scope";
 
 const nf = (n: number, d = 0) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /** ContrastStars: five read-only solid stars — ink up to the score (to the nearest half), grey after. */
 export function Stars({ rating, size = 16, className }: { rating: number; size?: number; className?: string }) {
+  const say = useWords();
   const halves = Math.round(Math.min(5, Math.max(0, rating)) * 2);
   return (
-    <span role="img" aria-label={`${nf(rating, 1)} out of 5 stars`} className={cn("inline-flex gap-[2px]", className)}>
+    <span role="img" aria-label={say("{n} out of 5 stars", { n: nf(rating, 1) })} className={cn("inline-flex gap-[2px]", className)}>
       {Array.from({ length: 5 }, (_, i) => (
         <span key={i} className="relative inline-flex">
           <Icon name="starFilled" size={size} className={halves >= (i + 1) * 2 ? "text-text-primary" : "text-border-strong"} />
@@ -32,8 +34,9 @@ export function Stars({ rating, size = 16, className }: { rating: number; size?:
 
 /** ContrastRating: the small meta — ★ 4.6 (1,204). */
 export function Rating({ value, count, className }: { value: number; count?: number; className?: string }) {
+  const say = useWords();
   return (
-    <span className={cn("inline-flex items-center gap-xs text-body-medium", className)} aria-label={`Rated ${nf(value, 1)} out of 5${count ? `, ${nf(count)} reviews` : ""}`}>
+    <span className={cn("inline-flex items-center gap-xs text-body-medium", className)} role="img" aria-label={[say("{n} out of 5 stars", { n: nf(value, 1) }), count ? say("{n} reviews", { n: nf(count) }) : null].filter(Boolean).join(", ")}>
       <Icon name="starFilled" size={20} />
       <span aria-hidden className="tabular font-semibold">
         {nf(value, 1)}
@@ -49,6 +52,7 @@ export function Rating({ value, count, className }: { value: number; count?: num
 
 /** ContrastRatingSummary: the average large, its stars, the count and per-star bars. */
 export function RatingSummary({ average, count, distribution, className }: { average: number; count: number; distribution?: number[]; className?: string }) {
+  const say = useWords();
   return (
     <Card className={className}>
       <div className="flex items-center gap-xl">
@@ -59,13 +63,13 @@ export function RatingSummary({ average, count, distribution, className }: { ave
           </p>
           <Stars rating={average} size={18} />
           <span className="mt-xs text-body-small text-text-secondary">
-            {nf(count)} {count === 1 ? "review" : "reviews"}
+            {count === 1 ? say("1 review") : say("{n} reviews", { n: nf(count) })}
           </span>
         </div>
         {distribution && (
           <div className="flex flex-1 flex-col">
             {distribution.slice(0, 5).map((d, i) => (
-              <MeterRow key={i} label={String(5 - i)} semanticLabel={`${5 - i} stars`} value={d} showReading={false} labelWidth={16} />
+              <MeterRow key={i} label={String(5 - i)} semanticLabel={say(5 - i === 1 ? "1 star" : "{n} stars", { n: 5 - i })} value={d} showReading={false} labelWidth={16} />
             ))}
           </div>
         )}
@@ -76,6 +80,7 @@ export function RatingSummary({ average, count, distribution, className }: { ave
 
 /** ContrastReviewCard: avatar, name, stars and date, then two lines with "More" only when it overflows. */
 export function ReviewCard({ name, date, rating, text, avatar, collapsedLines = 2, className }: { name: string; date: string; rating: number; text: string; avatar?: string; collapsedLines?: number; className?: string }) {
+  const say = useWords();
   const [open, setOpen] = React.useState(false);
   const [overflows, setOverflows] = React.useState(false);
   const ref = React.useRef<HTMLParagraphElement>(null);
@@ -108,7 +113,7 @@ export function ReviewCard({ name, date, rating, text, avatar, collapsedLines = 
         {text}
       </p>
       {(overflows || open) && (
-        <Button label={open ? "Less" : "More"} variant="tertiary" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="-ms-md" />
+        <Button label={say(open ? "Less" : "More")} variant="tertiary" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="-ms-md" />
       )}
     </Card>
   );
@@ -118,10 +123,11 @@ export const defaultRatingLabels = ["", "Poor", "Fair", "Good", "Very good", "Ex
 
 /** ContrastRatingInput: five 48px stars and a word for the score. */
 export function RatingInput({ value, onValueChange, labels = defaultRatingLabels, prompt = "Tap to rate", className }: { value: number; onValueChange: (v: number) => void; labels?: string[]; prompt?: string; className?: string }) {
+  const say = useWords();
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
   return (
     <div className={cn("flex flex-col items-center gap-xs", className)}>
-      <div role="radiogroup" aria-label="Rating" className="flex">
+      <div role="radiogroup" aria-label={say("Rating")} className="flex">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
@@ -131,7 +137,7 @@ export function RatingInput({ value, onValueChange, labels = defaultRatingLabels
             type="button"
             role="radio"
             aria-checked={value === n}
-            aria-label={`${n} ${n === 1 ? "star" : "stars"}, ${labels[n]}`}
+            aria-label={`${say(n === 1 ? "1 star" : "{n} stars", { n })}, ${say(labels[n])}`}
             tabIndex={value === n || (value === 0 && n === 1) ? 0 : -1}
             onClick={() => onValueChange(n)}
             onKeyDown={(e) => {
@@ -152,7 +158,7 @@ export function RatingInput({ value, onValueChange, labels = defaultRatingLabels
         ))}
       </div>
       <span aria-live="polite" className={cn("text-label-large", !value && "font-regular text-text-secondary")}>
-        {value ? labels[value] : prompt}
+        {say(value ? labels[value] : prompt)}
       </span>
     </div>
   );

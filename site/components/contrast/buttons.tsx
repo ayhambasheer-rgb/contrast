@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Icon, type ContrastIconName } from "./icon";
 import { Spinner } from "./spinner";
 import { Tooltip } from "./tooltip";
+import { useWords } from "./scope";
 
 export type ButtonVariant = "primary" | "secondary" | "outlined" | "tertiary" | "destructive";
 export type ButtonSize = "small" | "medium" | "large";
@@ -24,7 +25,7 @@ const variantClass: Record<ButtonVariant, string> = {
     "bg-action text-on-action disabled:bg-action-disabled disabled:text-on-action-disabled aria-disabled:bg-action-disabled aria-disabled:text-on-action-disabled",
   secondary: cn(
     quietFill,
-    "border border-border-subtle text-text-primary disabled:border-transparent disabled:bg-action-disabled disabled:text-on-action-disabled",
+    "border border-border-control text-text-primary disabled:border-transparent disabled:bg-action-disabled disabled:text-on-action-disabled",
   ),
   outlined: "border border-border-strong bg-surface text-text-primary disabled:border-border-disabled disabled:text-text-disabled",
   tertiary: "!px-md text-text-primary disabled:text-text-disabled",
@@ -73,6 +74,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
   },
   ref,
 ) {
+  const say = useWords();
   const lead = icon ?? (variant === "destructive" ? "delete" : undefined);
   const glyph = size === "large" ? 24 : 18;
   const Comp = asChild ? Slot.Root : "button";
@@ -93,7 +95,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
       disabled={asChild ? undefined : disabled}
       aria-disabled={asChild && disabled ? true : undefined}
       aria-busy={loading || undefined}
-      aria-label={semanticLabel ?? (loading ? `${label}, loading` : undefined)}
+      aria-label={semanticLabel ?? (loading ? say("{label}, loading", { label }) : undefined)}
       onClick={loading ? undefined : onClick}
       className={cn(
         "state-layer inline-flex min-w-[48px] select-none items-center justify-center gap-sm rounded-control py-xs",
@@ -140,7 +142,7 @@ const iconVariant: Record<IconButtonVariant, string> = {
   tonal: cn(quietFill, "text-text-primary disabled:text-text-disabled"),
   filled: "bg-action text-on-action disabled:bg-action-disabled disabled:text-on-action-disabled",
   outlined: "border border-border-strong text-text-primary disabled:border-border-disabled disabled:text-text-disabled",
-  surface: "border border-border-subtle bg-surface text-text-primary disabled:text-text-disabled",
+  surface: "border border-border-control bg-surface text-text-primary disabled:text-text-disabled",
 };
 
 /** ContrastIconButton: a well-known icon-only action or toggle — a 40px disc in a 48px target. */
@@ -190,12 +192,13 @@ export interface FavoriteButtonProps {
 
 /** ContrastFavoriteButton: save to favourites; the heart fills when it is on. */
 export function FavoriteButton({ selected, onSelectedChange, onImage, addLabel = "Add to favourites", removeLabel = "Remove from favourites", className }: FavoriteButtonProps) {
+  const say = useWords();
   return (
     <IconButton
       icon="favorite"
       selectedIcon="favoriteFilled"
       selected={selected}
-      semanticLabel={selected ? removeLabel : addLabel}
+      semanticLabel={say(selected ? removeLabel : addLabel)}
       variant="surface"
       onImage={onImage}
       noTooltip={onImage}

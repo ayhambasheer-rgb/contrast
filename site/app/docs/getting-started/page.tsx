@@ -118,7 +118,7 @@ npx shadcn@latest add ${SITE}/r/contrast-theme.json`} />
 
 <Button label="Pay now" onClick={pay} />`} />
       <P className="mt-md text-text-secondary">
-        The theme sets the page background, the text colour and the system font. To use your own font, change <C>--font-sans</C> in <C>globals.css</C> after adding it. Add <C>class=&quot;dark&quot;</C> to <C>&lt;html&gt;</C> for the dark theme.
+        The theme sets the page background, the text colour and the system font. To use your own font, change <C>--font-sans</C> in <C>globals.css</C> after adding it. Add <C>class=&quot;dark&quot;</C> to <C>&lt;html&gt;</C> for the dark theme. For Arabic, wrap the app in <C>{`<ContrastScope dir="rtl" words={arabicWords}>`}</C>, so what screen readers say is Arabic too. Fields and quiet buttons have a hairline edge; for a 3:1 edge, set <C>--border-control</C> to <C>var(--border-strong)</C>.
       </P>
       <Pager href="/docs/getting-started" />
     </>

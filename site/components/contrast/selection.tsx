@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Icon, type ContrastIconName } from "./icon";
 import { IconButton } from "./buttons";
 import { FieldError } from "./inputs";
+import { useWords } from "./scope";
 
 // One selection grammar for every control below: what you chose is a 1.5px ink
 // outline, never a solid fill (chips, segments and checkboxes add the pale
@@ -216,6 +217,7 @@ export interface ChipProps {
 
 /** ContrastChip: a 32px pill (48px target) for filters, choices and entered values. Choosing one never changes its width. */
 export function Chip({ label, kind = "filter", selected = false, onSelectedChange, onDelete, icon, elevated, disabled, className }: ChipProps) {
+  const say = useWords();
   const base = cn(
     "inline-flex h-[32px] items-center rounded-control text-label-large transition-colors duration-fast ease-standard",
     disabled
@@ -224,7 +226,7 @@ export function Chip({ label, kind = "filter", selected = false, onSelectedChang
         ? "border-[1.5px] border-border-selected bg-surface-selected text-on-surface-selected"
         : elevated
           ? "border border-transparent bg-surface text-text-primary shadow-floating"
-          : "border border-border-subtle bg-surface text-text-primary",
+          : "border border-border-control bg-surface text-text-primary",
     className,
   );
   if (kind === "input") {
@@ -236,7 +238,7 @@ export function Chip({ label, kind = "filter", selected = false, onSelectedChang
           type="button"
           disabled={disabled}
           onClick={onDelete}
-          aria-label={`Remove ${label}`}
+          aria-label={say("Remove {label}", { label })}
           className="state-layer hit-target inline-flex size-[30px] items-center justify-center rounded-full disabled:cursor-not-allowed"
         >
           <Icon name="close" size={16} />
@@ -280,7 +282,7 @@ export function Chip({ label, kind = "filter", selected = false, onSelectedChang
 export function SuggestionChip({ label, onClick, icon, kind, className }: { label: string; onClick?: () => void; icon?: ContrastIconName; kind?: "recent" | "popular"; className?: string }) {
   const lead = icon ?? (kind === "recent" ? "time" : kind === "popular" ? "search" : undefined);
   return (
-    <button type="button" onClick={onClick} className={cn("state-layer hit-target inline-flex h-[32px] items-center gap-sm rounded-control border border-border-subtle bg-surface px-lg text-label-large text-text-primary", className)}>
+    <button type="button" onClick={onClick} className={cn("state-layer hit-target inline-flex h-[32px] items-center gap-sm rounded-control border border-border-control bg-surface px-lg text-label-large text-text-primary", className)}>
       {lead && <Icon name={lead} size={18} className="text-text-secondary" />}
       {label}
     </button>
@@ -334,7 +336,7 @@ export function SegmentedControl<T extends string>({ segments, value, onValueCha
       aria-label={label}
       aria-disabled={disabled || undefined}
       className={cn(
-        "relative my-[4px] grid h-[40px] rounded-control border border-border-subtle bg-surface px-[3px]",
+        "relative my-[4px] grid h-[40px] rounded-control border border-border-control bg-surface px-[3px]",
         expand ? "w-full" : "w-fit",
         className,
       )}
@@ -407,6 +409,7 @@ export interface QuantityStepperProps {
  * the left like a number line. With `min` 0 the last minus is a bin.
  */
 export function QuantityStepper({ value, onValueChange, semanticLabel, min = 0, max = 99, step = 1, compact, disabled, className }: QuantityStepperProps) {
+  const say = useWords();
   const removes = min === 0 && value === step;
   return (
     <div
@@ -421,7 +424,7 @@ export function QuantityStepper({ value, onValueChange, semanticLabel, min = 0, 
     >
       <IconButton
         icon={removes ? "delete" : "remove"}
-        semanticLabel={`${removes ? "Remove" : "Decrease"} ${semanticLabel}`}
+        semanticLabel={say(removes ? "Remove {label}" : "Decrease {label}", { label: semanticLabel })}
         variant="outlined"
         compact={compact}
         noTooltip
@@ -433,7 +436,7 @@ export function QuantityStepper({ value, onValueChange, semanticLabel, min = 0, 
       </output>
       <IconButton
         icon="add"
-        semanticLabel={`Increase ${semanticLabel}`}
+        semanticLabel={say("Increase {label}", { label: semanticLabel })}
         variant="outlined"
         compact={compact}
         noTooltip
@@ -525,6 +528,7 @@ export interface RangeSliderProps {
 
 /** ContrastRangeSlider: a from–to range with its bounds written in words, so it reads the same in RTL. */
 export function RangeSlider({ label, value, onValueChange, min, max, divisions, format = (v) => String(Math.round(v)), rangeLabel = (a, b) => `${a} to ${b}`, disabled, className }: RangeSliderProps) {
+  const say = useWords();
   const ink = disabled ? "bg-text-disabled" : "bg-selected";
   return (
     <div className={cn("flex flex-col", className)}>
@@ -545,7 +549,7 @@ export function RangeSlider({ label, value, onValueChange, min, max, divisions, 
           <SL.Range className={cn("absolute h-full rounded-full", ink)} />
         </SL.Track>
         {(["from", "to"] as const).map((k, i) => (
-          <SL.Thumb key={k} aria-label={`${label}, ${k}`} aria-valuetext={format(value[i])} className={cn("hit-target block size-[20px] rounded-full", ink)} />
+          <SL.Thumb key={k} aria-label={`${label}, ${say(k)}`} aria-valuetext={format(value[i])} className={cn("hit-target block size-[20px] rounded-full", ink)} />
         ))}
       </SL.Root>
     </div>
@@ -585,7 +589,7 @@ function CheckMark({ checked }: { checked: boolean }) {
 /** White either way; the ink outline is drawn over the content, so nothing moves. */
 const choiceShell = (selected: boolean, radius: string) =>
   cn(
-    "on-surface relative w-full border border-border-subtle bg-surface text-start text-text-primary",
+    "on-surface relative w-full border border-border-control bg-surface text-start text-text-primary",
     "after:pointer-events-none after:absolute after:-inset-px after:rounded-[inherit] after:border-[1.5px] after:transition-colors after:duration-fast after:content-['']",
     selected ? "after:border-border-selected" : "after:border-transparent",
     radius,
@@ -641,6 +645,7 @@ export interface SelectCardProps {
 
 /** ContrastSelectCard: one rich option in a single choice — a radio, a picture, a title. */
 export function SelectCard({ title, selected, onSelect, leading, subtitle, tag, onInfo, infoLabel = "Details", className }: SelectCardProps) {
+  const say = useWords();
   return (
     <div className={cn(choiceShell(selected, "rounded-card"), "flex items-center", className)}>
       <button type="button" role="radio" aria-checked={selected} onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-md rounded-card p-lg text-start">
@@ -652,20 +657,21 @@ export function SelectCard({ title, selected, onSelect, leading, subtitle, tag, 
           {tag}
         </span>
       </button>
-      {onInfo && <IconButton icon="info" semanticLabel={infoLabel} onClick={onInfo} className="me-md" />}
+      {onInfo && <IconButton icon="info" semanticLabel={say(infoLabel)} onClick={onInfo} className="me-md" />}
     </div>
   );
 }
 
 /** ContrastOptionChip: a product's size or variant, with its price; sold-out ones are struck through. */
 export function OptionChip({ label, selected, onSelect, detail, available = true, soldOutLabel = "sold out", className }: { label: string; selected: boolean; onSelect?: () => void; detail?: string; available?: boolean; soldOutLabel?: string; className?: string }) {
+  const say = useWords();
   const on = selected && available;
   return (
     <button
       type="button"
       role="radio"
       aria-checked={on}
-      aria-label={[label, detail, available ? null : soldOutLabel].filter(Boolean).join(", ")}
+      aria-label={[label, detail, available ? null : say(soldOutLabel)].filter(Boolean).join(", ")}
       disabled={!available}
       onClick={onSelect}
       className={cn(choiceShell(on, "rounded-container"), "flex min-h-[48px] w-auto min-w-[48px] flex-col items-center justify-center px-lg py-sm disabled:cursor-not-allowed", on && "bg-surface-selected", className)}

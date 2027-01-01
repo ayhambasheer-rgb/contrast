@@ -34,12 +34,14 @@ for (const c of tokens.curves) theme[`ease-${kebab(c.name)}`] = c.css;
 for (const k of Object.keys(tokens.roles.light)) theme[`color-${kebab(k)}`] = `var(--${kebab(k)})`;
 // The platform's own font, as in Flutter.
 theme["font-sans"] = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif';
+theme["color-border-control"] = "var(--border-control)";
 theme["shadow-floating"] = "var(--shadow-floating-value)";
 
 const roleVars = (set, dark) => {
   const o = {};
   for (const [k, v] of Object.entries(set)) o[kebab(k)] = colour(v);
   o["shadow-floating-value"] = dark ? "0 0 #0000" : `0px ${tokens.shadow.y}px ${tokens.shadow.blur}px ${colour(set.shadow)}`;
+  o["border-control"] = "var(--border-subtle)"; // set to var(--border-strong) for a 3:1 edge
   o["border-floating"] = dark ? "var(--border-subtle)" : "transparent";
   for (const t of tokens.size) o[`size-${kebab(t.name)}`] = px(t.value);
   for (const t of tokens.stroke) o[`stroke-${kebab(t.name)}`] = px(t.value);
@@ -59,7 +61,7 @@ const css = {
   },
   "@utility press-morph": { '&:active:not(:disabled, [aria-disabled="true"])': { "border-radius": "var(--radius-pressed)" } },
   "@utility on-surface": { "--field-fill": "var(--surface-muted)", "--field-line": "transparent" },
-  "@utility on-canvas": { "--field-fill": "var(--surface)", "--field-line": "var(--border-subtle)" },
+  "@utility on-canvas": { "--field-fill": "var(--surface)", "--field-line": "var(--border-control)" },
   "@utility hit-target": {
     position: "relative",
     "&::before": { content: '""', position: "absolute", top: "50%", left: "50%", width: "max(100%, 48px)", height: "max(100%, 48px)", transform: "translate(-50%, -50%)" },
@@ -86,7 +88,7 @@ const css = {
 };
 
 const files = {
-  core: ["icon.tsx", "scope.tsx", "spinner.tsx", "tooltip.tsx"],
+  core: ["icon.tsx", "scope.tsx", "arabic.ts", "spinner.tsx", "tooltip.tsx"],
   buttons: ["buttons.tsx"],
   inputs: ["inputs.tsx"],
   selection: ["selection.tsx"],
@@ -102,7 +104,7 @@ const files = {
   templates: ["templates.tsx"],
 };
 // Which groups a group's files import from, read from the files themselves.
-const groupOfFile = Object.fromEntries(Object.entries(files).flatMap(([g, fs_]) => fs_.map((f) => [f.replace(/\.tsx$/, ""), g])));
+const groupOfFile = Object.fromEntries(Object.entries(files).flatMap(([g, fs_]) => fs_.map((f) => [f.replace(/\.tsx?$/, ""), g])));
 const deps = Object.fromEntries(
   Object.entries(files).map(([g, fs_]) => {
     const found = new Set(["core"]);
