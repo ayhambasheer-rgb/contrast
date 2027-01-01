@@ -5,7 +5,9 @@ export const REPO = "ayhambasheer-rgb/contrast";
 /** True in the single-page artifact build (relative paths, hash routes). */
 export const ARTIFACT = process.env.NEXT_PUBLIC_ARTIFACT === "1";
 /** Where the embedded Flutter gallery lives. */
-export const FLUTTER_INDEX = ARTIFACT ? "flutter/index.html" : "/flutter/index.html";
+// The folder, not the file: some hosts (Vercel) answer 404 for index.html
+// itself. `next dev` is the other way round and serves only the file.
+export const FLUTTER_INDEX = ARTIFACT ? "flutter/index.html" : process.env.NODE_ENV === "development" ? "/flutter/index.html" : "/flutter/";
 
 /** localStorage that never throws (sandboxed iframes may block it). */
 export const safeStorage = {
