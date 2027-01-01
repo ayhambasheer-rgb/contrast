@@ -159,16 +159,37 @@ export interface DialogProps {
   actions?: React.ReactNode;
 }
 
+/**
+ * Puts the keyboard back where it was when a dialog opened without a trigger
+ * closes. Radix only knows the way back to a trigger. If what opened it is
+ * gone, focus stays where the page has put it.
+ */
+function useReturnFocus(hasTrigger: boolean) {
+  const opener = React.useRef<Element | null>(null);
+  return {
+    onOpenAutoFocus: () => {
+      opener.current = document.activeElement;
+    },
+    onCloseAutoFocus: (e: Event) => {
+      if (hasTrigger) return;
+      e.preventDefault();
+      if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus();
+    },
+  };
+}
+
 /** ContrastDialog: a decision that blocks the task. 28px corners. */
 export function Dialog({ open, defaultOpen, onOpenChange, trigger, title, message, content, icon, actions }: DialogProps) {
   const scope = useContrastScope();
   const attrs = useScopeAttrs();
+  const returnFocus = useReturnFocus(!!trigger);
   return (
     <D.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger && <D.Trigger {...slotted}>{trigger}</D.Trigger>}
       <D.Portal container={scope.container ?? undefined}>
         <Overlay className={attrs.className} />
         <D.Content
+          {...returnFocus}
           dir={attrs.dir}
           className={cn(
             attrs.className,
@@ -332,12 +353,14 @@ export interface BottomSheetProps extends Omit<SheetProps, "radix" | "onClose"> 
 export function BottomSheet({ open, defaultOpen, onOpenChange, trigger, maxHeightFactor = 0.85, ...sheet }: BottomSheetProps) {
   const scope = useContrastScope();
   const attrs = useScopeAttrs();
+  const returnFocus = useReturnFocus(!!trigger);
   return (
     <D.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger && <D.Trigger {...slotted}>{trigger}</D.Trigger>}
       <D.Portal container={scope.container ?? undefined}>
         <Overlay className={attrs.className} />
         <D.Content
+          {...returnFocus}
           dir={attrs.dir}
           aria-describedby={undefined}
           className={cn(

@@ -7,6 +7,7 @@ All notable changes to Contrast. The project follows [semantic versioning](https
 ### Website
 
 - **Fixed:** the web components can be added to a project from the live site (`npx shadcn@latest add https://contrast-design-system.vercel.app/r/contrast-all.json`). The entries pointed at `localhost`, the carousel pointed at itself, and new shadcn projects, which use Base UI, got broken menus, dialogs, tooltips and date fields.
+- **Fixed:** a dialog or bottom sheet opened without a `trigger` returns the keyboard to what opened it. It used to jump to the top of the page.
 - **Added:** the web components speak the page's language. `<ContrastScope dir="rtl" words={arabicWords}>` puts "Send", "Error", "loading" and about 70 other phrases in Arabic, most of them heard only by screen readers.
 - **Added:** `--border-control`, the edge of fields, quiet buttons and chips, so a brand can make it 3:1 in one place.
 - The web theme now also sets the page background, the text colour and the system font.
