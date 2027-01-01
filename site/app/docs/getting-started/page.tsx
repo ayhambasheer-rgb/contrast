@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { C, Callout, H2, H3, P, PageHeader, Pager } from "@/components/docs/page";
 import { CodeBlock } from "@/components/docs/code-block";
-import { ARTIFACT, RELEASE_REF, VERSION } from "@/lib/site";
+import { ARTIFACT, VERSION } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Installation" };
 
@@ -16,7 +16,7 @@ export default function GettingStarted() {
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: ${RELEASE_REF}  # ${VERSION}; use main for unreleased changes
+      ref: v${VERSION}        # latest release; use main for unreleased changes
   flutter_localizations:
     sdk: flutter`} />
       <CodeBlock className="mt-md" lang="sh" code={`flutter pub get`} />
