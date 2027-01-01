@@ -1,4 +1,6 @@
 export const GITHUB = "https://github.com/ayhambasheer-rgb/contrast";
+/** Where this site is live. It also serves the shadcn registry, under /r. */
+export const SITE = "https://contrast-design-system.vercel.app";
 export const VERSION = "2.1.0";
 export const REPO = "ayhambasheer-rgb/contrast";
 

@@ -8,7 +8,7 @@ import { IconButton, type IconButtonVariant } from "./buttons";
 import { Spinner } from "./spinner";
 import { badgeCount } from "./labels";
 import { QuantityStepper } from "./selection";
-import { useScopeAttrs } from "./scope";
+import { slotted, useScopeAttrs } from "./scope";
 
 /* ── Top bar ──────────────────────────────────────────────────────────── */
 
@@ -437,7 +437,7 @@ export function Menu({ items, icon = "more", semanticLabel = "More options", var
   const attrs = useScopeAttrs();
   return (
     <M.Root defaultOpen={defaultOpen} modal={false} dir={attrs.dir}>
-      <M.Trigger asChild>
+      <M.Trigger {...slotted}>
         <IconButton icon={icon} semanticLabel={semanticLabel} variant={variant} noTooltip />
       </M.Trigger>
       <M.Portal>

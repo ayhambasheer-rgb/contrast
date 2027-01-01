@@ -6,7 +6,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { Icon, type ContrastIconName } from "./icon";
 import { Button, IconButton } from "./buttons";
-import { useScopeAttrs } from "./scope";
+import { slotted, useScopeAttrs } from "./scope";
 
 /** ContrastFieldError: the alert icon and bold error line under a field. */
 export function FieldError({ message, id, className }: { message: string; id?: string; className?: string }) {
@@ -248,7 +248,7 @@ export function DateField({ label, value, onChange, first, last, hint = "Select 
   return (
     <div className={cn("flex flex-col gap-xs", className)}>
       <P.Root open={open} onOpenChange={setOpen}>
-        <P.Trigger asChild disabled={disabled}>
+        <P.Trigger {...slotted} disabled={disabled}>
           <button
             type="button"
             aria-labelledby={`${id}-label ${id}-value`}

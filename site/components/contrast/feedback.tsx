@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Icon, statusMeta, type ContrastIconName, type ContrastStatus } from "./icon";
 import { Button, IconButton } from "./buttons";
 import { Card, IconBubble } from "./containers";
-import { useContrastScope, useScopeAttrs } from "./scope";
+import { slotted, useContrastScope, useScopeAttrs } from "./scope";
 
 export { Spinner } from "./spinner";
 export { Tooltip } from "./tooltip";
@@ -163,7 +163,7 @@ export function Dialog({ open, defaultOpen, onOpenChange, trigger, title, messag
   const attrs = useScopeAttrs();
   return (
     <D.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-      {trigger && <D.Trigger asChild>{trigger}</D.Trigger>}
+      {trigger && <D.Trigger {...slotted}>{trigger}</D.Trigger>}
       <D.Portal container={scope.container ?? undefined}>
         <Overlay className={attrs.className} />
         <D.Content
@@ -298,7 +298,7 @@ export interface SheetProps {
 export function Sheet({ title, header, children, actions, canvas, showHandle = true, onClose, className, radix }: SheetProps) {
   const close = (onPhoto: boolean) => {
     const button = <IconButton icon="close" semanticLabel="Close" onClick={radix ? undefined : onClose} variant={onPhoto ? "surface" : "standard"} onImage={onPhoto} noTooltip />;
-    return radix ? <D.Close asChild>{button}</D.Close> : onClose ? button : null;
+    return radix ? <D.Close {...slotted}>{button}</D.Close> : onClose ? button : null;
   };
   return (
     <div
@@ -330,7 +330,7 @@ export function BottomSheet({ open, defaultOpen, onOpenChange, trigger, maxHeigh
   const attrs = useScopeAttrs();
   return (
     <D.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-      {trigger && <D.Trigger asChild>{trigger}</D.Trigger>}
+      {trigger && <D.Trigger {...slotted}>{trigger}</D.Trigger>}
       <D.Portal container={scope.container ?? undefined}>
         <Overlay className={attrs.className} />
         <D.Content

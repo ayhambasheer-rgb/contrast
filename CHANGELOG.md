@@ -2,6 +2,13 @@
 
 All notable changes to Contrast. The project follows [semantic versioning](https://semver.org): patch for fixes, minor for new components, roles or options, major for removed or renamed APIs and changed token values.
 
+## Unreleased
+
+### Website
+
+- **Fixed:** the web components can be added to a project from the live site (`npx shadcn@latest add https://contrast-design-system.vercel.app/r/contrast-all.json`). The entries pointed at `localhost`, the carousel pointed at itself, and new shadcn projects, which use Base UI, got broken menus, dialogs, tooltips and date fields.
+- The web theme now also sets the page background, the text colour and the system font.
+
 ## 2.1.0 — 2027-01-01
 
 ### Contrast Studio

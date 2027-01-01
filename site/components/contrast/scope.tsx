@@ -10,6 +10,13 @@ export interface ContrastScopeValue {
   container?: HTMLElement | null;
 }
 
+/**
+ * Radix's `asChild`, spread instead of written out. In a project set up for
+ * Base UI, `shadcn add` rewrites a literal `asChild`, which breaks these
+ * Radix triggers.
+ */
+export const slotted = { asChild: true } as const;
+
 const ScopeContext = React.createContext<ContrastScopeValue>({});
 
 export function useContrastScope() {

@@ -9,10 +9,11 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tokens = JSON.parse(fs.readFileSync(path.join(root, "lib/generated/tokens.json"), "utf8"));
-// Items reference each other by absolute URL (the shadcn CLI needs one), so
-// set REGISTRY_URL to the host that serves site/out before building, e.g.
-// REGISTRY_URL=https://contrast.example.com npm run build.
-const base = (process.env.REGISTRY_URL ?? "http://localhost:3000").replace(/\/$/, "");
+// Items reference each other by absolute URL (the shadcn CLI needs one). On
+// Vercel that is the live site, or the branch's own address in a preview. On
+// another host set it: REGISTRY_URL=https://contrast.example.com npm run build.
+const vercel = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_BRANCH_URL;
+const base = (process.env.REGISTRY_URL ?? (vercel ? `https://${vercel}` : "http://localhost:3000")).replace(/\/$/, "");
 const ref = (name) => `${base}/r/${name}.json`;
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([a-z])([0-9])/g, "$1-$2").toLowerCase();
 const px = (n) => (n >= 999 ? "9999px" : `${n}px`);
@@ -31,6 +32,8 @@ for (const [k, v] of Object.entries(tokens.weights)) theme[`font-weight-${k}`] =
 for (const [k, v] of Object.entries(tokens.leading)) theme[`leading-${k}`] = String(v);
 for (const c of tokens.curves) theme[`ease-${kebab(c.name)}`] = c.css;
 for (const k of Object.keys(tokens.roles.light)) theme[`color-${kebab(k)}`] = `var(--${kebab(k)})`;
+// The platform's own font, as in Flutter.
+theme["font-sans"] = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif';
 theme["shadow-floating"] = "var(--shadow-floating-value)";
 
 const roleVars = (set, dark) => {
@@ -74,6 +77,8 @@ const css = {
   "@keyframes contrast-settle": { from: { transform: "scale(0.6)" } },
   "@keyframes contrast-toast-in": { from: { opacity: "0", transform: "translateY(16px)" }, to: { opacity: "1", transform: "none" } },
   "@layer base": {
+    body: { "background-color": "var(--canvas)", color: "var(--text-primary)" },
+    'button:not(:disabled), [role="button"]:not([aria-disabled="true"])': { cursor: "pointer" },
     ":focus-visible": { outline: "2px solid var(--focus)", "outline-offset": "2px" },
     ":where(:dir(ltr))": { "--dir-sign": "1" },
     ":where(:dir(rtl))": { "--dir-sign": "-1" },
@@ -103,6 +108,8 @@ const deps = Object.fromEntries(
     const found = new Set(["core"]);
     for (const f of fs_) {
       const src = fs.readFileSync(path.join(root, "components/contrast", f), "utf8");
+      // See `slotted` in scope.tsx: shadcn rewrites it in Base UI projects.
+      if (/<[A-Z][\w.]* asChild[ >]/.test(src)) throw new Error(`registry: ${f} writes asChild out; spread {...slotted} instead`);
       for (const m of src.matchAll(/from "\.\/([\w-]+)"/g)) if (groupOfFile[m[1]] && groupOfFile[m[1]] !== g) found.add(groupOfFile[m[1]]);
     }
     return [g, g === "core" ? [] : [...found]];
@@ -161,6 +168,7 @@ for (const [g, fs_] of Object.entries(files)) {
   });
 }
 for (const [slug, g] of Object.entries(groupOf)) {
+  if (slug === g) continue; // the group item already has this name
   items.push({ name: `contrast-${slug}`, type: "registry:component", title: `Contrast ${slug.replace(/-/g, " ")}`, description: `Adds the Contrast ${slug.replace(/-/g, " ")} (from contrast-${g}).`, registryDependencies: [ref(`contrast-${g}`)] });
 }
 items.push({
@@ -171,6 +179,9 @@ items.push({
   registryDependencies: Object.keys(files).filter((g) => g !== "core").map((g) => ref(`contrast-${g}`)),
   files: [{ path: "components/contrast/index.ts", type: "registry:component", target: "components/contrast/index.ts" }],
 });
+
+const twice = items.map((i) => i.name).filter((n, i, all) => all.indexOf(n) !== i);
+if (twice.length) throw new Error(`registry: two items named ${twice.join(", ")}`);
 
 const out = { $schema: "https://ui.shadcn.com/schema/registry.json", name: "contrast", homepage: "https://github.com/ayhambasheer-rgb/contrast", items };
 fs.writeFileSync(path.join(root, "registry.json"), JSON.stringify(out, null, 2) + "\n");
