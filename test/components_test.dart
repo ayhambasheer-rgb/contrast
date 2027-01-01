@@ -9,7 +9,7 @@ import 'harness.dart';
 void main() {
   // ContrastToast is a function and is covered in 'behaviour' below.
   test('the catalogue covers every component', () {
-    expect(catalogue.length, greaterThanOrEqualTo(35));
+    expect(catalogue.length, greaterThanOrEqualTo(77));
   });
 
   group('renders without overflow', () {
@@ -88,6 +88,249 @@ void main() {
       );
       final size = tester.getSize(find.byType(FilledButton));
       expect(size.height, greaterThanOrEqualTo(ContrastSize.minTouch));
+    });
+
+    testWidgets('loading keeps the width of the button', (tester) async {
+      Future<Size> size(bool loading) async {
+        await pumpContrast(
+          tester,
+          Align(
+            child: ContrastButton(
+              label: 'Save changes',
+              onPressed: () {},
+              loading: loading,
+            ),
+          ),
+        );
+        return tester.getSize(find.byType(FilledButton));
+      }
+
+      expect(await size(true), await size(false));
+    });
+
+    testWidgets('the primary is 56 tall by default, the rest 48', (
+      tester,
+    ) async {
+      await pumpContrast(
+        tester,
+        Column(
+          children: [
+            ContrastButton(label: 'Pay', onPressed: () {}),
+            ContrastButton(
+              label: 'Back',
+              variant: ContrastButtonVariant.secondary,
+              onPressed: () {},
+            ),
+          ],
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(FilledButton)).height,
+        ContrastSize.controlLg,
+      );
+      expect(
+        tester.getSize(find.byType(OutlinedButton)).height,
+        ContrastSize.controlMd,
+      );
+    });
+
+    for (final dir in directions) {
+      testWidgets('stepper: minus left of plus, a bin at the floor · '
+          '${dir.name}', (tester) async {
+        var v = 1;
+        await pumpContrast(
+          tester,
+          StatefulBuilder(
+            builder: (context, set) => ContrastQuantityStepper(
+              value: v,
+              semanticLabel: 'Shirt',
+              onChanged: (n) => set(() => v = n),
+            ),
+          ),
+          direction: dir,
+        );
+        expect(
+          tester.getCenter(find.byTooltip('Remove Shirt')).dx,
+          lessThan(tester.getCenter(find.byTooltip('Increase Shirt')).dx),
+        );
+        await tester.tap(find.byTooltip('Increase Shirt'));
+        await tester.pump();
+        expect(v, 2);
+        expect(find.byTooltip('Decrease Shirt'), findsOneWidget);
+      });
+    }
+
+    testWidgets('option tiles and cards report a tap once', (tester) async {
+      final picked = <String>[];
+      await pumpContrast(
+        tester,
+        Column(
+          children: [
+            ContrastOptionTile(
+              title: 'Standard',
+              selected: true,
+              onTap: () => picked.add('tile'),
+            ),
+            ContrastSelectCard(
+              title: 'Sam',
+              selected: false,
+              onTap: () => picked.add('card'),
+              onInfo: () => picked.add('info'),
+            ),
+            ContrastAddOnCard(
+              title: 'Gift wrap',
+              price: 'USD 4',
+              value: false,
+              onTap: () => picked.add('extra'),
+            ),
+            ContrastOptionChip(
+              label: 'XL',
+              selected: false,
+              available: false,
+              onTap: () => picked.add('sold out'),
+            ),
+          ],
+        ),
+      );
+      await tester.tap(find.text('Standard'));
+      await tester.tap(find.text('Sam'));
+      await tester.tap(find.byTooltip('Details'));
+      await tester.tap(find.byType(Checkbox), warnIfMissed: false);
+      await tester.tap(find.text('XL'), warnIfMissed: false);
+      expect(picked, ['tile', 'card', 'info', 'extra']);
+      expect(find.bySemanticsLabel('XL, sold out'), findsOneWidget);
+    });
+
+    testWidgets('promo code: empty is inert, applied shows and removes', (
+      tester,
+    ) async {
+      String? code;
+      await pumpContrast(
+        tester,
+        StatefulBuilder(
+          builder: (context, set) => ContrastPromoCodeField(
+            applied: code,
+            appliedSummary: '20% off',
+            onApply: (c) => set(() => code = c),
+            onRemove: () => set(() => code = null),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(code, isNull);
+      await tester.enterText(find.byType(TextField), ' SAVE20 ');
+      await tester.pump();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+      expect(code, 'SAVE20');
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.byTooltip('Remove code'));
+      await tester.pumpAndSettle();
+      expect(code, isNull);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+    });
+
+    testWidgets('accordion opens in place and says so', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpContrast(
+        tester,
+        const ContrastAccordion(title: 'Returns', child: Text('30 days')),
+      );
+      expect(find.text('30 days'), findsNothing);
+      await tester.tap(find.text('Returns'));
+      await tester.pumpAndSettle();
+      expect(find.text('30 days'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Returns')),
+        isSemantics(isExpanded: true, isButton: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('a removed cart line collapses, then reports once', (
+      tester,
+    ) async {
+      var removed = 0;
+      await pumpContrast(
+        tester,
+        ContrastCartLine(
+          title: 'Shirt',
+          price: 'USD 48',
+          quantity: 1,
+          onQuantity: (_) {},
+          onRemove: () => removed++,
+        ),
+      );
+      await tester.tap(find.byTooltip('Remove Shirt'));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Remove Shirt'), warnIfMissed: false);
+      expect(removed, 0);
+      await tester.pumpAndSettle();
+      expect(removed, 1);
+      expect(tester.getSize(find.byType(ContrastCartLine)).height, 0);
+    });
+
+    testWidgets('nothing animates while a loading screen is idle', (
+      tester,
+    ) async {
+      await pumpContrast(tester, const ContrastSkeleton());
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('a toast leaves by itself, also with an action', (
+      tester,
+    ) async {
+      await pumpContrast(
+        tester,
+        Builder(
+          builder: (context) => ContrastButton(
+            label: 'Save',
+            onPressed: () =>
+                ContrastToast.show(context, 'Saved', actionLabel: 'Undo'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsOneWidget);
+      await tester.pump(ContrastMotion.toastWithAction);
+      await tester.pumpAndSettle();
+      expect(find.text('Saved'), findsNothing);
+    });
+
+    testWidgets('sheet header forms: back, action and close', (tester) async {
+      final log = <String>[];
+      await pumpContrast(
+        tester,
+        Builder(
+          builder: (context) => ContrastButton(
+            label: 'Open',
+            onPressed: () => ContrastBottomSheet.show<void>(
+              context,
+              header: ContrastSheetHeader(
+                title: 'Filters',
+                onBack: () => log.add('back'),
+                actionLabel: 'Clear all',
+                onAction: () => log.add('clear'),
+              ),
+              child: const Text('Body'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.text('Clear all'));
+      expect(log, ['back', 'clear']);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Body'), findsNothing);
     });
 
     testWidgets('text field shows the error with an icon', (tester) async {

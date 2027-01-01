@@ -108,13 +108,13 @@ for (const m of typeSrc.matchAll(/((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*final TextSty
   typeDocs[m[2]] = m[1].replace(/^\s*\/\/\/ ?/gm, "").replace(/\s*\n\s*/g, " ").trim();
 }
 const type = [];
-for (const m of typeSrc.matchAll(/(\w+): s\((\d+), ContrastWeight\.(\w+), ([tb])(?:, (-?[\d.]+))?\)/g)) {
+for (const m of typeSrc.matchAll(/(\w+): s\((\d+), (\d+), ContrastWeight\.(\w+)\)/g)) {
   type.push({
     name: m[1],
     size: Number(m[2]),
-    weight: weights[m[3]],
-    lineHeight: m[4] === "t" ? leading.tight : leading.body,
-    letterSpacing: m[5] ? Number(m[5]) : 0,
+    weight: weights[m[4]],
+    lineHeight: Math.round((Number(m[3]) / Number(m[2])) * 10000) / 10000,
+    letterSpacing: 0,
     doc: (typeDocs[m[1]] ?? "").replace(/^\d+ \/ \w+ — /, ""),
   });
 }
@@ -133,14 +133,9 @@ for (const m of motionSrc.matchAll(/((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*static cons
   const ms = m[3] === "seconds" ? Number(m[4]) * 1000 : m[3] ? Number(m[4]) : 0;
   motion.push({ name: m[2], ms, doc: m[1].replace(/^\s*\/\/\/ ?/gm, "").replace(/\s*\n\s*/g, " ").trim() });
 }
-const CURVES = {
-  easeInOutCubic: "cubic-bezier(0.645, 0.045, 0.355, 1)",
-  easeOutCubic: "cubic-bezier(0.215, 0.61, 0.355, 1)",
-  easeInCubic: "cubic-bezier(0.55, 0.055, 0.675, 0.19)",
-};
 const curves = [];
-for (const m of motionSrc.matchAll(/((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*static const Curve (\w+) = Curves\.(\w+);/g)) {
-  curves.push({ name: m[2], flutter: m[3], css: CURVES[m[3]], doc: m[1].replace(/^\s*\/\/\/ ?/gm, "").replace(/\s*\n\s*/g, " ").trim() });
+for (const m of motionSrc.matchAll(/((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*static const Curve (\w+) = Cubic\(([^)]+)\);/g)) {
+  curves.push({ name: m[2], flutter: `Cubic(${m[3]})`, css: `cubic-bezier(${m[3]})`, doc: m[1].replace(/^\s*\/\/\/ ?/gm, "").replace(/\s*\n\s*/g, " ").trim() });
 }
 
 // ── Shadow (from floatingShadow) ──

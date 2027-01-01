@@ -149,6 +149,10 @@ abstract final class ContrastIcons {
   static const ContrastIconData notifications =
       HugeIcons.strokeRoundedNotification03;
 
+  /// Notifications turned off.
+  static const ContrastIconData notificationsOff =
+      HugeIcons.strokeRoundedNotificationOff03;
+
   /// Cart / basket.
   static const ContrastIconData cart = HugeIcons.strokeRoundedShoppingBag02;
 
@@ -200,6 +204,9 @@ abstract final class ContrastIcons {
 
   /// Send a message (points along the reading direction; mirrors in RTL).
   static const ContrastIconData send = HugeIcons.strokeRoundedSent;
+
+  /// Stop something that is running.
+  static const ContrastIconData stop = HugeIcons.strokeRoundedStop;
 
   /// Attach a file.
   static const ContrastIconData attach = HugeIcons.strokeRoundedAttachment01;
@@ -312,6 +319,7 @@ abstract final class ContrastIcons {
     'logout': logout,
     'person': person,
     'notifications': notifications,
+    'notificationsOff': notificationsOff,
     'cart': cart,
     'card': card,
     'lock': lock,
@@ -329,6 +337,7 @@ abstract final class ContrastIcons {
     'star': star,
     'starFilled': starFilled,
     'send': send,
+    'stop': stop,
     'attach': attach,
     'ticket': ticket,
     'discount': discount,

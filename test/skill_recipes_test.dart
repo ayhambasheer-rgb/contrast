@@ -114,7 +114,7 @@ class HomeScreen extends StatelessWidget {
                 ContrastCarousel(
                   count: 3,
                   itemBuilder: (context, i) => ColoredBox(
-                    color: context.colors.surfaceMuted, // your image here
+                    color: context.colors.skeleton, // your image here
                     child: Center(child: Text('Slide ${i + 1}')),
                   ),
                 ),
@@ -1765,25 +1765,20 @@ class SizeOption extends StatelessWidget {
         dimension: ContrastSize.minTouch,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: selected ? c.selected : c.surface,
+            color: selected ? c.surfaceSelected : c.surface,
             shape: CircleBorder(
               side: BorderSide(
                 color: selected ? c.borderSelected : c.borderStrong,
-                width: selected ? ContrastStroke.strong : ContrastStroke.hairline,
+                width: selected ? ContrastStroke.selected : ContrastStroke.hairline,
               ),
             ),
           ),
           child: Center(
             child: Text(
               label,
-              style:
-                  (selected
-                          ? context
-                                .type
-                                .labelLarge
-                                .emphasized // not fill alone
-                          : context.type.labelLarge)
-                      .copyWith(color: selected ? c.onSelected : c.textPrimary),
+              style: context.type.labelLarge.copyWith(
+                color: selected ? c.onSurfaceSelected : c.textPrimary,
+              ),
             ),
           ),
         ),
@@ -2157,15 +2152,11 @@ void main() {
     for (final dir in TextDirection.values) {
       testWidgets('the last order clears the island · ${dir.name}', (tester) async {
         await _pump(tester, const AppShell(), direction: dir, textScale: 2);
-        await tester.tap(find.text('Orders').last);
+        await tester.tap(find.byKey(const ValueKey('nav-tab-1')));
         await tester.pump(ContrastMotion.slow);
         await tester.drag(find.byType(CustomScrollView).hitTestable(), const Offset(0, -2000));
         await tester.pump(ContrastMotion.slow);
-        final island = tester.getRect(
-          find
-              .descendant(of: find.byType(ContrastBottomNav), matching: find.byType(DecoratedBox))
-              .first,
-        );
+        final island = tester.getRect(find.byKey(const ValueKey('nav-island')));
         expect(tester.getRect(find.text('Oak shelf')).bottom, lessThan(island.top));
       });
     }

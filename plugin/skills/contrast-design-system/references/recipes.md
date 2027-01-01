@@ -680,7 +680,7 @@ void archiveOrder(BuildContext context, VoidCallback archive, VoidCallback undo)
 
 ## A custom control with `ContrastTappable`
 
-Only when no component fits. Fill + bold for selected, the focus ring follows the shape, 48dp target, spoken name and state.
+Only when no component fits. An outline on the pale fill for selected, the focus ring follows the shape, 48dp target, spoken name and state.
 
 <!-- snippet: tappable -->
 ```dart
@@ -703,25 +703,20 @@ class SizeOption extends StatelessWidget {
         dimension: ContrastSize.minTouch,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: selected ? c.selected : c.surface,
+            color: selected ? c.surfaceSelected : c.surface,
             shape: CircleBorder(
               side: BorderSide(
                 color: selected ? c.borderSelected : c.borderStrong,
-                width: selected ? ContrastStroke.strong : ContrastStroke.hairline,
+                width: selected ? ContrastStroke.selected : ContrastStroke.hairline,
               ),
             ),
           ),
           child: Center(
             child: Text(
               label,
-              style:
-                  (selected
-                          ? context
-                                .type
-                                .labelLarge
-                                .emphasized // not fill alone
-                          : context.type.labelLarge)
-                      .copyWith(color: selected ? c.onSelected : c.textPrimary),
+              style: context.type.labelLarge.copyWith(
+                color: selected ? c.onSurfaceSelected : c.textPrimary,
+              ),
             ),
           ),
         ),

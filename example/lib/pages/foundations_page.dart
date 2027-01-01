@@ -58,7 +58,8 @@ class FoundationsPage extends StatelessWidget {
         ),
         const DemoSection(
           title: 'Stroke',
-          note: '1dp is structure; 2dp means "this one".',
+          note:
+              '1dp is structure; 1.5dp is what you chose; 2dp is focus, error or status.',
           child: _Stroke(),
         ),
         const DemoSection(

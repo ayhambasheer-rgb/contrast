@@ -5,14 +5,13 @@ import 'package:flutter/widgets.dart';
 ///
 /// * **Pills for controls** — every single-line thing you press, toggle or
 ///   read as a label (buttons, chips, segments, tabs, search, steppers,
-///   badges, tags, tooltips, single-line toasts, navigation indicators) is
-///   fully rounded: [control] = [full].
+///   badges, tags, navigation indicators) is fully rounded:
+///   [control] = [full]. A button rounds off to [pressed] while it is held.
 /// * **Rounded rectangles for containers** — anything that holds content
 ///   of unknown height (cards, notices, dialogs, sheets, tables, text
 ///   fields, the date picker) keeps a finite radius, because a stadium on a
 ///   tall box reads as a blob and wastes corner space. Toasts and tooltips
-///   use a radius equal to half their one-line height, so they are pills
-///   at one line and rounded rectangles when they wrap.
+///   are messages, not controls, and keep small corners ([toast]).
 ///
 /// Use the semantic radii ([control], [field], [card], [container],
 /// [dialog]) in components; the raw steps exist for the scale and docs.
@@ -22,23 +21,25 @@ abstract final class ContrastRadius {
   /// 0 — tables' inner cells, dividers, full-bleed media.
   static const double none = 0;
 
-  /// 4 — checkboxes, skeleton lines.
+  /// 2 — checkbox corners and tiny marks.
+  static const double xs = 2;
+
+  /// 4 — toasts, tooltips, progress segments.
   static const double sm = 4;
 
-  /// 8 — menus, data tables, small media.
+  /// 8 — menus, small media.
   static const double md = 8;
 
-  /// 12 — text fields, notices, multi-line toasts.
+  /// 12 — text fields, options, notices, tables, thumbnails, skeletons.
   static const double lg = 12;
 
-  /// 16 — carousel media, tooltips (a pill at one line), large media.
+  /// 16 — media inside a card, chat bubbles, a pressed button.
   static const double xl = 16;
 
   /// 20 — cards.
   static const double xxl = 20;
 
-  /// 28 — dialogs, the top corners of bottom sheets, and toasts (a pill at
-  /// one line, a rounded rectangle when the message wraps).
+  /// 28 — dialogs, the top corners of bottom sheets, the chat composer.
   static const double xxxl = 28;
 
   /// 999 — pills and circles: every control, avatars, progress tracks.
@@ -58,30 +59,32 @@ abstract final class ContrastRadius {
   /// Cards ([xxl]).
   static const double card = xxl;
 
-  /// Notices, multi-line toasts and other inline containers ([lg]).
+  /// Notices, option tiles, tables and other inline containers ([lg]).
   static const double container = lg;
 
   /// Dialogs, the date picker and the top corners of bottom sheets
   /// ([xxxl]).
   static const double dialog = xxxl;
 
-  /// Toasts ([xxxl] = half of [ContrastSize.controlLg]): a single-line toast
-  /// is exactly a pill; a wrapped one becomes a rounded rectangle instead
-  /// of a blob.
-  static const double toast = xxxl;
+  /// Toasts ([sm]): a message, not a control, so it is never a pill.
+  static const double toast = sm;
 
-  /// Tooltips ([xl]): a pill at one line, rounded when it wraps.
-  static const double tooltip = xl;
+  /// Tooltips ([sm]).
+  static const double tooltip = sm;
+
+  /// The shape a button rounds off to while pressed ([xl]).
+  static const double pressed = xl;
 
   /// Carousel and other large media ([xl]).
   static const double media = xl;
 
-  /// Menus and data tables ([md]).
+  /// Menus ([md]).
   static const double menu = md;
 
   /// Every step by name, for documentation and the gallery.
   static const Map<String, double> all = {
     'none': none,
+    'xs': xs,
     'sm': sm,
     'md': md,
     'lg': lg,
@@ -100,9 +103,13 @@ abstract final class ContrastRadius {
     'dialog': dialog,
     'toast': toast,
     'tooltip': tooltip,
+    'pressed': pressed,
     'media': media,
     'menu': menu,
   };
+
+  /// [xs] on all corners.
+  static const BorderRadius xsAll = BorderRadius.all(Radius.circular(xs));
 
   /// [sm] on all corners.
   static const BorderRadius smAll = BorderRadius.all(Radius.circular(sm));
@@ -141,10 +148,13 @@ abstract final class ContrastRadius {
   static const BorderRadius dialogAll = xxxlAll;
 
   /// [toast] on all corners.
-  static const BorderRadius toastAll = xxxlAll;
+  static const BorderRadius toastAll = smAll;
 
   /// [tooltip] on all corners.
-  static const BorderRadius tooltipAll = xlAll;
+  static const BorderRadius tooltipAll = smAll;
+
+  /// [pressed] on all corners.
+  static const BorderRadius pressedAll = xlAll;
 
   /// [media] on all corners.
   static const BorderRadius mediaAll = xlAll;
@@ -193,13 +203,18 @@ abstract final class ContrastShape {
     borderRadius: ContrastRadius.dialogAll,
   );
 
-  /// Menus and tables.
+  /// What a button rounds off to while it is pressed.
+  static const OutlinedBorder pressed = RoundedRectangleBorder(
+    borderRadius: ContrastRadius.pressedAll,
+  );
+
+  /// Menus.
   static const OutlinedBorder menu = RoundedRectangleBorder(
     borderRadius: ContrastRadius.menuAll,
   );
 
-  /// Checkbox boxes and skeleton lines.
+  /// Checkbox boxes.
   static const OutlinedBorder small = RoundedRectangleBorder(
-    borderRadius: ContrastRadius.smAll,
+    borderRadius: ContrastRadius.xsAll,
   );
 }

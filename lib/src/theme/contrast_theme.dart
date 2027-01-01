@@ -60,8 +60,9 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
   ContrastTheme lerp(covariant ContrastTheme? other, double t) =>
       t < 0.5 ? this : (other ?? this);
 
-  /// Ink state layers over a surface: hover 6%, focus 10%, pressed 12%,
-  /// dragged 16% of [ink]. No hue is ever introduced by a state.
+  /// Ink state layers over a surface: focus 10%, pressed 10%, dragged 16% of
+  /// [ink]. Hover changes nothing (touch-first, and the desktop stays calm),
+  /// and no state ever introduces a hue.
   static WidgetStateProperty<Color?> stateLayer(Color ink) =>
       WidgetStateProperty.resolveWith((s) {
         if (s.contains(WidgetState.dragged)) {
@@ -73,11 +74,17 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         if (s.contains(WidgetState.focused)) {
           return ink.withValues(alpha: ContrastOpacity.focus);
         }
-        if (s.contains(WidgetState.hovered)) {
-          return ink.withValues(alpha: ContrastOpacity.hover);
-        }
-        return null;
+        return Colors.transparent;
       });
+
+  /// The shape of filled and outlined buttons: a pill that rounds off to
+  /// 16dp corners while pressed.
+  static final WidgetStateProperty<OutlinedBorder> buttonShape =
+      WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.pressed)
+            ? ContrastShape.pressed
+            : ContrastShape.pill,
+      );
 
   /// A complete Material 3 [ThemeData] built from [theme] (defaults to
   /// [light]). Pass [ContrastTheme.dark] for the dark variant, or any
@@ -178,7 +185,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
       splashFactory: InkRipple.splashFactory,
-      hoverColor: c.textPrimary.withValues(alpha: ContrastOpacity.hover),
+      hoverColor: Colors.transparent,
       focusColor: c.textPrimary.withValues(alpha: ContrastOpacity.focus),
       highlightColor: Colors.transparent,
       splashColor: c.textPrimary.withValues(alpha: ContrastOpacity.pressed),
@@ -201,9 +208,9 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(buttonMin),
           padding: const WidgetStatePropertyAll(buttonPadding),
-          shape: const WidgetStatePropertyAll(controlShape),
+          shape: buttonShape,
           elevation: const WidgetStatePropertyAll(ContrastElevation.flat),
-          iconSize: const WidgetStatePropertyAll(ContrastSize.iconSm),
+          iconSize: const WidgetStatePropertyAll(ContrastSize.iconControl),
           textStyle: WidgetStatePropertyAll(t.labelLarge),
           backgroundColor: WidgetStateProperty.resolveWith(
             (s) =>
@@ -222,7 +229,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(buttonMin),
           padding: const WidgetStatePropertyAll(buttonPadding),
-          shape: const WidgetStatePropertyAll(controlShape),
+          shape: buttonShape,
           elevation: const WidgetStatePropertyAll(ContrastElevation.flat),
           textStyle: WidgetStatePropertyAll(t.labelLarge),
           backgroundColor: WidgetStatePropertyAll(c.surfaceMuted),
@@ -234,16 +241,16 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(buttonMin),
           padding: const WidgetStatePropertyAll(buttonPadding),
-          shape: const WidgetStatePropertyAll(controlShape),
-          iconSize: const WidgetStatePropertyAll(ContrastSize.iconSm),
+          shape: buttonShape,
+          iconSize: const WidgetStatePropertyAll(ContrastSize.iconControl),
           textStyle: WidgetStatePropertyAll(t.labelLarge),
-          backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+          backgroundColor: WidgetStatePropertyAll(c.surface),
           foregroundColor: fg(c.textPrimary),
           side: WidgetStateProperty.resolveWith(
             (s) => BorderSide(
               color: s.contains(WidgetState.disabled)
                   ? c.borderDisabled
-                  : c.textPrimary,
+                  : c.borderStrong,
             ),
           ),
           overlayColor: stateLayer(c.textPrimary),
@@ -257,17 +264,17 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
             EdgeInsetsDirectional.symmetric(horizontal: ContrastSpace.md),
           ),
           shape: const WidgetStatePropertyAll(controlShape),
-          iconSize: const WidgetStatePropertyAll(ContrastSize.iconSm),
-          textStyle: WidgetStatePropertyAll(
-            t.labelLarge.copyWith(decoration: TextDecoration.underline),
-          ),
+          iconSize: const WidgetStatePropertyAll(ContrastSize.iconControl),
+          textStyle: WidgetStatePropertyAll(t.labelLarge),
           foregroundColor: fg(c.textPrimary),
           overlayColor: stateLayer(c.textPrimary),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(ContrastSize.minTouchSize),
+          minimumSize: const WidgetStatePropertyAll(
+            Size.square(ContrastSize.iconButton),
+          ),
           iconSize: const WidgetStatePropertyAll(ContrastSize.iconMd),
           shape: const WidgetStatePropertyAll(CircleBorder()),
           foregroundColor: fg(c.textPrimary),
@@ -285,11 +292,13 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
       ),
 
       // ── Inputs ─────────────────────────────────────────────────────────
-      // Filled fields: a neutral fill with no stroke at rest, a 2dp ink
-      // ring on focus, a 1dp strong stroke (plus icon and words) on error.
+      // Fields: white with a hairline, which holds on the canvas and on a
+      // white surface alike; a 2dp ink ring on focus, a 1dp strong stroke
+      // (plus icon and words) on error. ContrastTextField swaps to the
+      // neutral fill with no stroke when it sits on a card or sheet.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: c.surfaceMuted,
+        fillColor: c.surface,
         isDense: false,
         contentPadding: const EdgeInsetsDirectional.symmetric(
           horizontal: ContrastSpace.lg,
@@ -297,6 +306,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         ),
         constraints: const BoxConstraints(minHeight: ContrastSize.controlLg),
         labelStyle: t.bodyLarge.copyWith(color: c.textSecondary),
+        // Material draws the floating label at 75%: 16 becomes 12.
         floatingLabelStyle: t.bodyLarge.copyWith(color: c.textPrimary),
         hintStyle: t.bodyLarge.copyWith(color: c.textSecondary),
         helperStyle: t.bodySmall.copyWith(color: c.textSecondary),
@@ -305,8 +315,8 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         errorMaxLines: 3,
         prefixIconColor: c.textSecondary,
         suffixIconColor: c.textSecondary,
-        border: field(BorderSide.none),
-        enabledBorder: field(BorderSide.none),
+        border: field(BorderSide(color: c.borderSubtle)),
+        enabledBorder: field(BorderSide(color: c.borderSubtle)),
         focusedBorder: field(
           BorderSide(color: c.borderSelected, width: ContrastStroke.strong),
         ),
@@ -314,10 +324,10 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         focusedErrorBorder: field(
           BorderSide(color: c.status, width: ContrastStroke.strong),
         ),
-        disabledBorder: field(BorderSide.none),
+        disabledBorder: field(BorderSide(color: c.borderSubtle)),
       ),
       searchBarTheme: SearchBarThemeData(
-        backgroundColor: WidgetStatePropertyAll(c.surfaceMuted),
+        backgroundColor: WidgetStatePropertyAll(c.surface),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         elevation: const WidgetStatePropertyAll(ContrastElevation.flat),
         shape: const WidgetStatePropertyAll(controlShape),
@@ -327,7 +337,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
                   color: c.borderSelected,
                   width: ContrastStroke.strong,
                 )
-              : BorderSide.none,
+              : BorderSide(color: c.borderSubtle),
         ),
         overlayColor: stateLayer(c.textPrimary),
         constraints: const BoxConstraints(minHeight: ContrastSize.controlLg),
@@ -341,6 +351,8 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
           EdgeInsetsDirectional.symmetric(horizontal: ContrastSpace.lg),
         ),
       ),
+      // A ticked box is a choice, drawn like every choice: an ink outline
+      // and tick on the pale fill, never a solid square.
       checkboxTheme: CheckboxThemeData(
         shape: ContrastShape.small,
         side: WidgetStateBorderSide.resolveWith(
@@ -349,7 +361,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
             color: s.contains(WidgetState.disabled)
                 ? c.borderDisabled
                 : s.contains(WidgetState.selected)
-                ? c.selected
+                ? c.borderSelected
                 : c.borderStrong,
           ),
         ),
@@ -358,12 +370,12 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
               ? Colors.transparent
               : s.contains(WidgetState.disabled)
               ? c.actionDisabled
-              : c.selected,
+              : c.surfaceSelected,
         ),
         checkColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.disabled)
               ? c.onActionDisabled
-              : c.onSelected,
+              : c.onSurfaceSelected,
         ),
         overlayColor: stateLayer(c.textPrimary),
         materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -408,58 +420,68 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         overlayColor: stateLayer(c.textPrimary),
         materialTapTargetSize: MaterialTapTargetSize.padded,
       ),
+      // A chosen chip is an outline on the pale fill. Solid ink is kept for
+      // the one primary action and for where you are.
       chipTheme: ChipThemeData(
         backgroundColor: c.surface,
-        selectedColor: c.selected,
+        selectedColor: c.surfaceSelected,
         disabledColor: c.actionDisabled,
-        checkmarkColor: c.onSelected,
+        checkmarkColor: c.onSurfaceSelected,
         deleteIconColor: c.textPrimary,
-        labelStyle: t.labelMedium.copyWith(color: c.textPrimary),
-        secondaryLabelStyle: t.labelMedium.copyWith(color: c.onSelected),
+        labelStyle: t.labelLarge.copyWith(color: c.textPrimary),
+        secondaryLabelStyle: t.labelLarge.copyWith(color: c.onSurfaceSelected),
         padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: ContrastSpace.sm,
+        ),
+        labelPadding: const EdgeInsetsDirectional.symmetric(
           horizontal: ContrastSpace.sm,
         ),
         shape: controlShape,
         side: WidgetStateBorderSide.resolveWith(
-          (s) => BorderSide(
-            color: s.contains(WidgetState.disabled)
-                ? c.borderDisabled
-                : s.contains(WidgetState.selected)
-                ? c.selected
-                : c.borderStrong,
-          ),
+          (s) => s.contains(WidgetState.disabled)
+              ? BorderSide(color: c.borderDisabled)
+              : s.contains(WidgetState.selected)
+              ? BorderSide(
+                  color: c.borderSelected,
+                  width: ContrastStroke.selected,
+                )
+              : BorderSide(color: c.borderSubtle),
         ),
         color: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.disabled)
               ? c.actionDisabled
               : s.contains(WidgetState.selected)
-              ? c.selected
+              ? c.surfaceSelected
               : c.surface,
         ),
         iconTheme: IconThemeData(
-          color: c.textPrimary,
-          size: ContrastSize.iconSm,
+          color: c.textSecondary,
+          size: ContrastSize.iconControl,
         ),
-        showCheckmark: true,
+        showCheckmark: false,
         elevation: ContrastElevation.flat,
         pressElevation: ContrastElevation.flat,
       ),
       // Raw SegmentedButton: pill ends. ContrastSegmentedControl draws its
-      // own pill track with a sliding solid pill instead.
+      // own pill track with a sliding outlined pill instead.
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(buttonMin),
+          minimumSize: const WidgetStatePropertyAll(
+            Size(ContrastSize.minTouch, ContrastSize.controlSm),
+          ),
           shape: const WidgetStatePropertyAll(controlShape),
-          textStyle: WidgetStatePropertyAll(t.labelMedium),
-          side: WidgetStatePropertyAll(BorderSide(color: c.borderStrong)),
+          textStyle: WidgetStatePropertyAll(t.labelLarge),
+          side: WidgetStatePropertyAll(BorderSide(color: c.borderSubtle)),
           backgroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? c.selected : c.surface,
+            (s) => s.contains(WidgetState.selected)
+                ? c.surfaceSelected
+                : c.surface,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.disabled)
                 ? c.textDisabled
                 : s.contains(WidgetState.selected)
-                ? c.onSelected
+                ? c.onSurfaceSelected
                 : c.textPrimary,
           ),
           overlayColor: stateLayer(c.textPrimary),
@@ -564,20 +586,17 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
       listTileTheme: ListTileThemeData(
         iconColor: c.textPrimary,
         textColor: c.textPrimary,
-        titleTextStyle: t.bodyLarge.copyWith(
-          color: c.textPrimary,
-          fontWeight: ContrastWeight.medium,
-        ),
+        titleTextStyle: t.bodyLarge.copyWith(color: c.textPrimary),
         subtitleTextStyle: t.bodyMedium.copyWith(color: c.textSecondary),
         leadingAndTrailingTextStyle: t.bodyMedium.copyWith(
           color: c.textSecondary,
         ),
-        selectedColor: c.textPrimary,
-        selectedTileColor: c.surfaceMuted,
+        selectedColor: c.onSurfaceSelected,
+        selectedTileColor: c.surfaceSelected,
         contentPadding: const EdgeInsetsDirectional.symmetric(
           horizontal: ContrastSpace.lg,
         ),
-        minTileHeight: ContrastSize.controlMd,
+        minTileHeight: ContrastSize.listOneLine,
         minVerticalPadding: ContrastSpace.sm,
         horizontalTitleGap: ContrastSpace.md,
       ),
@@ -605,7 +624,9 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         ),
       ),
       dataTableTheme: DataTableThemeData(
-        headingTextStyle: t.labelSmall.copyWith(color: c.textSecondary),
+        headingTextStyle: t.labelLarge.emphasized.copyWith(
+          color: c.textPrimary,
+        ),
         dataTextStyle: t.bodyMedium.copyWith(color: c.textPrimary),
         headingRowColor: WidgetStatePropertyAll(c.surfaceSunken),
         dividerThickness: ContrastStroke.hairline,
@@ -615,7 +636,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         horizontalMargin: ContrastSpace.lg,
         columnSpacing: ContrastSpace.xl,
         dataRowColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.surfaceMuted : null,
+          (s) => s.contains(WidgetState.selected) ? c.surfaceSelected : null,
         ),
       ),
 
@@ -642,7 +663,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
           side: floatingSide,
         ),
         titleTextStyle: t.headlineSmall.copyWith(color: c.textPrimary),
-        contentTextStyle: t.bodyLarge.copyWith(color: c.textSecondary),
+        contentTextStyle: t.bodyMedium.copyWith(color: c.textSecondary),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: c.surface,
@@ -654,7 +675,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         shadowColor: c.shadow,
         showDragHandle: true,
         dragHandleColor: c.borderStrong,
-        dragHandleSize: const Size(ContrastSpace.xxl, ContrastSpace.xs),
+        dragHandleSize: ContrastSize.dragHandle,
         shape: RoundedRectangleBorder(
           borderRadius: ContrastRadius.sheet,
           side: floatingSide,
@@ -675,10 +696,11 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         ),
         textStyle: t.bodySmall.copyWith(color: c.onSurfaceInverse),
         padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: ContrastSpace.md,
-          vertical: ContrastSpace.sm,
+          horizontal: ContrastSpace.sm,
+          vertical: ContrastSpace.xs,
         ),
-        waitDuration: ContrastMotion.slow,
+        constraints: const BoxConstraints(minHeight: ContrastSize.tag),
+        waitDuration: ContrastMotion.tooltipWait,
       ),
       menuTheme: MenuThemeData(
         style: MenuStyle(
@@ -739,54 +761,58 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         iconTheme: IconThemeData(color: c.textPrimary),
         actionsIconTheme: IconThemeData(color: c.textPrimary),
       ),
-      // Tabs: a solid pill slides behind the selected label; no underline,
-      // no divider, no track.
+      // Tabs: the same outlined pale pill as a chosen chip or segment slides
+      // behind the selected label; no underline, no divider, no track.
       tabBarTheme: TabBarThemeData(
-        labelColor: c.onSelected,
-        unselectedLabelColor: c.textSecondary,
-        labelStyle: t.labelLarge.copyWith(fontWeight: ContrastWeight.bold),
-        unselectedLabelStyle: t.labelLarge.copyWith(
-          fontWeight: ContrastWeight.medium,
-        ),
-        indicatorColor: c.selected,
+        labelColor: c.onSurfaceSelected,
+        unselectedLabelColor: c.textPrimary,
+        labelStyle: t.labelLarge,
+        unselectedLabelStyle: t.labelLarge,
+        indicatorColor: c.surfaceSelected,
         indicatorSize: TabBarIndicatorSize.tab,
-        indicator: ShapeDecoration(color: c.selected, shape: controlShape),
+        indicator: ShapeDecoration(
+          color: c.surfaceSelected,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: c.borderSelected,
+              width: ContrastStroke.selected,
+            ),
+          ),
+        ),
         labelPadding: const EdgeInsetsDirectional.symmetric(
           horizontal: ContrastSpace.lg,
         ),
         dividerColor: Colors.transparent,
         dividerHeight: 0,
-        overlayColor: stateLayer(c.textPrimary),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         splashBorderRadius: ContrastRadius.controlAll,
         tabAlignment: TabAlignment.start,
       ),
+      // The docked bar is ink with a white pill under the current icon, the
+      // same colours as the island.
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: c.canvas,
+        backgroundColor: c.surfaceInverse,
         surfaceTintColor: Colors.transparent,
         elevation: ContrastElevation.flat,
         height: ContrastSize.bottomNav,
-        indicatorColor: c.selected,
+        indicatorColor: c.onSurfaceInverse,
         indicatorShape: controlShape,
-        overlayColor: stateLayer(c.textPrimary),
+        overlayColor: stateLayer(c.onSurfaceInverse),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
             size: ContrastSize.iconMd,
             color: s.contains(WidgetState.selected)
-                ? c.onSelected
-                : c.textSecondary,
+                ? c.surfaceInverse
+                : c.onSurfaceInverse,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected)
-              ? t.labelMedium.copyWith(
-                  color: c.textPrimary,
-                  fontWeight: ContrastWeight.bold,
-                )
-              : t.labelMedium.copyWith(
-                  color: c.textSecondary,
-                  fontWeight: ContrastWeight.medium,
-                ),
+          (s) =>
+              (s.contains(WidgetState.selected)
+                      ? t.labelMedium.emphasized
+                      : t.labelMedium)
+                  .copyWith(color: c.onSurfaceInverse),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(

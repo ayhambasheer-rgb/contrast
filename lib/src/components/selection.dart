@@ -1,12 +1,24 @@
 // contrast-ignore-file: material-widget — Contrast components are built on
 // these Material primitives; apps use the Contrast components instead.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../foundations/format.dart';
 import '../foundations/icons.dart';
+import '../foundations/tappable.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
 import 'buttons.dart';
+import 'labels.dart' show ContrastTag;
+import 'navigation.dart' show ContrastActionBar;
+
+// One selection grammar for every control below:
+//   • what you chose (chips, segments, options, cards, checkboxes, radios)
+//     is a 1.5dp ink outline, never a solid fill. Chips, segments and
+//     checkboxes take the pale fill; cards and rows stay white;
+//   • what is measured or set (sliders, switches on, meters) is solid ink;
+//   • where you are (the navigation pill) and the one primary action are the
+//     only other solid shapes on a screen.
 
 Widget? _subtitle(BuildContext context, String? text) => text == null
     ? null
@@ -23,12 +35,13 @@ Widget? _subtitle(BuildContext context, String? text) => text == null
 /// terms. Don't use for: settings that apply immediately (use
 /// [ContrastSwitch]) or one-of-many (use [ContrastRadioGroup]).
 ///
-/// States: unchecked (2dp [ContrastColors.borderStrong] box), checked
-/// (solid [ContrastColors.selected] box, check mark), indeterminate (dash,
-/// with [tristate]), disabled, focused, and [error] (2dp border + message).
+/// States: unchecked (2dp [ContrastColors.borderStrong] box), checked (an
+/// ink outline and tick on [ContrastColors.surfaceSelected], never a solid
+/// square), indeterminate (dash, with [tristate]), disabled, focused, and
+/// [error] (2dp border + message).
 ///
-/// Tokens: [ContrastSize.selectionBox], [ContrastRadius.sm],
-/// [ContrastStroke.strong], [ContrastColors.selected].
+/// Tokens: [ContrastRadius.xs], [ContrastStroke.strong],
+/// [ContrastColors.borderSelected], [ContrastColors.surfaceSelected].
 class ContrastCheckbox extends StatelessWidget {
   /// A checkbox row reading [label].
   const ContrastCheckbox({
@@ -128,10 +141,10 @@ class ContrastOption<T> {
   /// The visible label.
   final String label;
 
-  /// Optional supporting text (radio groups only).
+  /// Optional supporting text (radio groups and option tiles).
   final String? description;
 
-  /// Optional icon (segmented controls only).
+  /// Optional icon (segmented controls and option tiles).
   final ContrastIconData? icon;
 
   /// Whether this option can be chosen.
@@ -236,6 +249,7 @@ class ContrastSwitch extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.description,
+    this.icon,
   });
 
   /// The visible label: the setting's name, not "Enable X".
@@ -250,6 +264,9 @@ class ContrastSwitch extends StatelessWidget {
   /// Optional supporting text.
   final String? description;
 
+  /// Optional leading icon.
+  final ContrastIconData? icon;
+
   @override
   Widget build(BuildContext context) {
     final change = onChanged;
@@ -260,6 +277,9 @@ class ContrastSwitch extends StatelessWidget {
         child: ListTile(
           contentPadding: EdgeInsets.zero,
           enabled: change != null,
+          leading: icon == null
+              ? null
+              : ContrastIcon(icon!, color: context.colors.textSecondary),
           title: Text(label),
           subtitle: _subtitle(context, description),
           trailing: _SwitchTrack(value: value, enabled: change != null),
@@ -360,18 +380,21 @@ enum ContrastChipKind {
 /// A compact chip for filters, choices and entered values.
 ///
 /// Use for: filters above a list, compact single choice, entered tokens.
-/// Don't use for: primary actions (use [ContrastButton]) or static labels
-/// (use [ContrastTag]).
+/// Don't use for: primary actions (use [ContrastButton]), a search to run
+/// (use [ContrastSuggestionChip]) or static labels (use [ContrastTag]).
 ///
-/// States: unselected (hairline outline), selected (solid
-/// [ContrastColors.selected] fill, white label, check mark), disabled,
-/// focused, pressed.
+/// States: unselected (white, hairline), selected
+/// ([ContrastColors.surfaceSelected] with a 1.5dp ink outline and a check),
+/// disabled, focused (a ring hugging the pill), pressed. Choosing a chip
+/// never changes its width, so a row of chips never jumps.
 ///
-/// Anatomy: a pill ([ContrastShape.pill]) with an optional icon and the
-/// label; input chips end in a remove button.
+/// Anatomy: a 32dp pill ([ContrastShape.pill]) in a 48dp target, with an
+/// optional 18dp icon that becomes a check; input chips end in a remove
+/// button. Lay several out in a [ContrastChipGroup].
 ///
-/// Tokens: [ContrastRadius.control], [ContrastColors.selected],
-/// [ContrastTypography.labelMedium], [ContrastSize.minTouch] (hit area).
+/// Tokens: [ContrastSize.chip], [ContrastRadius.control],
+/// [ContrastColors.surfaceSelected], [ContrastStroke.selected],
+/// [ContrastTypography.labelLarge], [ContrastSize.minTouch] (hit area).
 class ContrastChip extends StatelessWidget {
   /// A chip reading [label].
   const ContrastChip({
@@ -382,6 +405,7 @@ class ContrastChip extends StatelessWidget {
     this.onSelected,
     this.onDeleted,
     this.icon,
+    this.elevated = false,
   });
 
   /// The visible label.
@@ -393,75 +417,217 @@ class ContrastChip extends StatelessWidget {
   /// Whether the chip is on.
   final bool selected;
 
-  /// Called with the new state (filter/choice). Null disables the chip.
+  /// Called with the new state (filter/choice). Null disables the chip. A
+  /// chosen choice chip stays chosen when tapped again.
   final ValueChanged<bool>? onSelected;
 
   /// Called when the remove button is pressed (input chips).
   final VoidCallback? onDeleted;
 
-  /// An optional leading icon (unselected state).
+  /// An optional leading icon; a check takes its place while selected.
   final ContrastIconData? icon;
+
+  /// Lifts the chip one step with no outline, for chips over a map or photo.
+  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final style = context.type.labelMedium.copyWith(
-      color: selected ? c.onSelected : c.textPrimary,
+    final input = kind == ContrastChipKind.input;
+    final enabled = onSelected != null || onDeleted != null;
+    final fg = !enabled
+        ? c.onActionDisabled
+        : selected
+        ? c.onSurfaceSelected
+        : c.textPrimary;
+    final check = ContrastIcon(
+      ContrastIcons.check,
+      size: ContrastSize.iconControl,
+      color: fg,
     );
-    final avatar = icon == null || selected
+    final Widget? avatar = icon == null
         ? null
-        : ContrastIcon(icon!, size: ContrastSize.iconSm, color: c.textPrimary);
-    return switch (kind) {
-      ContrastChipKind.filter => FilterChip(
-        label: Text(label),
-        labelStyle: style,
+        : selected && !input
+        ? check
+        : ContrastIcon(
+            icon!,
+            size: ContrastSize.iconControl,
+            color: enabled ? c.textSecondary : fg,
+          );
+    Widget text = Text(label);
+    // Without an icon the check joins the label, and the resting chip holds
+    // its room as padding.
+    if (icon == null && !input) {
+      text = selected
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                check,
+                ContrastSpace.gapXs,
+                Flexible(child: text),
+              ],
+            )
+          : Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: (ContrastSize.iconControl + ContrastSpace.xs) / 2,
+              ),
+              child: text,
+            );
+    }
+    final change = onSelected;
+    final ValueChanged<bool>? pick = change == null
+        ? null
+        : (v) {
+            if (kind == ContrastChipKind.choice && !v) return;
+            HapticFeedback.selectionClick();
+            change(v);
+          };
+    return ContrastFocusHost(
+      inset: _chipInset,
+      builder: (context, node) => RawChip(
+        label: text,
+        labelStyle: context.type.labelLarge.copyWith(color: fg),
+        // The chosen outline is half a dp thicker: the resting chip makes up
+        // for it, or a row of chips would shift by 1dp on every tap.
+        labelPadding: EdgeInsets.symmetric(
+          horizontal:
+              ContrastSpace.sm +
+              (selected || elevated
+                  ? 0
+                  : ContrastStroke.selected - ContrastStroke.hairline),
+        ),
         selected: selected,
-        onSelected: onSelected,
-        avatar: avatar,
-      ),
-      ContrastChipKind.choice => ChoiceChip(
-        label: Text(label),
-        labelStyle: style,
-        selected: selected,
-        onSelected: onSelected,
-        avatar: avatar,
-      ),
-      ContrastChipKind.input => InputChip(
-        label: Text(label),
-        labelStyle: style,
-        selected: selected,
-        onSelected: onSelected,
-        onDeleted: onDeleted,
+        isEnabled: enabled,
+        onSelected: pick,
+        onDeleted: input ? onDeleted : null,
         deleteIcon: ContrastIcon(
           ContrastIcons.close,
           size: ContrastSize.iconXs,
-          color: selected ? c.onSelected : c.textPrimary,
+          color: fg,
         ),
         deleteButtonTooltipMessage: 'Remove $label',
         avatar: avatar,
+        focusNode: node,
+        side: elevated ? BorderSide.none : null,
+        elevation: elevated ? ContrastElevation.onImage : null,
+        shadowColor: elevated ? c.shadow : null,
       ),
-    };
+    );
   }
+}
+
+/// How far a 32dp chip sits inside its 48dp target, above and below.
+const _chipInset = EdgeInsets.symmetric(
+  vertical: (ContrastSize.minTouch - ContrastSize.chip) / 2,
+);
+
+/// A tappable suggestion: a search to run instead of typing it.
+///
+/// Use for: recent and popular searches, suggested prompts. Don't use for:
+/// filters (use [ContrastChip]), product options (use [ContrastOptionChip])
+/// or actions that change data (use [ContrastButton]). It is never selected.
+///
+/// Anatomy: a white 32dp pill with a hairline in a 48dp target and an
+/// optional 18dp icon: a clock for recent, a magnifier for popular.
+///
+/// Tokens: [ContrastSize.chip], [ContrastSize.iconControl],
+/// [ContrastColors.borderSubtle], [ContrastTypography.labelLarge].
+class ContrastSuggestionChip extends StatelessWidget {
+  /// A suggestion reading [label].
+  const ContrastSuggestionChip({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  /// A recent search: a clock before the term.
+  const ContrastSuggestionChip.recent({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  }) : icon = ContrastIcons.time;
+
+  /// A popular search: a magnifier before the term.
+  const ContrastSuggestionChip.popular({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  }) : icon = ContrastIcons.search;
+
+  /// The suggestion.
+  final String label;
+
+  /// Runs it.
+  final VoidCallback onPressed;
+
+  /// What kind of suggestion it is.
+  final ContrastIconData? icon;
+
+  @override
+  Widget build(BuildContext context) => ContrastFocusHost(
+    inset: _chipInset,
+    builder: (context, node) => RawChip(
+      label: Text(label),
+      avatar: icon == null
+          ? null
+          : ContrastIcon(
+              icon!,
+              size: ContrastSize.iconControl,
+              color: context.colors.textSecondary,
+            ),
+      focusNode: node,
+      onPressed: () {
+        HapticFeedback.selectionClick();
+        onPressed();
+      },
+    ),
+  );
+}
+
+/// Chips in wrapping rows, 8dp apart across and down.
+///
+/// Use for: laying out [ContrastChip]s and [ContrastSuggestionChip]s that
+/// wrap. Don't use for: one row that scrolls sideways (use a horizontal
+/// list).
+///
+/// Each chip keeps its 48dp target, which reaches 8dp above and below the
+/// pill; the run spacing takes that back, so rows don't sit 24dp apart.
+///
+/// Tokens: [ContrastSpace.sm], [ContrastSize.minTouch], [ContrastSize.chip].
+class ContrastChipGroup extends StatelessWidget {
+  /// Lays out [children] in rows.
+  const ContrastChipGroup({super.key, required this.children});
+
+  /// The chips, in order.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: ContrastSpace.sm,
+    runSpacing: ContrastSpace.sm - (ContrastSize.minTouch - ContrastSize.chip),
+    children: children,
+  );
 }
 
 /// A pill track of 2–4 segments; exactly one is selected.
 ///
 /// Use for: switching a view or mode in place (List / Map, Day / Week /
 /// Month, Upcoming / Past). Don't use for: navigation between pages (use
-/// [ContrastBottomNav]) or form answers (use [ContrastRadioGroup]).
+/// [ContrastBottomNav]), more than 4 options (use chips) or form answers
+/// (use [ContrastRadioGroup]).
 ///
-/// Anatomy: a 48dp [ContrastColors.surface] pill track with a hairline rim
-/// (it matches the white cards around it on the canvas and on sheets); the
-/// selected segment is a solid [ContrastColors.selected] pill inset 4dp,
-/// which slides to the chosen segment (instant under reduce motion).
-/// States: unselected ([ContrastColors.textPrimary], medium), selected
-/// (bold [ContrastColors.onSelected] label on the pill), disabled, focused
-/// (ring following the track), pressed (pill ink). Each segment's hit area
-/// spans the full 48dp height. Labels stay on one line and ellipsize.
+/// Anatomy: a 40dp [ContrastColors.surface] track with a hairline, centred
+/// in a 48dp row; the selected segment is a 32dp pill, drawn like a chosen
+/// chip ([ContrastColors.surfaceSelected] with a 1.5dp ink outline), which
+/// slides to the chosen segment (instant under reduce motion). States:
+/// unselected, selected (the label keeps its weight), disabled, focused
+/// (ring following the segment), pressed. Each segment's hit area spans the
+/// full 48dp height. Labels stay on one line and ellipsize.
 ///
-/// Tokens: [ContrastColors.selected], [ContrastColors.surface],
-/// [ContrastColors.borderSubtle], [ContrastRadius.control],
-/// [ContrastTypography.labelLarge], [ContrastSize.minTouch],
+/// Tokens: [ContrastColors.surfaceSelected], [ContrastColors.borderSelected],
+/// [ContrastStroke.selected], [ContrastSize.controlSm],
+/// [ContrastSize.chip], [ContrastTypography.labelLarge],
 /// [ContrastMotion.normal].
 class ContrastSegmentedControl<T> extends StatelessWidget {
   /// A segmented control over [segments].
@@ -485,41 +651,57 @@ class ContrastSegmentedControl<T> extends StatelessWidget {
   /// Whether to fill the available width (otherwise 96dp per segment).
   final bool expand;
 
+  static const double _trackInset =
+      (ContrastSize.minTouch - ContrastSize.controlSm) / 2;
+  static const double _pillInset =
+      (ContrastSize.controlSm - ContrastSize.chip) / 2;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final change = onChanged;
+    final off = onChanged == null;
     final n = segments.length;
     final index = segments.indexWhere((s) => s.value == selected);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final step = n == 1 ? 0.0 : 2 / (n - 1);
     final x = -1 + step * (index < 0 ? 0 : index);
-    const inset = ContrastSpace.xs + ContrastStroke.hairline;
-    final control = Container(
+    final control = SizedBox(
       height: ContrastSize.minTouch,
-      decoration: ShapeDecoration(color: c.surface, shape: ContrastShape.pill),
-      // The rim is drawn over the track so every segment's hit area spans
-      // the full height; only the pill is inset.
-      foregroundDecoration: ShapeDecoration(
-        shape: StadiumBorder(side: BorderSide(color: c.borderSubtle)),
-      ),
       child: Stack(
         fit: StackFit.expand,
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: _trackInset),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: c.surface,
+                shape: StadiumBorder(side: BorderSide(color: c.borderSubtle)),
+              ),
+            ),
+          ),
           if (index >= 0)
             Padding(
-              padding: const EdgeInsets.all(inset),
+              padding: const EdgeInsets.symmetric(
+                vertical: _trackInset + _pillInset,
+                horizontal: _pillInset,
+              ),
               child: AnimatedAlign(
                 duration: ContrastMotion.of(context, ContrastMotion.normal),
-                curve: ContrastMotion.standard,
+                curve: ContrastMotion.enter,
                 alignment: Alignment(rtl ? -x : x, 0),
                 child: FractionallySizedBox(
                   widthFactor: 1 / n,
                   heightFactor: 1,
                   child: DecoratedBox(
+                    key: const ValueKey('segment-pill'),
                     decoration: ShapeDecoration(
-                      color: change == null ? c.actionDisabled : c.selected,
-                      shape: ContrastShape.pill,
+                      color: off ? c.actionDisabled : c.surfaceSelected,
+                      shape: StadiumBorder(
+                        side: BorderSide(
+                          color: off ? c.borderDisabled : c.borderSelected,
+                          width: ContrastStroke.selected,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -551,8 +733,14 @@ class ContrastSegmentedControl<T> extends StatelessWidget {
     final fg = !enabled
         ? (on ? c.onActionDisabled : c.textDisabled)
         : on
-        ? c.onSelected
+        ? c.onSurfaceSelected
         : c.textPrimary;
+    void pick() {
+      if (on) return;
+      HapticFeedback.selectionClick();
+      change?.call(s.value);
+    }
+
     return Semantics(
       button: true,
       selected: on,
@@ -560,43 +748,43 @@ class ContrastSegmentedControl<T> extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       label: s.label,
       excludeSemantics: true,
-      onTap: enabled ? () => change(s.value) : null,
-      child: InkWell(
-        customBorder: ContrastShape.pill,
-        overlayColor: ContrastTheme.stateLayer(
-          on ? c.onSelected : c.textPrimary,
+      onTap: enabled ? pick : null,
+      child: ContrastFocusHost(
+        inset: const EdgeInsets.symmetric(
+          vertical: _trackInset + _pillInset,
+          horizontal: _pillInset,
         ),
-        onTap: enabled
-            ? () {
-                if (!on) change(s.value);
-              }
-            : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ContrastSpace.md),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (s.icon != null) ...[
-                ContrastIcon(s.icon!, size: ContrastSize.iconSm, color: fg),
-                ContrastSpace.gapXs,
-              ],
-              Flexible(
-                child: AnimatedDefaultTextStyle(
-                  duration: ContrastMotion.of(context, ContrastMotion.fast),
-                  style: context.type.labelLarge.copyWith(
+        // contrast-ignore: raw-gesture — semantics are set above.
+        builder: (context, node) => InkWell(
+          focusNode: node,
+          customBorder: ContrastShape.pill,
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          onTap: enabled ? pick : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ContrastSpace.md),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (s.icon != null) ...[
+                  ContrastIcon(
+                    s.icon!,
+                    size: ContrastSize.iconControl,
                     color: fg,
-                    fontWeight: on
-                        ? ContrastWeight.bold
-                        : ContrastWeight.medium,
                   ),
+                  ContrastSpace.gapXs,
+                ],
+                Flexible(
+                  // Same size and weight either way: only the pill marks the
+                  // choice, so labels never shift.
                   child: Text(
                     s.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                    style: context.type.labelLarge.copyWith(color: fg),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -610,14 +798,16 @@ class ContrastSegmentedControl<T> extends StatelessWidget {
 /// Don't use for: large or precise numbers (use a numeric
 /// [ContrastTextField]) or continuous values (use [ContrastSlider]).
 ///
-/// Anatomy: one 48dp pill with a hairline rim holding minus, the value and
-/// plus (circular icon buttons). States: idle, at [min] (minus disabled),
-/// at [max] (plus disabled), disabled. Screen readers get an adjustable
-/// value with increase and decrease actions.
+/// Anatomy: two outlined 40dp discs (36dp when [compact]) in 48dp targets
+/// around the value. Minus is always on the left and plus on the right, in
+/// both reading directions, like a number line. States: idle, at [min]
+/// (minus disabled), at [max] (plus disabled), disabled. With a [min] of 0
+/// the minus at 1 is a bin: that tap removes the item. Screen readers get an
+/// adjustable value with increase and decrease actions.
 ///
-/// Tokens: [ContrastSize.minTouch], [ContrastRadius.control],
-/// [ContrastTypography.titleMedium] (tabular figures),
-/// [ContrastColors.borderStrong].
+/// Tokens: [ContrastSize.iconButton], [ContrastSize.controlCompact],
+/// [ContrastSize.stepperValue], [ContrastTypography.titleMedium] (tabular
+/// figures), [ContrastColors.borderStrong].
 class ContrastQuantityStepper extends StatelessWidget {
   /// A stepper for [value] between [min] and [max].
   const ContrastQuantityStepper({
@@ -628,6 +818,7 @@ class ContrastQuantityStepper extends StatelessWidget {
     this.min = 0,
     this.max = 99,
     this.step = 1,
+    this.compact = false,
   });
 
   /// The current value.
@@ -639,7 +830,7 @@ class ContrastQuantityStepper extends StatelessWidget {
   /// What is being counted ("Quantity", "Adults").
   final String semanticLabel;
 
-  /// The lowest value.
+  /// The lowest value. At 0, the last minus removes the item.
   final int min;
 
   /// The highest value.
@@ -648,11 +839,21 @@ class ContrastQuantityStepper extends StatelessWidget {
   /// The increment.
   final int step;
 
+  /// Smaller discs for tight rows such as [ContrastActionBar].
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final change = onChanged;
     final canDec = change != null && value - step >= min;
     final canInc = change != null && value + step <= max;
+    final removes = min == 0 && value == step;
+    VoidCallback? go(bool can, int next) => !can
+        ? null
+        : () {
+            HapticFeedback.lightImpact();
+            change!(next);
+          };
     return Semantics(
       label: semanticLabel,
       value: ContrastFormat.number(value),
@@ -660,48 +861,45 @@ class ContrastQuantityStepper extends StatelessWidget {
       decreasedValue: canDec ? ContrastFormat.number(value - step) : null,
       onIncrease: canInc ? () => change(value + step) : null,
       onDecrease: canDec ? () => change(value - step) : null,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: context.colors.surface,
-          shape: StadiumBorder(
-            side: BorderSide(
-              color: change == null
-                  ? context.colors.borderDisabled
-                  : context.colors.borderStrong,
-            ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        // Minus left, plus right in both directions, like a number line.
+        // contrast-ignore: hard-coded-direction — see above.
+        textDirection: TextDirection.ltr,
+        children: [
+          ContrastIconButton(
+            icon: removes ? ContrastIcons.delete : ContrastIcons.remove,
+            semanticLabel: removes
+                ? 'Remove $semanticLabel'
+                : 'Decrease $semanticLabel',
+            variant: ContrastIconButtonVariant.outlined,
+            compact: compact,
+            onPressed: go(canDec, value - step),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ContrastIconButton(
-              icon: ContrastIcons.remove,
-              semanticLabel: 'Decrease $semanticLabel',
-              onPressed: canDec ? () => change(value - step) : null,
+          ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: ContrastSize.stepperValue,
             ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: ContrastSize.minTouch,
-              ),
-              child: ExcludeSemantics(
-                child: Text(
-                  ContrastFormat.number(value),
-                  textAlign: TextAlign.center,
-                  style: context.type.titleMedium.tabular.copyWith(
-                    color: change == null
-                        ? context.colors.textDisabled
-                        : context.colors.textPrimary,
-                  ),
+            child: ExcludeSemantics(
+              child: Text(
+                ContrastFormat.number(value),
+                textAlign: TextAlign.center,
+                style: context.type.titleMedium.tabular.copyWith(
+                  color: change == null
+                      ? context.colors.textDisabled
+                      : context.colors.textPrimary,
                 ),
               ),
             ),
-            ContrastIconButton(
-              icon: ContrastIcons.add,
-              semanticLabel: 'Increase $semanticLabel',
-              onPressed: canInc ? () => change(value + step) : null,
-            ),
-          ],
-        ),
+          ),
+          ContrastIconButton(
+            icon: ContrastIcons.add,
+            semanticLabel: 'Increase $semanticLabel',
+            variant: ContrastIconButtonVariant.outlined,
+            compact: compact,
+            onPressed: go(canInc, value + step),
+          ),
+        ],
       ),
     );
   }
@@ -782,6 +980,753 @@ class ContrastSlider extends StatelessWidget {
           onChanged: onChanged,
         ),
       ],
+    );
+  }
+}
+
+/// A labelled range slider with its bounds written out in words.
+///
+/// Use for: a price or number range in a filter. Don't use for: one value
+/// (use [ContrastSlider]) or a few fixed bands (use [ContrastChip]).
+///
+/// Anatomy: [label] and "20 to 80" on one line, above a 4dp track with two
+/// round thumbs. Words, not a dash, so the range reads the same in RTL.
+/// States: idle, dragging (value bubbles), disabled, focused.
+///
+/// Tokens: [ContrastColors.selected], [ContrastColors.borderSubtle],
+/// [ContrastSize.progressTrack], [ContrastTypography.labelLarge].
+class ContrastRangeSlider extends StatelessWidget {
+  /// A slider for [values] between [min] and [max].
+  const ContrastRangeSlider({
+    super.key,
+    required this.label,
+    required this.values,
+    required this.onChanged,
+    required this.min,
+    required this.max,
+    this.divisions,
+    this.format,
+    this.rangeLabel,
+  });
+
+  /// The visible label.
+  final String label;
+
+  /// The chosen range.
+  final RangeValues values;
+
+  /// Called while dragging. Null disables the slider.
+  final ValueChanged<RangeValues>? onChanged;
+
+  /// The lowest value.
+  final double min;
+
+  /// The highest value.
+  final double max;
+
+  /// Optional number of discrete steps.
+  final int? divisions;
+
+  /// Formats a bound for display and screen readers.
+  final String Function(double value)? format;
+
+  /// Writes the whole range; "20 to 80" by default. Pass your own to
+  /// localise it.
+  final String Function(String start, String end)? rangeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    final fmt = format ?? (v) => ContrastFormat.number(v, decimals: 0);
+    final from = fmt(values.start);
+    final to = fmt(values.end);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: ContrastSpace.md,
+          children: [
+            Text(label, style: t.labelLarge),
+            Text(
+              rangeLabel?.call(from, to) ?? '$from to $to',
+              style: t.labelLarge.tabular.copyWith(color: c.textSecondary),
+            ),
+          ],
+        ),
+        RangeSlider(
+          values: values,
+          min: min,
+          max: max,
+          divisions: divisions,
+          labels: RangeLabels(from, to),
+          semanticFormatterCallback: (v) => '$label ${fmt(v)}',
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+}
+
+/// The radio mark: a 2dp ring, with an ink dot when chosen.
+///
+/// Use for: the mark inside an option tile or card of your own. Don't use
+/// for: a control by itself — use [ContrastOptionTile] or
+/// [ContrastRadioGroup], which carry the tap and the semantics.
+///
+/// Tokens: [ContrastSize.selectionBox], [ContrastStroke.strong],
+/// [ContrastColors.borderStrong], [ContrastColors.borderSelected].
+class ContrastRadio extends StatelessWidget {
+  /// A radio mark.
+  const ContrastRadio({
+    super.key,
+    required this.selected,
+    this.size = ContrastSize.selectionBox,
+  });
+
+  /// Whether it is chosen.
+  final bool selected;
+
+  /// The ring's diameter: 20 in a tile, 28 as a card's only mark.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final duration = ContrastMotion.of(context, ContrastMotion.fast);
+    return ExcludeSemantics(
+      child: AnimatedContainer(
+        duration: duration,
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: c.surface,
+          border: Border.all(
+            color: selected ? c.borderSelected : c.borderStrong,
+            width: ContrastStroke.strong,
+          ),
+        ),
+        child: AnimatedScale(
+          scale: selected ? 1 : 0,
+          duration: duration,
+          child: Container(
+            width: size / 2,
+            height: size / 2,
+            decoration: BoxDecoration(
+              color: c.borderSelected,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The shell every chosen row or card shares: white either way, a hairline at
+/// rest, the 1.5dp ink outline when chosen (painted over the content, so
+/// nothing moves), a ring on keyboard focus.
+class _ChoiceShell extends StatelessWidget {
+  const _ChoiceShell({
+    required this.selected,
+    required this.shape,
+    required this.onTap,
+    required this.child,
+    this.fill,
+  });
+
+  final bool selected;
+  final RoundedRectangleBorder shape;
+  final VoidCallback? onTap;
+  final Widget child;
+  final Color? fill;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final tap = onTap;
+    return ContrastFocusHost(
+      shape: shape,
+      builder: (context, node) => DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: ShapeDecoration(
+          shape: shape.copyWith(
+            side: selected
+                ? BorderSide(
+                    color: c.borderSelected,
+                    width: ContrastStroke.selected,
+                  )
+                : BorderSide(color: c.borderSubtle),
+          ),
+        ),
+        child: Material(
+          color: fill ?? c.surface,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          // contrast-ignore: raw-gesture — the callers set the semantics.
+          child: InkWell(
+            focusNode: node,
+            onTap: tap == null
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    tap();
+                  },
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One simple option in a single choice: a row with a radio at its end.
+///
+/// Use for: one of a few options (a delivery date, a payment method). Don't
+/// use for: rich options with a picture (use [ContrastSelectCard]), a plain
+/// form question (use [ContrastRadioGroup]) or many short labels (use
+/// [ContrastChip]).
+///
+/// Anatomy: an optional icon, [title] over [subtitle], an optional
+/// [trailing] (a price) and the radio; at least 56dp tall. White either way:
+/// the 1.5dp ink outline and the radio mark the choice. States: resting,
+/// selected, disabled (dimmed), focused, pressed.
+///
+/// Tokens: [ContrastRadius.container], [ContrastStroke.selected],
+/// [ContrastSize.listOneLine], [ContrastTypography.labelLarge],
+/// [ContrastOpacity.unavailable].
+class ContrastOptionTile extends StatelessWidget {
+  /// An option reading [title].
+  const ContrastOptionTile({
+    super.key,
+    required this.title,
+    required this.selected,
+    required this.onTap,
+    this.subtitle,
+    this.icon,
+    this.trailing,
+  });
+
+  /// What this option is.
+  final String title;
+
+  /// Whether it is the current choice.
+  final bool selected;
+
+  /// Chooses it. Null makes it unavailable.
+  final VoidCallback? onTap;
+
+  /// The supporting line.
+  final String? subtitle;
+
+  /// A leading glyph, for options that differ in kind.
+  final ContrastIconData? icon;
+
+  /// A widget before the radio: a price, a tag.
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      enabled: onTap != null,
+      inMutuallyExclusiveGroup: true,
+      child: Opacity(
+        opacity: onTap == null ? ContrastOpacity.unavailable : 1,
+        child: _ChoiceShell(
+          selected: selected,
+          onTap: onTap,
+          shape: ContrastShape.container as RoundedRectangleBorder,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: ContrastSize.listOneLine,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: ContrastSpace.lg,
+                vertical: ContrastSpace.md,
+              ),
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    ContrastIcon(
+                      icon!,
+                      color: selected ? c.textPrimary : c.textSecondary,
+                    ),
+                    ContrastSpace.gapMd,
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: t.labelLarge),
+                        if (subtitle != null)
+                          Text(
+                            subtitle!,
+                            style: t.bodySmall.copyWith(color: c.textSecondary),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (trailing != null) ...[ContrastSpace.gapMd, trailing!],
+                  ContrastSpace.gapMd,
+                  ContrastRadio(selected: selected),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One rich option in a single choice: a radio, a picture, a title.
+///
+/// Use for: choosing between things that need a picture and a line or two (a
+/// seller, a plan, an address). Don't use for: simple options (use
+/// [ContrastOptionTile]).
+///
+/// Anatomy: a 28dp radio at the start, [leading] (an avatar or thumbnail),
+/// [title] over [subtitle] and an optional [tag], and an optional info
+/// button at the end that opens the details. White either way: the 1.5dp
+/// outline and the radio mark the choice.
+///
+/// Tokens: [ContrastRadius.card], [ContrastStroke.selected],
+/// [ContrastTypography.titleMedium], [ContrastTypography.bodySmall].
+class ContrastSelectCard extends StatelessWidget {
+  /// A rich option reading [title].
+  const ContrastSelectCard({
+    super.key,
+    required this.title,
+    required this.selected,
+    required this.onTap,
+    this.leading,
+    this.subtitle,
+    this.tag,
+    this.onInfo,
+    this.infoLabel = 'Details',
+  });
+
+  /// What this option is.
+  final String title;
+
+  /// Whether it is the current choice.
+  final bool selected;
+
+  /// Chooses it.
+  final VoidCallback? onTap;
+
+  /// An avatar or thumbnail.
+  final Widget? leading;
+
+  /// The supporting line.
+  final String? subtitle;
+
+  /// Usually a [ContrastTag], under the subtitle.
+  final Widget? tag;
+
+  /// Opens the full details.
+  final VoidCallback? onInfo;
+
+  /// Names the info button.
+  final String infoLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      enabled: onTap != null,
+      inMutuallyExclusiveGroup: true,
+      child: _ChoiceShell(
+        selected: selected,
+        onTap: onTap,
+        shape: ContrastShape.card as RoundedRectangleBorder,
+        child: Padding(
+          padding: const EdgeInsets.all(ContrastSpace.lg),
+          // The radio leads and the info button ends the row, so two targets
+          // never sit side by side.
+          child: Row(
+            children: [
+              ContrastRadio(selected: selected, size: ContrastSize.iconFeature),
+              ContrastSpace.gapMd,
+              if (leading != null) ...[leading!, ContrastSpace.gapMd],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.titleMedium.emphasized,
+                    ),
+                    if (subtitle != null)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          top: ContrastSpace.xs,
+                        ),
+                        child: Text(
+                          subtitle!,
+                          style: t.bodySmall.copyWith(color: c.textSecondary),
+                        ),
+                      ),
+                    if (tag != null) ...[ContrastSpace.gapSm, tag!],
+                  ],
+                ),
+              ),
+              if (onInfo != null) ...[
+                ContrastSpace.gapSm,
+                ContrastIconButton(
+                  icon: ContrastIcons.info,
+                  semanticLabel: infoLabel,
+                  onPressed: onInfo,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One option of a product: a size, a volume, a length.
+///
+/// Use for: picking a variant on a product page. Don't use for: filters (use
+/// [ContrastChip]).
+///
+/// Anatomy: a rounded box, at least 48dp square, with the [label] and an
+/// optional [detail] under it (its price). States: resting, selected (pale
+/// fill and a 1.5dp outline), sold out ([available] false: struck through,
+/// announced, not tappable), focused, pressed.
+///
+/// Tokens: [ContrastRadius.container], [ContrastColors.surfaceSelected],
+/// [ContrastStroke.selected], [ContrastSize.minTouch].
+class ContrastOptionChip extends StatelessWidget {
+  /// An option reading [label].
+  const ContrastOptionChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.detail,
+    this.available = true,
+    this.soldOutLabel = 'sold out',
+  });
+
+  /// The option.
+  final String label;
+
+  /// Whether it is the current choice.
+  final bool selected;
+
+  /// Chooses it.
+  final VoidCallback onTap;
+
+  /// A second line, such as the option's price.
+  final String? detail;
+
+  /// Whether it can be chosen.
+  final bool available;
+
+  /// What screen readers add when it is not [available].
+  final String soldOutLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    final on = selected && available;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: on,
+      enabled: available,
+      inMutuallyExclusiveGroup: true,
+      label: [
+        label,
+        if (detail != null) detail!,
+        if (!available) soldOutLabel,
+      ].join(', '),
+      onTap: available ? onTap : null,
+      excludeSemantics: true,
+      child: _ChoiceShell(
+        selected: on,
+        onTap: available ? onTap : null,
+        shape: ContrastShape.container as RoundedRectangleBorder,
+        fill: on ? c.surfaceSelected : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: ContrastSize.minTouch,
+            minHeight: ContrastSize.minTouch,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ContrastSpace.lg,
+              vertical: ContrastSpace.sm,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  style: t.labelLarge.copyWith(
+                    color: available ? c.textPrimary : c.textDisabled,
+                    decoration: available ? null : TextDecoration.lineThrough,
+                  ),
+                ),
+                if (detail != null)
+                  Text(
+                    detail!,
+                    style: t.bodySmall.copyWith(color: c.textSecondary),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An optional paid extra at checkout: one checkbox card, off by default.
+///
+/// Use for: an add-on on a payment page (gift wrap, insurance). Don't use
+/// for: a choice between options (use [ContrastOptionTile]) or a free
+/// setting (use [ContrastSwitch]).
+///
+/// A tap anywhere calls [onTap], which toggles the extra or opens its
+/// options; the checkbox only shows the result. Write both states: the offer
+/// and its starting price while off, what was added and its full price once
+/// on. Ticked, the card stays white and takes the 1.5dp outline.
+///
+/// Tokens: [ContrastRadius.card], [ContrastStroke.selected],
+/// [ContrastSize.thumbSm], [ContrastTypography.titleSmall].
+class ContrastAddOnCard extends StatelessWidget {
+  /// An extra reading [title] and [price].
+  const ContrastAddOnCard({
+    super.key,
+    required this.title,
+    required this.price,
+    required this.value,
+    required this.onTap,
+    this.unit,
+    this.image,
+  });
+
+  /// The offer while off, what was added once on.
+  final String title;
+
+  /// Its price, already formatted.
+  final String price;
+
+  /// Whether it is added.
+  final bool value;
+
+  /// Toggles it, or opens its options.
+  final VoidCallback? onTap;
+
+  /// What the price covers ("per item").
+  final String? unit;
+
+  /// A photo of the extra.
+  final ImageProvider? image;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    return Semantics(
+      container: true,
+      button: true,
+      checked: value,
+      enabled: onTap != null,
+      child: _ChoiceShell(
+        selected: value,
+        onTap: onTap,
+        shape: ContrastShape.card as RoundedRectangleBorder,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            ContrastSpace.xs,
+            ContrastSpace.md,
+            ContrastSpace.lg,
+            ContrastSpace.md,
+          ),
+          child: Row(
+            children: [
+              _CheckMark(value: value),
+              ContrastSpace.gapXs,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: t.titleSmall.emphasized),
+                    const SizedBox(height: ContrastSpace.xxs),
+                    Text.rich(
+                      TextSpan(
+                        text: price,
+                        style: t.bodySmall.emphasized.tabular,
+                        children: [
+                          if (unit != null)
+                            TextSpan(
+                              text: ' · $unit',
+                              style: t.bodySmall.copyWith(
+                                color: c.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (image != null) ...[
+                ContrastSpace.gapMd,
+                ClipRRect(
+                  borderRadius: ContrastRadius.containerAll,
+                  child: Image(
+                    image: image!,
+                    width: ContrastSize.thumbSm,
+                    height: ContrastSize.thumbSm,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A checkbox that only shows a state; the row around it is the control.
+class _CheckMark extends StatelessWidget {
+  const _CheckMark({required this.value});
+
+  final bool value;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: ExcludeFocus(
+      child: ExcludeSemantics(
+        child: Checkbox(value: value, onChanged: (_) {}),
+      ),
+    ),
+  );
+}
+
+/// A to-do row: tap anywhere to tick it off.
+///
+/// Use for: preparation steps and short task lists. Don't use for: consent
+/// or multi-select in a form (use [ContrastCheckbox]).
+///
+/// States: to do, done (the title turns quiet; it is not struck through),
+/// focused, pressed, disabled.
+///
+/// Tokens: [ContrastColors.surface], [ContrastRadius.container],
+/// [ContrastTypography.bodyLarge], [ContrastTypography.bodyMedium].
+class ContrastChecklistItem extends StatelessWidget {
+  /// A to-do reading [title].
+  const ContrastChecklistItem({
+    super.key,
+    required this.title,
+    required this.done,
+    required this.onChanged,
+    this.subtitle,
+  });
+
+  /// What to do.
+  final String title;
+
+  /// Whether it is done.
+  final bool done;
+
+  /// Called with the new value. Null disables the row.
+  final ValueChanged<bool>? onChanged;
+
+  /// The supporting line.
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    final change = onChanged;
+    return Semantics(
+      container: true,
+      checked: done,
+      enabled: change != null,
+      child: ContrastFocusHost(
+        shape: ContrastShape.container,
+        builder: (context, node) => Material(
+          color: c.surface,
+          shape: ContrastShape.container,
+          clipBehavior: Clip.antiAlias,
+          // contrast-ignore: raw-gesture — Semantics(checked:) is above.
+          child: InkWell(
+            focusNode: node,
+            onTap: change == null
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    change(!done);
+                  },
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                ContrastSpace.lg,
+                ContrastSpace.sm,
+                ContrastSpace.sm,
+                ContrastSpace.sm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AnimatedDefaultTextStyle(
+                          duration: ContrastMotion.of(
+                            context,
+                            ContrastMotion.fast,
+                          ),
+                          style: t.bodyLarge.copyWith(
+                            color: done ? c.textSecondary : c.textPrimary,
+                          ),
+                          child: Text(title),
+                        ),
+                        if (subtitle != null)
+                          Text(
+                            subtitle!,
+                            style: t.bodyMedium.copyWith(
+                              color: c.textSecondary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  _CheckMark(value: done),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

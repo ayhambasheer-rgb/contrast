@@ -117,9 +117,9 @@ wmap = {"regular": 400, "medium": 500, "semibold": 600, "bold": 700}
 tdocs = {m.group(2): doc_of(m.group(1)) for m in
          re.finditer(r"((?:\s*///[^\n]*\n)+)\s*final TextStyle (\w+);", t)}
 n = 0
-for m in re.finditer(r"(\w+): s\((\d+), ContrastWeight\.(\w+), (\w)(?:, ([-\d.]+))?\)", t):
-    role, size, w, h, ls = m.groups()
-    out.append(f"| `{role}` | {size} | {wmap[w]} | {'1.4' if h == 't' else '1.5'} | {ls or '0'} | "
+for m in re.finditer(r"(\w+): s\((\d+), (\d+), ContrastWeight\.(\w+)\)", t):
+    role, size, line, w = m.groups()
+    out.append(f"| `{role}` | {size} | {wmap[w]} | {line} ({int(line) / int(size):.2f}) | 0 | "
                f"{tdocs.get(role, '').split(' — ')[-1]} |")
     n += 1
 out.append("")

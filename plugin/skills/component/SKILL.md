@@ -23,7 +23,7 @@ Check the component picker (§3 of `${CLAUDE_PLUGIN_ROOT}/skills/contrast-design
 - File `lib/widgets/<snake_name>.dart` (or the project's widget folder); a `StatelessWidget` unless it owns ephemeral state.
 - Compose Contrast components first (`ContrastCard`, `ContrastListTile`, `ContrastTag`, `ContrastPrice`, `ContrastRating`, `ContrastAvatar` …). Only draw custom marks when nothing fits, then: colours from `context.colors`, text from `context.type`, spacing `ContrastSpace`, radius `ContrastRadius`/`ContrastShape` (pills for controls, rounded rectangles for containers), stroke `ContrastStroke`, sizes `ContrastSize`, motion `ContrastMotion.of`.
 - Interaction: a Contrast button/tile/card `onTap`, or `ContrastTappable(semanticLabel:, focusShape:)` for a custom mark — never a bare `GestureDetector`/`InkWell`. ≥ 48dp hit area.
-- Selection: `selected` fill + `onSelected` content, or a 2dp `borderSelected` rim, plus a second cue.
+- Selection: a 1.5dp `borderSelected` outline plus a second cue (check, radio, tick); small controls add the `surfaceSelected` fill. Never a solid fill.
 - Status: `ContrastStatus` (icon + words), never hue.
 - RTL: start/end only; directional icons from `ContrastIcons`; `ContrastFormat.isolate` for codes and Latin names; numbers and money via `ContrastFormat` with `.tabular`.
 - Text scaling: no fixed heights around text; `Expanded`/`Flexible`/`Wrap` in rows.

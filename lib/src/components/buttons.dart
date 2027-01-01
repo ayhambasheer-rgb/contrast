@@ -1,8 +1,13 @@
 // contrast-ignore-file: material-widget, material-icon-button — Contrast components are built on
 // these Material primitives; apps use the Contrast components instead.
-import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../foundations/format.dart';
 import '../foundations/icons.dart';
+import '../foundations/surface.dart';
 import '../foundations/tappable.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
@@ -13,11 +18,15 @@ enum ContrastButtonVariant {
   /// or dialog. At most one per view.
   primary,
 
-  /// Hairline outline. Alternatives to the primary action (Save draft,
-  /// Back).
+  /// A quiet fill with a hairline: white on the canvas, neutral grey on a
+  /// card or sheet. The next step down from the primary (Save draft, Back).
   secondary,
 
-  /// Underlined text in a pill-shaped hit area. Low-emphasis actions (Learn
+  /// White with a strong outline. An alternative of equal weight, where the
+  /// secondary fill would be too quiet.
+  outlined,
+
+  /// Plain text in a pill-shaped hit area. Low-emphasis actions (Learn
   /// more, Skip, Cancel in a dialog).
   tertiary,
 
@@ -30,13 +39,13 @@ enum ContrastButtonVariant {
 
 /// The size of a [ContrastButton]. The hit area is never below 48dp.
 enum ContrastButtonSize {
-  /// 36dp visual height (48dp hit area). Dense toolbars, table rows, cards.
+  /// 40dp visual height (48dp hit area). Dense toolbars, notices, cards.
   small(ContrastSize.controlSm, ContrastSpace.lg),
 
-  /// 48dp. The default.
+  /// 48dp. The default for every variant but the primary.
   medium(ContrastSize.controlMd, ContrastSpace.xl),
 
-  /// 56dp. Bottom-of-screen primary actions (Continue, Pay).
+  /// 56dp with a 16 bold label. The default for the primary action.
   large(ContrastSize.controlLg, ContrastSpace.xl);
 
   const ContrastButtonSize(this.height, this.padding);
@@ -57,13 +66,16 @@ enum ContrastButtonSize {
 ///
 /// Anatomy: a pill ([ContrastShape.pill]) holding an optional leading
 /// [icon], the [label] (sentence case, a verb) and an optional
-/// [trailingIcon]. States: enabled, hovered, focused (2dp ring following
-/// the pill, 2dp gap), pressed (ink layer), disabled
-/// ([ContrastColors.actionDisabled]) and [loading] (spinner replaces the
-/// icon; taps ignored; announced).
+/// [trailingIcon]. The primary is 56dp with a 16 bold label; the others are
+/// 48dp with a 14 label. States: enabled, focused (2dp ring following the
+/// pill, 2dp gap), pressed (ink layer, and the pill rounds off to 16dp
+/// corners), disabled ([ContrastColors.actionDisabled]) and [loading] (a
+/// spinner replaces the label at the same width; taps ignored; announced).
+/// Nothing changes on hover.
 ///
 /// Tokens: [ContrastColors.action], [ContrastColors.onAction],
-/// [ContrastRadius.control], [ContrastSize.controlMd],
+/// [ContrastRadius.control], [ContrastRadius.pressed],
+/// [ContrastSize.controlLg], [ContrastSize.controlMd],
 /// [ContrastStroke.strong] (destructive), [ContrastTypography.labelLarge].
 class ContrastButton extends StatelessWidget {
   /// A button with a text [label].
@@ -72,7 +84,7 @@ class ContrastButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.variant = ContrastButtonVariant.primary,
-    this.size = ContrastButtonSize.medium,
+    this.size,
     this.icon,
     this.trailingIcon,
     this.loading = false,
@@ -90,8 +102,9 @@ class ContrastButton extends StatelessWidget {
   /// The emphasis.
   final ContrastButtonVariant variant;
 
-  /// The size.
-  final ContrastButtonSize size;
+  /// The size. Null picks the variant's own: large for the primary, medium
+  /// for the rest.
+  final ContrastButtonSize? size;
 
   /// An optional leading icon. Destructive buttons default to
   /// [ContrastIcons.delete].
@@ -100,7 +113,8 @@ class ContrastButton extends StatelessWidget {
   /// An optional trailing icon (e.g. [ContrastIcons.forward] on Continue).
   final ContrastIconData? trailingIcon;
 
-  /// Shows a spinner and ignores taps while work is in progress.
+  /// Shows a spinner in place of the label and ignores taps while work is
+  /// in progress. The width does not change.
   final bool loading;
 
   /// Stretches to the full available width.
@@ -116,33 +130,29 @@ class ContrastButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.type;
+    final primary = variant == ContrastButtonVariant.primary;
     final destructive = variant == ContrastButtonVariant.destructive;
+    final size =
+        this.size ??
+        (primary ? ContrastButtonSize.large : ContrastButtonSize.medium);
+    final large = size == ContrastButtonSize.large;
+    final glyphSize = large ? ContrastSize.iconMd : ContrastSize.iconControl;
+    final secondary = variant == ContrastButtonVariant.secondary;
     final fgColor = onPressed == null
-        ? (variant == ContrastButtonVariant.primary
-              ? c.onActionDisabled
-              : c.textDisabled)
-        : variant == ContrastButtonVariant.primary
+        ? (primary || secondary ? c.onActionDisabled : c.textDisabled)
+        : primary
         ? c.onAction
         : c.textPrimary;
-
     final leadingIcon = icon ?? (destructive ? ContrastIcons.delete : null);
-    final Widget? lead = loading
-        ? SizedBox.square(
-            dimension: ContrastSize.iconSm,
-            child: CircularProgressIndicator(
-              strokeWidth: ContrastStroke.strong,
-              color: fgColor,
-            ),
-          )
-        : leadingIcon == null
-        ? null
-        : ContrastIcon(leadingIcon, size: ContrastSize.iconSm, color: fgColor);
 
     final row = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (lead != null) ...[lead, ContrastSpace.gapSm],
+        if (leadingIcon != null) ...[
+          ContrastIcon(leadingIcon, size: glyphSize, color: fgColor),
+          ContrastSpace.gapSm,
+        ],
         Flexible(
           child: Text(
             label,
@@ -153,11 +163,7 @@ class ContrastButton extends StatelessWidget {
         ),
         if (trailingIcon != null) ...[
           ContrastSpace.gapSm,
-          ContrastIcon(
-            trailingIcon!,
-            size: ContrastSize.iconSm,
-            color: fgColor,
-          ),
+          ContrastIcon(trailingIcon!, size: glyphSize, color: fgColor),
         ],
       ],
     );
@@ -166,9 +172,26 @@ class ContrastButton extends StatelessWidget {
     final content = Semantics(
       label: loading ? '$announce, loading' : announce,
       excludeSemantics: true,
-      child: row,
+      // The label keeps its place under the spinner, so the button's width
+      // never jumps.
+      child: loading
+          ? Stack(
+              alignment: Alignment.center,
+              children: [
+                Opacity(opacity: 0, child: row),
+                SizedBox.square(
+                  dimension: glyphSize,
+                  child: CircularProgressIndicator(
+                    strokeWidth: ContrastStroke.strong,
+                    color: fgColor,
+                  ),
+                ),
+              ],
+            )
+          : row,
     );
 
+    final quiet = ContrastSurfaceScope.fieldFill(context);
     final style = ButtonStyle(
       minimumSize: WidgetStatePropertyAll(
         Size(expand ? double.infinity : ContrastSize.minTouch, size.height),
@@ -182,46 +205,79 @@ class ContrastButton extends StatelessWidget {
         ),
       ),
       textStyle: WidgetStatePropertyAll(
-        size == ContrastButtonSize.small
-            ? t.labelMedium
+        large
+            ? t.titleMedium.copyWith(fontWeight: ContrastWeight.bold)
             : destructive
-            ? t.labelLarge.copyWith(fontWeight: ContrastWeight.bold)
-            : variant == ContrastButtonVariant.tertiary
-            ? t.labelLarge.copyWith(decoration: TextDecoration.underline)
+            ? t.labelLarge.emphasized
             : t.labelLarge,
       ),
-      shape: const WidgetStatePropertyAll(ContrastShape.pill),
-      side: destructive
+      backgroundColor: switch (variant) {
+        ContrastButtonVariant.secondary => WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled) ? c.actionDisabled : quiet,
+        ),
+        ContrastButtonVariant.destructive => WidgetStatePropertyAll(quiet),
+        _ => null,
+      },
+      foregroundColor: secondary
           ? WidgetStateProperty.resolveWith(
-              (s) => BorderSide(
-                width: ContrastStroke.strong,
-                color: s.contains(WidgetState.disabled)
-                    ? c.borderDisabled
-                    : c.status,
-              ),
+              (s) => s.contains(WidgetState.disabled)
+                  ? c.onActionDisabled
+                  : c.textPrimary,
             )
           : null,
+      side: switch (variant) {
+        ContrastButtonVariant.secondary => WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.disabled)
+              ? BorderSide.none
+              : BorderSide(color: c.borderSubtle),
+        ),
+        ContrastButtonVariant.destructive => WidgetStateProperty.resolveWith(
+          (s) => BorderSide(
+            width: ContrastStroke.strong,
+            color: s.contains(WidgetState.disabled)
+                ? c.borderDisabled
+                : c.status,
+          ),
+        ),
+        _ => null,
+      },
     );
+
+    final press = onPressed;
+    final tap = press == null
+        ? null
+        : () {
+            // Haptics with meaning: a light impact for the primary action, a
+            // selection click for the rest.
+            primary
+                ? HapticFeedback.lightImpact()
+                : HapticFeedback.selectionClick();
+            press();
+          };
 
     return ContrastFocusHost(
       focusNode: focusNode,
+      inset: EdgeInsets.symmetric(
+        vertical: math.max(0, (ContrastSize.minTouch - size.height) / 2),
+      ),
       builder: (context, node) {
         final Widget button = switch (variant) {
           ContrastButtonVariant.primary => FilledButton(
-            onPressed: onPressed,
+            onPressed: tap,
             focusNode: node,
             style: style,
             child: content,
           ),
           ContrastButtonVariant.secondary ||
+          ContrastButtonVariant.outlined ||
           ContrastButtonVariant.destructive => OutlinedButton(
-            onPressed: onPressed,
+            onPressed: tap,
             focusNode: node,
             style: style,
             child: content,
           ),
           ContrastButtonVariant.tertiary => TextButton(
-            onPressed: onPressed,
+            onPressed: tap,
             focusNode: node,
             style: style,
             child: content,
@@ -235,17 +291,20 @@ class ContrastButton extends StatelessWidget {
 
 /// The emphasis of a [ContrastIconButton].
 enum ContrastIconButtonVariant {
-  /// No container. Top bars, inline actions.
+  /// No container. Sheets, inline actions.
   standard,
 
-  /// Solid [ContrastColors.action] container. A primary icon action.
+  /// Solid [ContrastColors.action] disc. A primary icon action.
   filled,
 
-  /// Hairline outline. Secondary icon actions, pagination.
+  /// A neutral disc ([ContrastColors.surfaceMuted]) on a white surface.
+  tonal,
+
+  /// Strong outline around a 20dp glyph. Steppers, pagination.
   outlined,
 
-  /// A 40dp [ContrastColors.surface] disc with a hairline rim, inside the
-  /// 48dp target. Top-bar back and actions, and buttons on media.
+  /// A 40dp [ContrastColors.surface] disc with a hairline rim. Top-bar back
+  /// and actions, and buttons on media.
   surface,
 }
 
@@ -255,11 +314,14 @@ enum ContrastIconButtonVariant {
 /// search, more, share, favourite). Don't use for: actions whose icon needs
 /// explaining — use a [ContrastButton] with a label instead.
 ///
-/// States: enabled, hovered, focused (ring), pressed, disabled and, for
-/// toggles, [selected] (filled icon plus selected semantics).
+/// Anatomy: a 40dp disc in a 48dp target, and an optional [badge] count on
+/// the disc's rim. States: enabled, focused (a ring hugging the disc),
+/// pressed, disabled and, for toggles, [selected] (filled icon plus selected
+/// semantics).
 ///
-/// Tokens: [ContrastSize.minTouch], [ContrastSize.iconMd],
-/// [ContrastColors.textPrimary], [ContrastColors.action].
+/// Tokens: [ContrastSize.iconButton], [ContrastSize.minTouch],
+/// [ContrastSize.iconMd], [ContrastColors.textPrimary],
+/// [ContrastColors.action], [ContrastElevation.onImage].
 class ContrastIconButton extends StatelessWidget {
   /// An icon button. [semanticLabel] is read by screen readers and shown
   /// as a tooltip on long-press and hover.
@@ -271,6 +333,9 @@ class ContrastIconButton extends StatelessWidget {
     this.variant = ContrastIconButtonVariant.standard,
     this.selected,
     this.selectedIcon,
+    this.badge,
+    this.onImage = false,
+    this.compact = false,
     this.focusNode,
   });
 
@@ -292,85 +357,171 @@ class ContrastIconButton extends StatelessWidget {
   /// The glyph while [selected] (e.g. a filled heart).
   final ContrastIconData? selectedIcon;
 
+  /// A count on the disc's rim (active filters, items in a basket). Hidden
+  /// at null and 0; capped at 9+. Say it in [semanticLabel] too.
+  final int? badge;
+
+  /// Lifts the disc one step, so it holds on any photo.
+  final bool onImage;
+
+  /// A 36dp disc with a 20dp glyph, for tight rows. The target stays 48dp.
+  final bool compact;
+
   /// An optional focus node.
   final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final glyph = ContrastIcon(icon);
-    final sel = selectedIcon == null ? null : ContrastIcon(selectedIcon!);
-    return ContrastFocusHost(
+    final disc = compact
+        ? ContrastSize.controlCompact
+        : ContrastSize.iconButton;
+    final glyphSize = compact || variant == ContrastIconButtonVariant.outlined
+        ? ContrastSize.iconSm
+        : ContrastSize.iconMd;
+    final (Color? bg, Color fg) = switch (variant) {
+      ContrastIconButtonVariant.standard => (null, c.textPrimary),
+      ContrastIconButtonVariant.filled => (c.action, c.onAction),
+      ContrastIconButtonVariant.tonal => (c.surfaceMuted, c.textPrimary),
+      ContrastIconButtonVariant.outlined => (null, c.textPrimary),
+      ContrastIconButtonVariant.surface => (c.surface, c.textPrimary),
+    };
+    final filled = variant == ContrastIconButtonVariant.filled;
+    final style = ButtonStyle(
+      fixedSize: WidgetStatePropertyAll(Size.square(disc)),
+      minimumSize: WidgetStatePropertyAll(Size.square(disc)),
+      padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (s) =>
+            filled && s.contains(WidgetState.disabled) ? c.actionDisabled : bg,
+      ),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.disabled)
+            ? (filled ? c.onActionDisabled : c.textDisabled)
+            : fg,
+      ),
+      elevation: WidgetStatePropertyAll(
+        onImage ? ContrastElevation.onImage : ContrastElevation.flat,
+      ),
+      shadowColor: WidgetStatePropertyAll(c.shadow),
+      overlayColor: ContrastTheme.stateLayer(fg),
+      side: switch (variant) {
+        ContrastIconButtonVariant.outlined => WidgetStateProperty.resolveWith(
+          (s) => BorderSide(
+            color: s.contains(WidgetState.disabled)
+                ? c.borderDisabled
+                : c.borderStrong,
+          ),
+        ),
+        ContrastIconButtonVariant.surface when !onImage =>
+          WidgetStatePropertyAll(BorderSide(color: c.borderSubtle)),
+        _ => null,
+      },
+    );
+    final button = ContrastFocusHost(
       focusNode: focusNode,
       shape: ContrastShape.circle,
-      builder: (context, node) => switch (variant) {
-        ContrastIconButtonVariant.standard => IconButton(
-          icon: glyph,
-          selectedIcon: sel,
-          isSelected: selected,
-          tooltip: semanticLabel,
-          onPressed: onPressed,
-          focusNode: node,
-        ),
-        ContrastIconButtonVariant.filled => IconButton.filled(
-          icon: glyph,
-          selectedIcon: sel,
-          isSelected: selected,
-          tooltip: semanticLabel,
-          onPressed: onPressed,
-          focusNode: node,
-          style: ButtonStyle(
-            backgroundColor: WidgetStateProperty.resolveWith(
-              (s) => s.contains(WidgetState.disabled)
-                  ? c.actionDisabled
-                  : c.action,
-            ),
-            foregroundColor: WidgetStateProperty.resolveWith(
-              (s) => s.contains(WidgetState.disabled)
-                  ? c.onActionDisabled
-                  : c.onAction,
-            ),
-            overlayColor: ContrastTheme.stateLayer(c.onAction),
-          ),
-        ),
-        ContrastIconButtonVariant.surface => IconButton(
-          icon: glyph,
-          selectedIcon: sel,
-          isSelected: selected,
-          tooltip: semanticLabel,
-          onPressed: onPressed,
-          focusNode: node,
-          style: ButtonStyle(
-            fixedSize: const WidgetStatePropertyAll(
-              Size.square(ContrastSize.iconButton),
-            ),
-            minimumSize: const WidgetStatePropertyAll(
-              Size.square(ContrastSize.iconButton),
-            ),
-            padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-            tapTargetSize: MaterialTapTargetSize.padded,
-            backgroundColor: WidgetStatePropertyAll(c.surface),
-            side: WidgetStatePropertyAll(BorderSide(color: c.borderSubtle)),
-          ),
-        ),
-        ContrastIconButtonVariant.outlined => IconButton.outlined(
-          icon: glyph,
-          selectedIcon: sel,
-          isSelected: selected,
-          tooltip: semanticLabel,
-          onPressed: onPressed,
-          focusNode: node,
-          style: ButtonStyle(
-            side: WidgetStateProperty.resolveWith(
-              (s) => BorderSide(
-                color: s.contains(WidgetState.disabled)
-                    ? c.borderDisabled
-                    : c.borderStrong,
+      inset: EdgeInsets.all((ContrastSize.minTouch - disc) / 2),
+      builder: (context, node) => IconButton(
+        icon: ContrastIcon(icon, size: glyphSize),
+        selectedIcon: selectedIcon == null
+            ? null
+            : ContrastIcon(selectedIcon!, size: glyphSize),
+        isSelected: selected,
+        tooltip: semanticLabel,
+        onPressed: onPressed,
+        focusNode: node,
+        style: style,
+      ),
+    );
+    final count = badge ?? 0;
+    if (count <= 0) return button;
+    // The count sits on the disc's rim at 45°, toward the top end, clear of
+    // the glyph: it reads as attached to the button, not to the icon.
+    final inset =
+        ContrastSize.minTouch / 2 -
+        disc / 2 * math.sqrt1_2 -
+        ContrastSize.badge / 2;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        PositionedDirectional(
+          top: inset,
+          end: inset,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: Badge(
+                label: Text(
+                  ContrastFormat.badgeCount(count, max: 9),
+                  style: context.type.labelSmall.emphasized.tabular,
+                ),
               ),
             ),
           ),
         ),
-      },
+      ],
+    );
+  }
+}
+
+/// Save to favourites: a toggle whose heart fills when it is on.
+///
+/// Use for: saving a product, place or article. Don't use for: any other
+/// toggle — use [ContrastSwitch] or a [ContrastChip].
+///
+/// States: off (outlined heart), on (solid heart, selected semantics),
+/// focused, pressed. On a photo it is a white disc lifted one step.
+///
+/// Tokens: [ContrastSize.iconButton], [ContrastMotion.fast].
+class ContrastFavoriteButton extends StatelessWidget {
+  /// A favourite toggle.
+  const ContrastFavoriteButton({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+    this.onImage = false,
+    this.addLabel = 'Add to favourites',
+    this.removeLabel = 'Remove from favourites',
+  });
+
+  /// Whether it is saved.
+  final bool selected;
+
+  /// Called with the new value. Null disables it.
+  final ValueChanged<bool>? onChanged;
+
+  /// Whether it sits on a photo.
+  final bool onImage;
+
+  /// What screen readers and the tooltip say while it is off.
+  final String addLabel;
+
+  /// What screen readers and the tooltip say while it is on.
+  final String removeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final change = onChanged;
+    return AnimatedSwitcher(
+      duration: ContrastMotion.of(context, ContrastMotion.fast),
+      transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+      child: ContrastIconButton(
+        key: ValueKey(selected),
+        icon: ContrastIcons.favorite,
+        selectedIcon: ContrastIcons.favoriteFilled,
+        selected: selected,
+        semanticLabel: selected ? removeLabel : addLabel,
+        variant: ContrastIconButtonVariant.surface,
+        onImage: onImage,
+        onPressed: change == null
+            ? null
+            : () {
+                HapticFeedback.lightImpact();
+                change(!selected);
+              },
+      ),
     );
   }
 }

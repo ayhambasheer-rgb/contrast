@@ -17,7 +17,7 @@ Contrast ships as a **Claude Code plugin** — a workbench that teaches Claude t
 
 | Part | What it does |
 |---|---|
-| **Skill** `contrast-design-system` | Loads automatically for Flutter UI work. A lean core (rules, a picker for all 64 components, token cheat sheet, checklist) plus references Claude opens only when needed: 13 screen templates, 13 recipes (states, segmented control, filters sheet, reviews, tickets, confirm/undo …), Arabic/RTL, theming, anti-patterns, troubleshooting, and the full GUIDELINES, TOKENS and COMPONENTS docs. Every code block compiles and is tested. |
+| **Skill** `contrast-design-system` | Loads automatically for Flutter UI work. A lean core (rules, a picker for all 88 components, token cheat sheet, checklist) plus references Claude opens only when needed: 13 screen templates, 13 recipes (states, segmented control, filters sheet, reviews, tickets, confirm/undo …), Arabic/RTL, theming, anti-patterns, troubleshooting, and the full GUIDELINES, TOKENS and COMPONENTS docs. Every code block compiles and is tested. |
 | **Guardrail hook** | After every `Write`/`Edit` of a `.dart` file in an app that depends on Contrast, runs `contrast:check` on it (~0.1 s) and feeds violations — Material icons, hues, raw spacing/radii/fonts, left/right, unlabelled tap targets, fixed heights around text, a second primary button … — back to Claude with the fix, so they are corrected before you see them. |
 | **Commands** | `/contrast:setup` (dependency, themes, Arabic/RTL locales, island shell) · `/contrast:screen <type> <Name>` (home, list, detail, form, settings, checkout, sign-in, onboarding, search, profile, chat, empty — with all states and a test) · `/contrast:component <Name>` · `/contrast:audit [path]` · `/contrast:fix [path]` · `/contrast:states <screen>` · `/contrast:rtl [path]` |
 | **Reviewer agent** `contrast-ui-reviewer` | A read-only UI/UX reviewer for what a linter cannot see: hierarchy, one primary action, loading/empty/error/offline states, copy and tone, accessibility, RTL, 48dp targets, text scaling, destructive safety, navigation. Returns `file:line` findings with fixes, prioritised P0–P2. |
@@ -64,15 +64,15 @@ The skill is plain Markdown: copy `plugin/skills/contrast-design-system/` into `
 ## Highlights
 
 
-- **Monotone by construction.** Hierarchy by weight and space; state by fill and stroke; status by icon and words. No hue anywhere.
-- **Accessible.** Every text pair meets WCAG 2.2 AA (most exceed 7:1), every control boundary 3:1, every target 48dp, a 2dp focus ring with a 2dp gap, reduce-motion support. Checked by tests.
+- **Monotone by construction.** Hierarchy by weight and space; a choice by a 1.5dp outline; status by icon and words. Solid black is left to the one primary action and to where you are. No hue anywhere.
+- **Accessible.** Every text pair meets WCAG 2.2 AA (most exceed 7:1), every stroke that identifies a control 3:1, every target 48dp (page dots 24), a 2dp focus ring with a 2dp gap, reduce-motion support. Checked by tests.
 - **Multilingual.** Directional layouts that mirror in RTL, line heights ≥ 1.4 for tall scripts, bidi-safe number and currency formatting, 200% text scale tested.
 - **Material 3 underneath.** `ContrastTheme.material()` returns a complete `ThemeData` with every component theme filled, so plain Material widgets look right too.
-- **Pills for controls, rounded rectangles for containers.** Buttons, chips, segmented controls, tabs, search, steppers, tags and navigation indicators are pills; cards (20), fields (12), dialogs and sheets (28) keep finite radii. Focus rings follow the shape.
+- **Pills for controls, rounded rectangles for containers.** Buttons, chips, segmented controls, tabs, search, steppers, tags and navigation indicators are pills; cards (20), fields and options (12), dialogs and sheets (28) keep finite radii. A button rounds off while it is pressed. Focus rings follow the shape.
 - **Hugeicons.** Stroke-rounded icons named by meaning (`ContrastIcons`), drawn with `ContrastIcon`: token sizes, one stroke weight, RTL mirroring. No Material glyphs.
-- **Floating island navigation, Safeer-style headers and a hero carousel** out of the box; reviews, tickets and passes, messaging and checkout components for real products.
+- **Whole screens, not only parts:** list and detail page templates, a frosted island that slides to the current tab, a floating action bar, sheet headers, and reviews, tickets, messaging and checkout components for real products.
 - **Light and dark** from the same semantic roles: a grey canvas with white cards in light, black with grey-900 surfaces in dark.
-- **64 components**, 172 tokens, 848 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
+- **88 components**, 220 tokens, 1,025 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
 
 ## Install
 
@@ -81,7 +81,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v1.2.1        # latest release; use main for unreleased changes
+      ref: v2.0.0        # latest release; use main for unreleased changes
   flutter_localizations:
     sdk: flutter
 ```
@@ -149,7 +149,7 @@ Change roles and type, never components:
 ```dart
 final theme = ContrastTheme.light.copyWith(
   typography: ContrastTypography.withFamily('Inter', fallback: ['Noto Sans Arabic']),
-  colors: ContrastColors.light.copyWith(canvas: const Color(0xFFFAFAFA)),
+  colors: ContrastColors.light.copyWith(canvas: const Color(0xFFF7F7F7)),
 );
 MaterialApp(theme: ContrastTheme.material(theme));
 ```
@@ -216,7 +216,7 @@ Query parameters for direct links: `?page=0..3` (Foundations, Components, Patter
 
 ## Website
 
-`site/` is the documentation and preview website: a Next.js + Tailwind + [shadcn/ui](https://ui.shadcn.com) app with React ports of all 64 components, live previews of every variant and state (with Flutter snippets), the foundations (colour roles with live contrast ratios, type, space, radius, elevation, stroke, motion, icons), 12 full-screen patterns in phone frames, the guidelines, and the real Flutter gallery embedded from `site/public/flutter/`.
+`site/` is the documentation and preview website: a Next.js + Tailwind + [shadcn/ui](https://ui.shadcn.com) app with React ports of all 88 components, live previews of every variant and state (with Flutter snippets), the foundations (colour roles with live contrast ratios, type, space, radius, elevation, stroke, motion, icons), 12 full-screen patterns in phone frames, the guidelines, and the real Flutter gallery embedded from `site/public/flutter/`.
 
 ```sh
 cd site

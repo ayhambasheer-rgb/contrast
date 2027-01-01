@@ -127,7 +127,7 @@ class DemoCarousel extends StatelessWidget {
         final dark = i.isEven;
         final fg = dark ? c.onSurfaceInverse : c.textPrimary;
         return Container(
-          color: dark ? c.surfaceInverse : c.surfaceMuted,
+          color: dark ? c.surfaceInverse : c.surfaceSelected,
           padding: const EdgeInsets.all(ContrastSpace.xl),
           alignment: AlignmentDirectional.bottomStart,
           child: Column(

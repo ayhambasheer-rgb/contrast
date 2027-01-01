@@ -48,7 +48,8 @@ The caller may pass `dart run contrast:check` results. Do not repeat those lexic
 - Every icon-only control has `semanticLabel`; meaningful images have a label, decorative ones are excluded.
 - Tap targets ≥ 48×48 with ≥ 8dp between them; custom tappables use `ContrastTappable` with a matching `focusShape`.
 - Headings marked (`Semantics(header: true)` or section headers); changing counts in `Semantics(liveRegion: true)`.
-- Selection shown by fill or 2dp rim plus a second cue (check, bold, thumb icon).
+- A choice is a 1.5dp outline plus a second cue (check, radio, tick), never a solid fill; solid ink is left to the primary action, the current navigation item and measures.
+- Nothing moves on an idle screen (autoplay, shimmer), and no field or tile sits in the canvas grey on the canvas.
 - Contrast roles only for text (`textSecondary` for supporting text, never a lighter custom grey).
 
 **Text scaling**

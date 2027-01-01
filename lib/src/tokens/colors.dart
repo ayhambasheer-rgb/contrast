@@ -17,17 +17,17 @@ abstract final class ContrastPalette {
   /// Pure white, #FFFFFF. Canvas in light; primary text and actions in dark.
   static const Color white = Color(0xFFFFFFFF);
 
-  /// Grey 50, #FAFAFA. Sunken surfaces in light.
-  static const Color grey50 = Color(0xFFFAFAFA);
+  /// Grey 50, #F5F5F5. The canvas and every neutral fill in light.
+  static const Color grey50 = Color(0xFFF5F5F5);
 
-  /// Grey 100, #F2F2F2. Muted surfaces (fields, chips) in light.
-  static const Color grey100 = Color(0xFFF2F2F2);
+  /// Grey 100, #EBEBEB. Chosen chips and segments, skeletons in light.
+  static const Color grey100 = Color(0xFFEBEBEB);
 
-  /// Grey 200, #E5E5E5. Subtle borders, skeletons and disabled fills in light.
-  static const Color grey200 = Color(0xFFE5E5E5);
+  /// Grey 200, #E2E2E2. Hairlines, tracks and disabled fills in light.
+  static const Color grey200 = Color(0xFFE2E2E2);
 
-  /// Grey 300, #D4D4D4. Hover fills and disabled borders in light.
-  static const Color grey300 = Color(0xFFD4D4D4);
+  /// Grey 300, #D2D2D2. Disabled borders in light.
+  static const Color grey300 = Color(0xFFD2D2D2);
 
   /// Grey 400, #A3A3A3. Secondary text in dark.
   static const Color grey400 = Color(0xFFA3A3A3);
@@ -67,8 +67,8 @@ abstract final class ContrastPalette {
 /// The semantic colour roles every Contrast component reads.
 ///
 /// Two complete sets ship: [light] (grey-50 canvas, white surfaces, black
-/// ink) and [dark] (black canvas, grey-900 surfaces, white ink). They are built from the same roles, so a
-/// component never asks which theme it is in.
+/// ink) and [dark] (black canvas, grey-900 surfaces, white ink). They are
+/// built from the same roles, so a component never asks which theme it is in.
 ///
 /// Hierarchy, state and status are expressed without hue:
 /// * **hierarchy** — ink weight ([textPrimary] vs [textSecondary]) and
@@ -105,6 +105,8 @@ class ContrastColors {
     required this.onActionDisabled,
     required this.selected,
     required this.onSelected,
+    required this.surfaceSelected,
+    required this.onSurfaceSelected,
     required this.status,
     required this.focus,
     required this.scrim,
@@ -119,7 +121,7 @@ class ContrastColors {
     canvas: ContrastPalette.grey50,
     surface: ContrastPalette.white,
     surfaceSunken: ContrastPalette.grey50,
-    surfaceMuted: ContrastPalette.grey100,
+    surfaceMuted: ContrastPalette.grey50,
     surfaceHover: ContrastPalette.grey200,
     surfaceInverse: ContrastPalette.black,
     onSurfaceInverse: ContrastPalette.white,
@@ -136,10 +138,12 @@ class ContrastColors {
     onActionDisabled: ContrastPalette.grey600,
     selected: ContrastPalette.black,
     onSelected: ContrastPalette.white,
+    surfaceSelected: ContrastPalette.grey100,
+    onSurfaceSelected: ContrastPalette.black,
     status: ContrastPalette.black,
     focus: ContrastPalette.black,
-    scrim: Color(0x8C000000),
-    skeleton: ContrastPalette.grey200,
+    scrim: Color(0x52000000),
+    skeleton: ContrastPalette.grey100,
     shadow: Color(0x1F000000),
   );
 
@@ -166,6 +170,8 @@ class ContrastColors {
     onActionDisabled: ContrastPalette.grey400,
     selected: ContrastPalette.white,
     onSelected: ContrastPalette.black,
+    surfaceSelected: ContrastPalette.grey800,
+    onSurfaceSelected: ContrastPalette.white,
     status: ContrastPalette.white,
     focus: ContrastPalette.white,
     scrim: Color(0xB3000000),
@@ -185,10 +191,11 @@ class ContrastColors {
   /// Recessed areas: page sections, table headers, code blocks.
   final Color surfaceSunken;
 
-  /// Filled fields, unselected chips, tracks, quiet containers.
+  /// Neutral fills on a [surface]: fields, tonal buttons, icon bubbles,
+  /// tiles. Same tone as [canvas], so on the canvas use [surface] instead.
   final Color surfaceMuted;
 
-  /// Hover and pressed fills on muted controls.
+  /// Pressed fills on muted controls. Nothing changes on hover.
   final Color surfaceHover;
 
   /// Toasts, tooltips and other inverse callouts.
@@ -206,14 +213,17 @@ class ContrastColors {
   /// Disabled text and icons (exempt from contrast rules, still ~4.4:1).
   final Color textDisabled;
 
-  /// Dividers and decorative card outlines (not relied on for meaning).
+  /// Hairlines: dividers, cards, and controls that a label or icon already
+  /// identifies (chips, tonal buttons, search).
   final Color borderSubtle;
 
-  /// Control outlines (fields, checkboxes, secondary buttons). 3:1+ on
-  /// every surface, as WCAG 1.4.11 requires for UI components.
+  /// Outlines that identify a control by themselves (checkboxes, radios,
+  /// switches, stepper buttons, outlined buttons). 3:1+ on every surface, as
+  /// WCAG 1.4.11 requires.
   final Color borderStrong;
 
-  /// The 2dp outline of a selected choice, an error field, a status notice.
+  /// The outline of a chosen option (1.5dp), a focused field and a status
+  /// notice (2dp).
   final Color borderSelected;
 
   /// Outlines of disabled controls.
@@ -231,11 +241,20 @@ class ContrastColors {
   /// Content on [actionDisabled].
   final Color onActionDisabled;
 
-  /// The solid fill of a selected / active item (tab, segment, nav item).
+  /// Solid ink for where you are and for what is measured: the current
+  /// rail item and timeline step, progress, slider tracks, a switch that is
+  /// on. Never for a choice: choices are an outline on [surfaceSelected].
   final Color selected;
 
   /// Content on [selected].
   final Color onSelected;
+
+  /// The pale fill of a chosen chip, segment, tab or checkbox, always with a
+  /// 1.5dp [borderSelected] outline. Chosen cards and rows stay [surface].
+  final Color surfaceSelected;
+
+  /// Text and icons on [surfaceSelected].
+  final Color onSurfaceSelected;
 
   /// Status ink: icons and strokes of notices, errors and badges. Status is
   /// always paired with an icon and words, never carried by this alone.
@@ -280,6 +299,8 @@ class ContrastColors {
     Color? onActionDisabled,
     Color? selected,
     Color? onSelected,
+    Color? surfaceSelected,
+    Color? onSurfaceSelected,
     Color? status,
     Color? focus,
     Color? scrim,
@@ -307,6 +328,8 @@ class ContrastColors {
     onActionDisabled: onActionDisabled ?? this.onActionDisabled,
     selected: selected ?? this.selected,
     onSelected: onSelected ?? this.onSelected,
+    surfaceSelected: surfaceSelected ?? this.surfaceSelected,
+    onSurfaceSelected: onSurfaceSelected ?? this.onSurfaceSelected,
     status: status ?? this.status,
     focus: focus ?? this.focus,
     scrim: scrim ?? this.scrim,
@@ -336,6 +359,8 @@ class ContrastColors {
     'onActionDisabled': onActionDisabled,
     'selected': selected,
     'onSelected': onSelected,
+    'surfaceSelected': surfaceSelected,
+    'onSurfaceSelected': onSurfaceSelected,
     'status': status,
     'focus': focus,
     'scrim': scrim,
@@ -366,6 +391,18 @@ class ContrastColors {
       4.5,
     ),
     ContrastPair('onSelected / selected', onSelected, selected, 4.5),
+    ContrastPair(
+      'onSurfaceSelected / surfaceSelected',
+      onSurfaceSelected,
+      surfaceSelected,
+      4.5,
+    ),
+    ContrastPair(
+      'borderSelected / surfaceSelected',
+      borderSelected,
+      surfaceSelected,
+      3,
+    ),
     ContrastPair(
       'onSurfaceInverse / surfaceInverse',
       onSurfaceInverse,
@@ -403,6 +440,17 @@ class ContrastColors {
     }
     return true;
   }
+}
+
+/// Shades drawn over photos, so white marks stay readable on any image. The
+/// same in both themes: a photo does not change with the theme.
+abstract final class ContrastScrim {
+  /// Black at 45% fading to nothing, under a sheet handle or white buttons at
+  /// the top of a photo.
+  static const List<Color> top = [Color(0x73000000), Color(0x00000000)];
+
+  /// Nothing fading to black at 60%, under white text at the foot of a photo.
+  static const List<Color> bottom = [Color(0x00000000), Color(0x99000000)];
 }
 
 /// A foreground/background colour pair and the minimum contrast it must meet.

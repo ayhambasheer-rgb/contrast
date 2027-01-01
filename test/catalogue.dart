@@ -17,6 +17,11 @@ final Map<String, Widget Function()> catalogue = {
         variant: ContrastButtonVariant.secondary,
       ),
       ContrastButton(
+        label: 'Compare',
+        onPressed: _noop,
+        variant: ContrastButtonVariant.outlined,
+      ),
+      ContrastButton(
         label: 'Learn more',
         onPressed: _noop,
         variant: ContrastButtonVariant.tertiary,
@@ -48,6 +53,14 @@ final Map<String, Widget Function()> catalogue = {
         semanticLabel: 'Close',
         onPressed: _noop,
       ),
+      const ContrastIconButton(
+        icon: ContrastIcons.filter,
+        semanticLabel: 'Filter, 2 active',
+        onPressed: _noop,
+        badge: 2,
+        variant: ContrastIconButtonVariant.tonal,
+      ),
+      const ContrastFavoriteButton(selected: true, onChanged: _noopV),
       const ContrastIconButton(
         icon: ContrastIcons.add,
         semanticLabel: 'Add',
@@ -354,7 +367,6 @@ final Map<String, Widget Function()> catalogue = {
   ),
   'Carousel': () => ContrastCarousel(
     count: 3,
-    autoplay: false,
     itemBuilder: (context, i) => ColoredBox(
       color: ContrastColors.light.surfaceMuted,
       child: Center(child: Text('Slide ${i + 1}')),
@@ -468,6 +480,16 @@ final Map<String, Widget Function()> catalogue = {
     label: 'Delivery',
     value: 'Tue, Jan 6',
   ),
+  'SummaryRow': () => const Column(
+    children: [
+      ContrastSummaryRow(
+        label: 'Subtotal',
+        value: 'USD 100.00',
+        caption: '3 items',
+      ),
+      ContrastSummaryRow(label: 'Total', value: 'USD 120.00', emphasized: true),
+    ],
+  ),
   'AvatarGroup': () => const ContrastAvatarGroup(
     names: ['Sam Rivera', 'Alex Kim', 'Noor Haddad', 'Lee Park', 'Ana Silva'],
   ),
@@ -481,5 +503,281 @@ final Map<String, Widget Function()> catalogue = {
       ContrastTimelineItem(title: 'Shipped', time: 'Jan 6', done: true),
       ContrastTimelineItem(title: 'Delivered', detail: 'Expected Jan 8'),
     ],
+  ),
+  'ChipGroup': () => const ContrastChipGroup(
+    children: [
+      ContrastChip(
+        label: 'Nature',
+        icon: ContrastIcons.image,
+        selected: true,
+        onSelected: _noopV,
+      ),
+      ContrastChip(label: 'Elevated', elevated: true, onSelected: _noopV),
+      ContrastChip(label: 'Disabled'),
+      ContrastSuggestionChip.recent(label: 'running shoes', onPressed: _noop),
+      ContrastSuggestionChip.popular(label: 'rain jacket', onPressed: _noop),
+    ],
+  ),
+  'RangeSlider': () => const ContrastRangeSlider(
+    label: 'Price',
+    values: RangeValues(20, 80),
+    min: 0,
+    max: 100,
+    onChanged: _noopV,
+  ),
+  'OptionTile': () => const Column(
+    children: [
+      ContrastOptionTile(
+        title: 'Card ending 4242',
+        subtitle: 'Expires 08/28',
+        icon: ContrastIcons.card,
+        selected: true,
+        onTap: _noop,
+      ),
+      ContrastSpace.gapSm,
+      ContrastOptionTile(
+        title: 'Express',
+        trailing: Text('USD 12'),
+        selected: false,
+        onTap: _noop,
+      ),
+    ],
+  ),
+  'SelectCard': () => const ContrastSelectCard(
+    title: 'Sam Rivera',
+    subtitle: 'Replies within an hour',
+    leading: ContrastAvatar(name: 'Sam Rivera'),
+    tag: ContrastTag(label: 'Top rated'),
+    selected: true,
+    onTap: _noop,
+    onInfo: _noop,
+  ),
+  'OptionChip': () => const Wrap(
+    spacing: ContrastSpace.sm,
+    runSpacing: ContrastSpace.sm,
+    children: [
+      ContrastOptionChip(label: 'S', selected: false, onTap: _noop),
+      ContrastOptionChip(
+        label: 'M',
+        detail: 'USD 24',
+        selected: true,
+        onTap: _noop,
+      ),
+      ContrastOptionChip(
+        label: 'L',
+        selected: false,
+        available: false,
+        onTap: _noop,
+      ),
+    ],
+  ),
+  'AddOnCard': () => const ContrastAddOnCard(
+    title: 'Gift wrap',
+    price: '+USD 4.00',
+    unit: 'per item',
+    value: true,
+    onTap: _noop,
+  ),
+  'ChecklistItem': () => const Column(
+    children: [
+      ContrastChecklistItem(
+        title: 'Add a photo',
+        subtitle: 'People reply faster',
+        done: false,
+        onChanged: _noopV,
+      ),
+      ContrastSpace.gapSm,
+      ContrastChecklistItem(
+        title: 'Confirm your email',
+        done: true,
+        onChanged: _noopV,
+      ),
+    ],
+  ),
+  'PromoCodeField': () => const Column(
+    children: [
+      ContrastPromoCodeField(onApply: _noopV, error: 'This code has ended.'),
+      ContrastSpace.gapLg,
+      ContrastPromoCodeField(
+        onApply: _noopV,
+        applied: 'SAVE20',
+        appliedSummary: '20% off',
+        onRemove: _noop,
+      ),
+    ],
+  ),
+  'Accordion': () => const Column(
+    children: [
+      ContrastAccordion(
+        title: 'Delivery and returns',
+        summary: 'Free over USD 50',
+        initiallyOpen: true,
+        child: Text('Returns are free for 30 days.'),
+      ),
+      ContrastAccordion(title: 'Flat', flat: true, child: Text('Inside')),
+    ],
+  ),
+  'ActionBar': () => const Column(
+    children: [
+      ContrastActionBar(
+        actionLabel: 'Book now',
+        price: 'USD 89',
+        unit: '/ night',
+        original: 'USD 120',
+        onAction: _noop,
+      ),
+      ContrastActionBar(
+        actionLabel: 'Add to basket',
+        price: 'USD 24',
+        style: ContrastActionBarStyle.label,
+        onAction: _noop,
+      ),
+      ContrastActionBar(
+        actionLabel: 'Sold out',
+        price: 'USD 24',
+        style: ContrastActionBarStyle.label,
+        onAction: null,
+      ),
+      ContrastActionBar(
+        actionLabel: 'Linen shirt',
+        price: 'USD 48',
+        quantity: 2,
+        onQuantity: _noopV,
+        onAction: null,
+      ),
+      ContrastActionBar(
+        actionLabel: 'Confirm booking',
+        style: ContrastActionBarStyle.full,
+        onAction: _noop,
+      ),
+    ],
+  ),
+  'SheetHeader': () => const Column(
+    children: [
+      ContrastSheetHeader(
+        title: 'Filters',
+        subtitle: '24 results',
+        onBack: _noop,
+        actionLabel: 'Clear all',
+        onAction: _noop,
+      ),
+      ContrastSheetHeader.lead(
+        title: 'Sam Rivera',
+        subtitle: 'Seller since 2021',
+        leading: ContrastAvatar(name: 'Sam Rivera'),
+        detail: ContrastRating(value: 4.9, count: 120),
+      ),
+      ContrastSheetHeader.centered(
+        title: 'Turn on notifications',
+        subtitle: 'We only write about your orders.',
+        icon: ContrastIcons.notifications,
+      ),
+    ],
+  ),
+  'FactsGrid': () => const ContrastFactsGrid(
+    facts: [
+      ContrastFact(icon: ContrastIcons.time, value: '3 h', label: 'Duration'),
+      ContrastFact(icon: ContrastIcons.route, value: '8 km', label: 'Distance'),
+      ContrastFact(icon: ContrastIcons.person, value: '2–8', label: 'Group'),
+      ContrastFact(icon: ContrastIcons.language, value: 'EN', label: 'Guide'),
+    ],
+  ),
+  'MeterRow': () => const ContrastMeterRow(label: 'Match', value: 0.82),
+  'LevelMeter': () => const ContrastLevelMeter(
+    label: 'Difficulty',
+    level: 2,
+    levels: ['Easy', 'Moderate', 'Hard'],
+    note: 'Some steep steps.',
+    icon: ContrastIcons.route,
+  ),
+  'InclusionList': () => const ContrastInclusionList(
+    included: ['Delivery', 'Setup at home'],
+    excluded: ['Removal of the old one'],
+  ),
+  'CartLine': () => const ContrastCartLine(
+    title: 'Linen shirt, relaxed fit',
+    variant: 'Large, white',
+    price: 'USD 48.00',
+    original: 'USD 60.00',
+    quantity: 1,
+    onQuantity: _noopV,
+    onRemove: _noop,
+  ),
+  'QuickReplies': () => const Column(
+    children: [
+      ContrastQuickReplies(
+        options: ['Yes', 'On my way', 'Can we move it to Friday?'],
+        onSelected: _noopV,
+      ),
+      ContrastQuickReplies(
+        options: ['Yes', 'On my way'],
+        onSelected: _noopV,
+        wrap: true,
+      ),
+      ContrastChatNote(text: 'Alex joined', icon: ContrastIcons.person),
+    ],
+  ),
+  'ConversationTile': () => const Column(
+    children: [
+      ContrastConversationTile(
+        title: 'Alex Kim',
+        preview: 'See you at nine.',
+        time: '09:41',
+        unread: 3,
+        tag: 'Order',
+        onTap: _noop,
+      ),
+      ContrastConversationTile(
+        title: 'Support',
+        preview: 'Your ticket is closed.',
+        time: 'Mon',
+        icon: ContrastIcons.help,
+        muted: true,
+        onTap: _noop,
+      ),
+    ],
+  ),
+  'ChatComposerDocked': () => ContrastChatComposer(
+    onSend: (_) {},
+    onAttach: _noop,
+    onStop: _noop,
+    docked: true,
+  ),
+  'ListPage': () => const SizedBox(
+    height: 700,
+    child: ContrastListPage(
+      title: 'Checkout',
+      onBack: _noop,
+      header: Padding(
+        padding: EdgeInsets.symmetric(horizontal: ContrastSpace.lg),
+        child: ContrastSearchField(),
+      ),
+      floatingBar: ContrastActionBar(
+        actionLabel: 'Pay USD 120',
+        style: ContrastActionBarStyle.full,
+        onAction: _noop,
+      ),
+      children: [Text('First'), Text('Second')],
+    ),
+  ),
+  'DetailPage': () => SizedBox(
+    height: 700,
+    child: ContrastDetailPage(
+      onBack: _noop,
+      media: ColoredBox(color: ContrastColors.light.skeleton),
+      actions: (context, onImage) => [
+        ContrastFavoriteButton(
+          selected: false,
+          onImage: onImage,
+          onChanged: _noopV,
+        ),
+      ],
+      floatingBar: const ContrastActionBar(
+        actionLabel: 'Buy',
+        price: 'USD 89',
+        onAction: _noop,
+      ),
+      children: const [Text('Linen shirt'), Text('Relaxed fit.')],
+    ),
   ),
 };

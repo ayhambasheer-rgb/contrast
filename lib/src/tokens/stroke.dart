@@ -1,13 +1,16 @@
 /// Stroke widths. In a monotone system, stroke weight is a signal: 1dp is
-/// structure, 2dp means "this one" — selected, in error, focused, status.
+/// structure, 1.5dp is what you chose, 2dp is focus, error or status.
 ///
 /// Use for: borders, dividers, outlines, rings, icon-free indicators.
 abstract final class ContrastStroke {
-  /// 1 — dividers, card outlines, idle field and secondary button borders.
+  /// 1 — dividers, card outlines, resting chips and buttons.
   static const double hairline = 1;
 
-  /// 2 — selected choices, focused and error fields, status notices,
-  /// the destructive outline.
+  /// 1.5 — the outline of a chosen chip, segment, option, card or tile.
+  static const double selected = 1.5;
+
+  /// 2 — checkbox and radio rings, focused and error fields, status
+  /// notices, the destructive outline.
   static const double strong = 2;
 
   /// 2 — the focus ring width.
@@ -26,6 +29,7 @@ abstract final class ContrastStroke {
   /// Every width by name, for documentation and the gallery.
   static const Map<String, double> all = {
     'hairline': hairline,
+    'selected': selected,
     'strong': strong,
     'focus': focus,
     'focusGap': focusGap,

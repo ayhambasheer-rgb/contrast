@@ -21,10 +21,10 @@ abstract final class ContrastWeight {
 /// Devanagari and other scripts with tall ascenders and descenders never
 /// clip, and wrapped lines stay readable at 200% text scale.
 abstract final class ContrastLeading {
-  /// 1.4 — display, headlines, titles and labels.
+  /// 1.4 — the least line height of display, headlines, titles and labels.
   static const double tight = 1.4;
 
-  /// 1.5 — body text and captions.
+  /// 1.5 — body text and captions you set yourself.
   static const double body = 1.5;
 }
 
@@ -65,34 +65,31 @@ class ContrastTypography {
     String? family, {
     List<String>? fallback,
   }) {
-    TextStyle s(double size, FontWeight w, double h, [double ls = 0]) =>
-        TextStyle(
-          fontFamily: family,
-          fontFamilyFallback: fallback,
-          fontSize: size,
-          fontWeight: w,
-          height: h,
-          letterSpacing: ls,
-          leadingDistribution: TextLeadingDistribution.even,
-        );
-    const t = ContrastLeading.tight;
-    const b = ContrastLeading.body;
+    TextStyle s(double size, double line, FontWeight w) => TextStyle(
+      fontFamily: family,
+      fontFamilyFallback: fallback,
+      fontSize: size,
+      fontWeight: w,
+      height: line / size,
+      letterSpacing: 0,
+      leadingDistribution: TextLeadingDistribution.even,
+    );
     return ContrastTypography(
-      displayLarge: s(48, ContrastWeight.bold, t, -0.5),
-      displayMedium: s(40, ContrastWeight.bold, t, -0.25),
-      displaySmall: s(34, ContrastWeight.bold, t),
-      headlineLarge: s(30, ContrastWeight.bold, t),
-      headlineMedium: s(26, ContrastWeight.bold, t),
-      headlineSmall: s(22, ContrastWeight.bold, t),
-      titleLarge: s(20, ContrastWeight.semibold, t),
-      titleMedium: s(17, ContrastWeight.semibold, t),
-      titleSmall: s(15, ContrastWeight.semibold, t),
-      bodyLarge: s(16, ContrastWeight.regular, b),
-      bodyMedium: s(14, ContrastWeight.regular, b),
-      bodySmall: s(13, ContrastWeight.regular, b),
-      labelLarge: s(15, ContrastWeight.semibold, t),
-      labelMedium: s(13, ContrastWeight.semibold, t),
-      labelSmall: s(12, ContrastWeight.semibold, t, 0.2),
+      displayLarge: s(57, 80, ContrastWeight.semibold),
+      displayMedium: s(45, 64, ContrastWeight.semibold),
+      displaySmall: s(36, 52, ContrastWeight.semibold),
+      headlineLarge: s(32, 46, ContrastWeight.semibold),
+      headlineMedium: s(28, 40, ContrastWeight.semibold),
+      headlineSmall: s(24, 34, ContrastWeight.semibold),
+      titleLarge: s(22, 32, ContrastWeight.semibold),
+      titleMedium: s(16, 24, ContrastWeight.semibold),
+      titleSmall: s(14, 20, ContrastWeight.semibold),
+      bodyLarge: s(16, 24, ContrastWeight.regular),
+      bodyMedium: s(14, 20, ContrastWeight.regular),
+      bodySmall: s(12, 18, ContrastWeight.regular),
+      labelLarge: s(14, 20, ContrastWeight.medium),
+      labelMedium: s(12, 18, ContrastWeight.medium),
+      labelSmall: s(11, 16, ContrastWeight.medium),
     );
   }
 
@@ -101,31 +98,31 @@ class ContrastTypography {
     null,
   );
 
-  /// 48 / bold — hero numbers, splash statements. Rare.
+  /// 57 / semibold — hero numbers, splash statements. Rare.
   final TextStyle displayLarge;
 
-  /// 40 / bold — large hero titles.
+  /// 45 / semibold — large hero titles.
   final TextStyle displayMedium;
 
-  /// 34 / bold — onboarding and empty-state statements.
+  /// 36 / semibold — onboarding and empty-state statements.
   final TextStyle displaySmall;
 
-  /// 30 / bold — top-level page titles on large screens.
+  /// 32 / semibold — top-level page titles on large screens.
   final TextStyle headlineLarge;
 
-  /// 26 / bold — page titles.
+  /// 28 / semibold — page titles, confirmation titles.
   final TextStyle headlineMedium;
 
-  /// 22 / bold — section titles, dialog titles.
+  /// 24 / semibold — dialog titles.
   final TextStyle headlineSmall;
 
-  /// 20 / semibold — top bar titles, card titles.
+  /// 22 / semibold — top bar titles, section headers, sheet titles.
   final TextStyle titleLarge;
 
-  /// 17 / semibold — list titles, sheet titles.
+  /// 16 / semibold — card titles, large button labels.
   final TextStyle titleMedium;
 
-  /// 15 / semibold — group headers, small card titles.
+  /// 14 / semibold — group headers, add-on and small card titles.
   final TextStyle titleSmall;
 
   /// 16 / regular — default reading text, field values.
@@ -134,16 +131,16 @@ class ContrastTypography {
   /// 14 / regular — supporting text, list subtitles.
   final TextStyle bodyMedium;
 
-  /// 13 / regular — captions, helper and error text, metadata.
+  /// 12 / regular — captions, row subtitles, helper and error text.
   final TextStyle bodySmall;
 
-  /// 15 / semibold — buttons, tabs.
+  /// 14 / medium — buttons, chips, segments, row titles.
   final TextStyle labelLarge;
 
-  /// 13 / semibold — chips, tags, segmented controls, nav labels.
+  /// 12 / medium — tags, step labels, nav labels.
   final TextStyle labelMedium;
 
-  /// 12 / semibold — badges, overlines, table headers.
+  /// 11 / medium — badge counts, chat times, overlines.
   final TextStyle labelSmall;
 
   /// Every style by its role name, largest first.
@@ -217,17 +214,16 @@ class ContrastTypography {
 
 /// Weight helpers for emphasis without colour.
 extension ContrastEmphasis on TextStyle {
-  /// One weight step heavier (400 → 500 → 600 → 700). Use for emphasis,
-  /// selected labels and error text, where other systems would use colour.
-  TextStyle get emphasized {
-    final w = fontWeight ?? ContrastWeight.regular;
-    final next = w.value >= 600
-        ? ContrastWeight.bold
-        : w.value >= 500
+  /// One step heavier: regular text becomes semibold, anything heavier
+  /// becomes bold. Use for emphasis and card titles, where other systems
+  /// would use colour.
+  TextStyle get emphasized => copyWith(
+    fontWeight:
+        (fontWeight ?? ContrastWeight.regular).value <=
+            ContrastWeight.regular.value
         ? ContrastWeight.semibold
-        : ContrastWeight.medium;
-    return copyWith(fontWeight: next);
-  }
+        : ContrastWeight.bold,
+  );
 
   /// Tabular (fixed-width) figures, for prices, counts, timers and tables,
   /// so digits line up and do not jitter as they change.

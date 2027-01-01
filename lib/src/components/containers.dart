@@ -14,8 +14,8 @@ enum ContrastCardVariant {
   /// outline. The default.
   outlined,
 
-  /// [ContrastColors.surfaceMuted] with no outline. Quiet grouping inside a
-  /// page that already has outlined cards.
+  /// [ContrastColors.surfaceMuted] with no outline. Quiet grouping on a
+  /// white sheet or inside another card; on the canvas it would vanish.
   filled,
 }
 
@@ -30,16 +30,16 @@ enum ContrastCardVariant {
 /// rectangle ([ContrastRadius.card]) with a hairline rim. No shadow: on the
 /// grey canvas a white card separates by surface and rim alone.
 ///
-/// States: idle, hovered/pressed (ink ripple clipped to the radius, when
-/// [onTap]), focused (ring following the card radius), [selected] (2dp
+/// States: idle, pressed (ink ripple clipped to the radius, when
+/// [onTap]), focused (ring following the card radius), [selected] (1.5dp
 /// [ContrastColors.borderSelected] rim drawn over the content, so the
 /// layout never shifts, plus selected semantics), disabled (no [onTap]).
 ///
-/// The [ContrastCardVariant.filled] variant marks its subtree with a
-/// [ContrastSurfaceScope], so fields inside flip to a white fill.
+/// The card marks its subtree with a [ContrastSurfaceScope], so fields and
+/// secondary buttons inside take the fill that shows on it.
 ///
 /// Tokens: [ContrastRadius.card], [ContrastStroke.hairline] /
-/// [ContrastStroke.strong], [ContrastSpace.lg] padding,
+/// [ContrastStroke.selected], [ContrastSpace.lg] padding,
 /// [ContrastElevation.flat].
 class ContrastCard extends StatelessWidget {
   /// A card around [child].
@@ -63,7 +63,7 @@ class ContrastCard extends StatelessWidget {
   /// The surface style.
   final ContrastCardVariant variant;
 
-  /// Draws the 2dp selected rim.
+  /// Draws the 1.5dp selected rim. The card stays white.
   final bool selected;
 
   /// The inner padding around [child].
@@ -81,7 +81,7 @@ class ContrastCard extends StatelessWidget {
     final c = context.colors;
     final filled = variant == ContrastCardVariant.filled;
     final rim = selected
-        ? BorderSide(color: c.borderSelected, width: ContrastStroke.strong)
+        ? BorderSide(color: c.borderSelected, width: ContrastStroke.selected)
         : filled
         ? BorderSide.none
         : BorderSide(color: c.borderSubtle);
@@ -100,7 +100,7 @@ class ContrastCard extends StatelessWidget {
         button: onTap != null,
         selected: onTap != null ? selected : null,
         label: semanticLabel,
-        // The rim is painted over the content, so a 1dp → 2dp change on
+        // The rim is painted over the content, so a 1dp → 1.5dp change on
         // selection never moves anything inside.
         child: DecoratedBox(
           position: DecorationPosition.foreground,
@@ -141,10 +141,11 @@ class ContrastCard extends StatelessWidget {
 /// Anatomy: [leading] icon or avatar, [title] (one idea), [subtitle]
 /// (supporting detail), [trailing] (value, switch, or a chevron when
 /// [showChevron] and it opens something). States: idle, pressed, focused,
-/// [selected] (bold title, check mark, muted fill), disabled.
+/// [selected] (bold title, check mark, pale fill), disabled. A [leadingIcon]
+/// sits in a [ContrastIconBubble].
 ///
-/// Tokens: [ContrastSize.controlMd] min height, [ContrastSpace.lg] insets,
-/// [ContrastTypography.bodyLarge] (title), [ContrastTypography.bodyMedium]
+/// Tokens: [ContrastSize.listOneLine] min height, [ContrastSpace.lg] insets,
+/// [ContrastTypography.labelLarge] (title), [ContrastTypography.bodySmall]
 /// (subtitle).
 class ContrastListTile extends StatelessWidget {
   /// A list row reading [title].
@@ -195,11 +196,10 @@ class ContrastListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final t = context.type;
+    final glyph = leadingIcon ?? (destructive ? ContrastIcons.delete : null);
     final lead =
-        leading ??
-        (leadingIcon == null
-            ? (destructive ? const ContrastIcon(ContrastIcons.delete) : null)
-            : ContrastIcon(leadingIcon!));
+        leading ?? (glyph == null ? null : ContrastIconBubble(icon: glyph));
     final trail =
         trailing ??
         (selected
@@ -208,13 +208,12 @@ class ContrastListTile extends StatelessWidget {
             ? ContrastIcon(ContrastIcons.chevronForward, color: c.textSecondary)
             : null);
     return ListTile(
-      title: Text(
-        title,
-        style: selected || destructive
-            ? const TextStyle(fontWeight: ContrastWeight.bold)
-            : null,
-      ),
+      title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
+      titleTextStyle:
+          (selected || destructive ? t.labelLarge.emphasized : t.labelLarge)
+              .copyWith(color: c.textPrimary),
+      subtitleTextStyle: t.bodySmall.copyWith(color: c.textSecondary),
       leading: lead,
       trailing: trail,
       onTap: onTap,
@@ -272,7 +271,7 @@ class ContrastDivider extends StatelessWidget {
 /// Use for: titling groups of content on a page or in a list. Don't use
 /// for: page titles (use [ContrastTopBar]).
 ///
-/// Tokens: [ContrastTypography.titleMedium], [ContrastTypography.bodyMedium],
+/// Tokens: [ContrastTypography.titleLarge], [ContrastTypography.bodyMedium],
 /// [ContrastSpace.lg].
 class ContrastSectionHeader extends StatelessWidget {
   /// A header reading [title].
@@ -305,7 +304,7 @@ class ContrastSectionHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Semantics(header: true, child: Text(title, style: t.titleMedium)),
+              Semantics(header: true, child: Text(title, style: t.titleLarge)),
               if (subtitle != null)
                 Text(
                   subtitle!,
@@ -329,7 +328,6 @@ class ContrastSectionHeader extends StatelessWidget {
                   actionLabel!,
                   textAlign: TextAlign.end,
                   style: t.labelLarge.copyWith(
-                    decoration: TextDecoration.underline,
                     color: onAction == null
                         ? context.colors.textDisabled
                         : context.colors.textPrimary,
@@ -351,7 +349,9 @@ class ContrastSectionHeader extends StatelessWidget {
           ? row
           : Semantics(
               button: true,
-              label: '$actionLabel, $title',
+              // "See all" alone is many identical links on one page: it is
+              // read with the section it opens.
+              label: '$actionLabel: $title',
               child: InkWell(
                 onTap: onAction,
                 borderRadius: ContrastRadius.menuAll,
@@ -367,5 +367,201 @@ class ContrastSectionHeader extends StatelessWidget {
               ),
             ),
     );
+  }
+}
+
+/// An icon in a neutral circle, for the start of a row or notice.
+///
+/// Use for: naming the kind of a row at a glance. Don't use for: people (use
+/// [ContrastAvatar]) or actions (use [ContrastIconButton]).
+///
+/// Tokens: [ContrastColors.surfaceMuted], [ContrastSize.iconButton],
+/// [ContrastSize.iconSm].
+class ContrastIconBubble extends StatelessWidget {
+  /// A bubble around [icon].
+  const ContrastIconBubble({
+    super.key,
+    required this.icon,
+    this.size = ContrastSize.iconButton,
+    this.iconSize = ContrastSize.iconSm,
+  });
+
+  /// The glyph.
+  final ContrastIconData icon;
+
+  /// The circle's diameter.
+  final double size;
+
+  /// The glyph's size.
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      // On the grey canvas the neutral fill would vanish: white, there.
+      color: ContrastSurfaceScope.fieldFill(context),
+      shape: BoxShape.circle,
+    ),
+    child: ContrastIcon(
+      icon,
+      size: iconSize,
+      color: context.colors.textPrimary,
+    ),
+  );
+}
+
+/// A section that opens in place.
+///
+/// Use for: details most people skip (delivery terms, a day's programme, an
+/// FAQ). Don't use for: content everyone needs (show it) or navigation (use
+/// a [ContrastListTile] with a chevron).
+///
+/// Anatomy: a card whose header is one 48dp button with [title], an optional
+/// [summary] and [trailing], and a chevron that turns. States: closed, open
+/// (announced as expanded), focused, pressed. Nested inside a card, set
+/// [flat] to drop its own border and padding.
+///
+/// Tokens: [ContrastRadius.card], [ContrastTypography.titleMedium],
+/// [ContrastMotion.normal], [ContrastMotion.fast].
+class ContrastAccordion extends StatefulWidget {
+  /// A section titled [title] that reveals [child].
+  const ContrastAccordion({
+    super.key,
+    required this.title,
+    required this.child,
+    this.summary,
+    this.trailing,
+    this.initiallyOpen = false,
+    this.flat = false,
+    this.onChanged,
+  });
+
+  /// The header.
+  final String title;
+
+  /// What it reveals.
+  final Widget child;
+
+  /// A line under the title that says what is inside.
+  final String? summary;
+
+  /// A widget before the chevron: a count, a tag.
+  final Widget? trailing;
+
+  /// Whether it starts open.
+  final bool initiallyOpen;
+
+  /// No card of its own, for sections inside a card.
+  final bool flat;
+
+  /// Called when it opens or closes.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  State<ContrastAccordion> createState() => _ContrastAccordionState();
+}
+
+class _ContrastAccordionState extends State<ContrastAccordion> {
+  late bool _open = widget.initiallyOpen;
+
+  void _toggle() {
+    setState(() => _open = !_open);
+    widget.onChanged?.call(_open);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    final flat = widget.flat;
+    final side = flat ? 0.0 : ContrastSpace.lg;
+    final header = Semantics(
+      container: true,
+      button: true,
+      expanded: _open,
+      label: [widget.title, ?widget.summary].join(', '),
+      child: ContrastFocusHost(
+        shape: flat ? ContrastShape.menu : ContrastShape.card,
+        builder: (context, node) => InkWell(
+          focusNode: node,
+          onTap: _toggle,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: ContrastSize.minTouch),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: side,
+                vertical: ContrastSpace.md,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.title,
+                            style: flat
+                                ? t.labelLarge
+                                : t.titleMedium.emphasized,
+                          ),
+                          if (widget.summary != null)
+                            Text(
+                              widget.summary!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.bodySmall.copyWith(
+                                color: c.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (widget.trailing != null) ...[
+                    ContrastSpace.gapSm,
+                    widget.trailing!,
+                  ],
+                  ContrastSpace.gapSm,
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: ContrastMotion.of(context, ContrastMotion.fast),
+                    child: ContrastIcon(
+                      ContrastIcons.expand,
+                      size: ContrastSize.iconSm,
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        AnimatedSize(
+          duration: ContrastMotion.of(context, ContrastMotion.normal),
+          curve: ContrastMotion.standard,
+          alignment: AlignmentDirectional.topStart,
+          child: _open
+              ? Padding(
+                  padding: EdgeInsets.fromLTRB(side, 0, side, ContrastSpace.lg),
+                  child: widget.child,
+                )
+              : const SizedBox(width: double.infinity),
+        ),
+      ],
+    );
+    return flat
+        ? Material(type: MaterialType.transparency, child: content)
+        : ContrastCard(padding: EdgeInsets.zero, child: content);
   }
 }

@@ -1,5 +1,7 @@
 // contrast-ignore-file: material-widget — Contrast components are built on
 // these Material primitives; apps use the Contrast components instead.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../foundations/icons.dart';
@@ -7,6 +9,7 @@ import '../foundations/surface.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
 import 'buttons.dart';
+import 'containers.dart';
 
 /// An inline notice (banner) about the page or a section.
 ///
@@ -15,14 +18,14 @@ import 'buttons.dart';
 /// Don't use for: transient confirmation (use [ContrastToast]) or decisions
 /// that block progress (use [ContrastDialog]).
 ///
-/// Anatomy: status icon, optional bold [title], [message], optional action
+/// Anatomy: a 20dp status icon, optional [title], [message], optional action
 /// and dismiss button. Status without colour: info and success draw a
 /// hairline outline; warning a 2dp outline; error a 2dp outline plus a
 /// solid 4dp leading bar and a bold title. Errors are announced politely
 /// as a live region.
 ///
 /// Tokens: [ContrastRadius.container], [ContrastStroke.hairline],
-/// [ContrastStroke.strong], [ContrastStroke.bar], [ContrastSpace.lg].
+/// [ContrastStroke.strong], [ContrastStroke.bar], [ContrastSpace.md].
 class ContrastNotice extends StatelessWidget {
   /// A notice with a [status] and a [message].
   const ContrastNotice({
@@ -61,7 +64,7 @@ class ContrastNotice extends StatelessWidget {
     final isError = status == ContrastStatus.error;
     final body = Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
-        ContrastSpace.lg,
+        ContrastSpace.md,
         ContrastSpace.md,
         ContrastSpace.xs,
         ContrastSpace.md,
@@ -69,38 +72,27 @@ class ContrastNotice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(top: ContrastSpace.xxs),
-            child: ContrastIcon(
-              status.icon,
-              color: c.status,
-              size: ContrastSize.iconMd,
-            ),
-          ),
-          ContrastSpace.gapMd,
+          ContrastIcon(status.icon, color: c.status, size: ContrastSize.iconSm),
+          ContrastSpace.gapSm,
           Expanded(
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(end: ContrastSpace.md),
+              padding: const EdgeInsetsDirectional.only(end: ContrastSpace.sm),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (title != null)
                     Text(
                       title!,
-                      style: isError
-                          ? t.titleSmall.copyWith(
-                              fontWeight: ContrastWeight.bold,
-                            )
-                          : t.titleSmall,
+                      style: isError ? t.labelLarge.emphasized : t.labelLarge,
                     ),
                   Text(
                     message,
-                    style: t.bodyMedium.copyWith(color: c.textPrimary),
+                    style: t.bodySmall.copyWith(color: c.textPrimary),
                   ),
                   if (actionLabel != null)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(
-                        top: ContrastSpace.xs,
+                        top: ContrastSpace.sm,
                       ),
                       child: ContrastButton(
                         label: actionLabel!,
@@ -132,7 +124,7 @@ class ContrastNotice extends StatelessWidget {
           color: c.surface,
           borderRadius: ContrastRadius.containerAll,
           border: Border.all(
-            color: strong ? c.borderSelected : c.borderStrong,
+            color: strong ? c.borderSelected : c.borderSubtle,
             width: strong ? ContrastStroke.strong : ContrastStroke.hairline,
           ),
         ),
@@ -163,10 +155,10 @@ class ContrastNotice extends StatelessWidget {
 /// (toasts vanish).
 ///
 /// Anatomy: inverse surface, status icon, one line of text, optional single
-/// action (typically Undo). Shape: [ContrastRadius.toast] — exactly a pill
-/// at one line, a rounded rectangle (not a blob) when the message wraps at
-/// large text sizes. Duration 4s, 10s with an action; never for critical
-/// information.
+/// action (typically Undo). Small corners ([ContrastRadius.toast]): it is a
+/// message, not a control. At most 600dp wide and centred on large screens.
+/// It stays 3s, 5s with an action, so never put anything there that people
+/// must act on.
 ///
 /// Tokens: [ContrastColors.surfaceInverse], [ContrastRadius.toast],
 /// [ContrastElevation.floating].
@@ -181,14 +173,20 @@ abstract final class ContrastToast {
     Duration? duration,
   }) {
     final c = context.colors;
+    final side = math.max(
+      ContrastSpace.lg,
+      (MediaQuery.sizeOf(context).width - ContrastSize.maxToastWidth) / 2,
+    );
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
     return messenger.showSnackBar(
       SnackBar(
         duration:
             duration ??
             (actionLabel == null
-                ? const Duration(seconds: 4)
-                : const Duration(seconds: 10)),
+                ? ContrastMotion.toast
+                : ContrastMotion.toastWithAction),
+        persist: false,
+        margin: EdgeInsets.fromLTRB(side, 0, side, ContrastSpace.sm),
         content: Semantics(
           liveRegion: true,
           label: status == null ? message : '${status.label}: $message',
@@ -306,6 +304,7 @@ class ContrastDialog extends StatelessWidget {
             variant: destructive
                 ? ContrastButtonVariant.destructive
                 : ContrastButtonVariant.primary,
+            size: ContrastButtonSize.medium,
             onPressed: () => Navigator.of(context).pop(true),
           ),
         ],
@@ -317,37 +316,41 @@ class ContrastDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: ContrastSize.maxDialogWidth),
-    child: AlertDialog(
-      icon: icon == null
-          ? null
-          : ContrastIcon(
-              icon!,
-              size: ContrastSize.iconLg,
-              color: context.colors.status,
-            ),
-      iconColor: context.colors.status,
-      title: Text(title),
-      scrollable: true,
-      content: message == null && content == null
-          ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (message != null) Text(message!),
-                if (content != null) ...[ContrastSpace.gapLg, content!],
-              ],
-            ),
-      actionsOverflowDirection: VerticalDirection.up,
-      actionsOverflowButtonSpacing: ContrastSpace.sm,
-      actionsAlignment: MainAxisAlignment.end,
-      actionsPadding: const EdgeInsetsDirectional.fromSTEB(
-        ContrastSpace.xl,
-        0,
-        ContrastSpace.xl,
-        ContrastSpace.xl,
+    // White, so fields and quiet buttons inside take the neutral fill.
+    child: ContrastSurfaceScope(
+      filled: false,
+      child: AlertDialog(
+        icon: icon == null
+            ? null
+            : ContrastIcon(
+                icon!,
+                size: ContrastSize.iconLg,
+                color: context.colors.status,
+              ),
+        iconColor: context.colors.status,
+        title: Text(title),
+        scrollable: true,
+        content: message == null && content == null
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (message != null) Text(message!),
+                  if (content != null) ...[ContrastSpace.gapLg, content!],
+                ],
+              ),
+        actionsOverflowDirection: VerticalDirection.up,
+        actionsOverflowButtonSpacing: ContrastSpace.sm,
+        actionsAlignment: MainAxisAlignment.end,
+        actionsPadding: const EdgeInsetsDirectional.fromSTEB(
+          ContrastSpace.xl,
+          0,
+          ContrastSpace.xl,
+          ContrastSpace.xl,
+        ),
+        actions: actions,
       ),
-      actions: actions,
     ),
   );
 }
@@ -360,10 +363,10 @@ class ContrastDialog extends StatelessWidget {
 ///
 /// Anatomy: 28dp top corners ([ContrastRadius.sheet]), a pill drag handle,
 /// a header with the title on the start side and a close button on the end
-/// side, content that hugs its height up to [maxHeightFactor] of the screen
-/// and scrolls inside beyond that, and optional sticky [actions] above a
-/// hairline. Dismiss by drag, scrim tap, close, Escape or back. Respects
-/// the keyboard inset and the bottom safe area.
+/// side (or any [ContrastSheetHeader] form), content that hugs its height up
+/// to [maxHeightFactor] of the screen and scrolls inside beyond that, and
+/// optional sticky actions. Dismiss by drag, scrim tap, close, Escape or
+/// back. Respects the keyboard inset and the bottom safe area.
 ///
 /// Tokens: [ContrastRadius.sheet], [ContrastColors.surface] (or
 /// [ContrastColors.canvas] with `canvas: true`), [ContrastColors.scrim],
@@ -372,12 +375,13 @@ abstract final class ContrastBottomSheet {
   /// The share of the screen height a sheet grows to before it scrolls.
   static const double maxHeightFactor = 0.85;
 
-  /// Shows a modal sheet; resolves with the value it is popped with.
-  /// [canvas] draws the sheet in the grey canvas colour so white rows and
-  /// cards read on it (fields inside flip to a white fill).
+  /// Shows a modal sheet; resolves with the value it is popped with. Give a
+  /// [title], or a [header] of another form, never both. [canvas] draws the
+  /// sheet in the grey canvas colour so white rows and cards read on it.
   static Future<T?> show<T>(
     BuildContext context, {
-    required String title,
+    String? title,
+    ContrastSheetHeader? header,
     required Widget child,
     List<Widget> actions = const [],
     bool canvas = false,
@@ -393,6 +397,7 @@ abstract final class ContrastBottomSheet {
       ),
       child: ContrastSheet(
         title: title,
+        header: header,
         actions: actions,
         canvas: canvas,
         child: child,
@@ -404,18 +409,29 @@ abstract final class ContrastBottomSheet {
 /// The pill drag handle at the top of a sheet.
 class ContrastSheetHandle extends StatelessWidget {
   /// A drag handle.
-  const ContrastSheetHandle({super.key});
+  const ContrastSheetHandle({super.key, this.onPhoto = false});
+
+  /// White, for a photo behind it.
+  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: ContrastSpace.md),
+      padding: const EdgeInsets.only(
+        top: ContrastSpace.lg,
+        bottom: ContrastSpace.sm,
+      ),
       child: Center(
         child: Container(
-          width: ContrastSpace.xxl,
-          height: ContrastSpace.xs,
+          width: ContrastSize.dragHandle.width,
+          height: ContrastSize.dragHandle.height,
           decoration: ShapeDecoration(
-            color: context.colors.borderStrong,
+            color: onPhoto
+                // contrast-ignore: palette-in-ui — white on a photo.
+                ? ContrastPalette.white
+                : context.colors.textSecondary.withValues(
+                    alpha: ContrastOpacity.inactive,
+                  ),
             shape: ContrastShape.pill,
           ),
         ),
@@ -424,22 +440,385 @@ class ContrastSheetHandle extends StatelessWidget {
   );
 }
 
+enum _SheetForm { plain, lead, centered, photo }
+
+/// The top of a sheet: one component, one form per kind of content.
+///
+/// Use for: the head of a [ContrastBottomSheet] or [ContrastSheet] when a
+/// title alone is not enough. Don't use for: pages (use [ContrastTopBar]).
+///
+/// * **Plain** (the default constructor) — title, an optional line, back, a
+///   text action, and a pinned widget under it such as a search field;
+/// * **[ContrastSheetHeader.lead]** — an avatar or thumbnail beside the
+///   title, for a sheet about one person or thing;
+/// * **[ContrastSheetHeader.centered]** — an icon in a circle over a centred
+///   title, for a message or a permission;
+/// * **[ContrastSheetHeader.photo]** — a full-bleed photo, edge to edge, with
+///   the title under it.
+///
+/// Every form has the drag handle and, when the sheet can be dismissed, a
+/// close button on the end side.
+///
+/// Tokens: [ContrastTypography.titleLarge], [ContrastSize.sheetPhoto],
+/// [ContrastSize.thumbSm], [ContrastSize.thumbLg].
+class ContrastSheetHeader extends StatelessWidget {
+  /// A title, with optional back, action and pinned [bottom].
+  const ContrastSheetHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.onBack,
+    this.actionLabel,
+    this.onAction,
+    this.bottom,
+  }) : _form = _SheetForm.plain,
+       leading = null,
+       detail = null,
+       icon = null,
+       image = null,
+       imageLabel = null;
+
+  /// A 56dp [leading] avatar or thumbnail beside the title.
+  const ContrastSheetHeader.lead({
+    super.key,
+    required this.title,
+    required Widget this.leading,
+    this.subtitle,
+    this.detail,
+  }) : _form = _SheetForm.lead,
+       onBack = null,
+       actionLabel = null,
+       onAction = null,
+       bottom = null,
+       icon = null,
+       image = null,
+       imageLabel = null;
+
+  /// An [icon] in a circle over a centred title.
+  const ContrastSheetHeader.centered({
+    super.key,
+    required this.title,
+    required ContrastIconData this.icon,
+    this.subtitle,
+  }) : _form = _SheetForm.centered,
+       leading = null,
+       detail = null,
+       onBack = null,
+       actionLabel = null,
+       onAction = null,
+       bottom = null,
+       image = null,
+       imageLabel = null;
+
+  /// A full-bleed [image] with the title under it.
+  const ContrastSheetHeader.photo({
+    super.key,
+    required this.title,
+    required ImageProvider this.image,
+    this.imageLabel,
+    this.subtitle,
+    this.detail,
+  }) : _form = _SheetForm.photo,
+       leading = null,
+       onBack = null,
+       actionLabel = null,
+       onAction = null,
+       bottom = null,
+       icon = null;
+
+  final _SheetForm _form;
+
+  /// The title.
+  final String title;
+
+  /// A line under the title, when it carries a fact.
+  final String? subtitle;
+
+  /// Plain form: shows a back button before the title.
+  final VoidCallback? onBack;
+
+  /// Plain form: a text action before the close button ("Clear all").
+  final String? actionLabel;
+
+  /// Called by the text action.
+  final VoidCallback? onAction;
+
+  /// Plain form: pinned under the title (a search field, a control).
+  final Widget? bottom;
+
+  /// Lead form: the avatar or thumbnail.
+  final Widget? leading;
+
+  /// Lead and photo forms: one more fact (a rating, a price).
+  final Widget? detail;
+
+  /// Centred form: the glyph.
+  final ContrastIconData? icon;
+
+  /// Photo form: the photo.
+  final ImageProvider? image;
+
+  /// What the photo shows, for screen readers. Null hides it from them.
+  final String? imageLabel;
+
+  Widget _close(BuildContext context, {bool onPhoto = false}) =>
+      ContrastIconButton(
+        icon: ContrastIcons.close,
+        semanticLabel: 'Close',
+        variant: onPhoto
+            ? ContrastIconButtonVariant.surface
+            : ContrastIconButtonVariant.standard,
+        onImage: onPhoto,
+        onPressed: () => Navigator.of(context).maybePop(),
+      );
+
+  Widget _words(BuildContext context, {bool centered = false}) {
+    final t = context.type;
+    final align = centered ? TextAlign.center : TextAlign.start;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: centered
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, textAlign: align, style: t.titleLarge),
+        ),
+        if (subtitle != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(top: ContrastSpace.xxs),
+            child: Text(
+              subtitle!,
+              textAlign: align,
+              style: (centered ? t.bodyMedium : t.bodySmall).copyWith(
+                color: context.colors.textSecondary,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final closable = Navigator.maybeOf(context)?.canPop() ?? false;
+    return switch (_form) {
+      _SheetForm.plain => _plain(context, closable),
+      _SheetForm.lead => _lead(context, closable),
+      _SheetForm.centered => _centered(context, closable),
+      _SheetForm.photo => _photo(context, closable),
+    };
+  }
+
+  Widget _plain(BuildContext context, bool closable) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        // Start/end: in RTL the title sits on the 16dp start edge and the
+        // close button on the end edge.
+        padding: EdgeInsetsDirectional.fromSTEB(
+          onBack == null ? ContrastSpace.lg : ContrastSpace.xs,
+          0,
+          ContrastSpace.xs,
+          ContrastSpace.sm,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: ContrastSize.minTouch),
+          child: Row(
+            children: [
+              if (onBack != null) ...[
+                ContrastIconButton(
+                  icon: ContrastIcons.back,
+                  semanticLabel: MaterialLocalizations.of(
+                    context,
+                  ).backButtonTooltip,
+                  onPressed: onBack,
+                ),
+                ContrastSpace.gapXs,
+              ],
+              Expanded(child: _words(context)),
+              if (actionLabel != null)
+                ContrastButton(
+                  label: actionLabel!,
+                  variant: ContrastButtonVariant.tertiary,
+                  onPressed: onAction,
+                ),
+              if (closable) _close(context),
+            ],
+          ),
+        ),
+      ),
+      if (bottom != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            ContrastSpace.lg,
+            0,
+            ContrastSpace.lg,
+            ContrastSpace.sm,
+          ),
+          child: bottom,
+        ),
+    ],
+  );
+
+  Widget _lead(BuildContext context, bool closable) => Padding(
+    padding: const EdgeInsetsDirectional.fromSTEB(
+      ContrastSpace.lg,
+      0,
+      ContrastSpace.xs,
+      ContrastSpace.md,
+    ),
+    child: Row(
+      children: [
+        ClipRRect(
+          borderRadius: ContrastRadius.containerAll,
+          child: SizedBox.square(
+            dimension: ContrastSize.thumbSm,
+            child: leading,
+          ),
+        ),
+        ContrastSpace.gapMd,
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _words(context),
+              if (detail != null) ...[ContrastSpace.gapXs, detail!],
+            ],
+          ),
+        ),
+        if (closable) _close(context),
+      ],
+    ),
+  );
+
+  Widget _centered(BuildContext context, bool closable) => Stack(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          ContrastSpace.xl,
+          ContrastSpace.sm,
+          ContrastSpace.xl,
+          ContrastSpace.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ContrastIconBubble(
+              icon: icon!,
+              size: ContrastSize.thumbLg,
+              iconSize: ContrastSize.iconFeature,
+            ),
+            ContrastSpace.gapMd,
+            Center(child: _words(context, centered: true)),
+          ],
+        ),
+      ),
+      if (closable)
+        PositionedDirectional(
+          top: 0,
+          end: ContrastSpace.xs,
+          child: _close(context),
+        ),
+    ],
+  );
+
+  Widget _photo(BuildContext context, bool closable) {
+    final words = _words(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: ContrastSize.sheetPhoto,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image(
+                image: image!,
+                fit: BoxFit.cover,
+                semanticLabel: imageLabel,
+                excludeFromSemantics: imageLabel == null,
+              ),
+              // A shade under the handle, so it shows on a light sky.
+              const Align(
+                alignment: Alignment.topCenter,
+                child: SizedBox(
+                  height: ContrastSize.thumbLg,
+                  width: double.infinity,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: ContrastScrim.top,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const Align(
+                alignment: Alignment.topCenter,
+                child: ContrastSheetHandle(onPhoto: true),
+              ),
+              if (closable)
+                PositionedDirectional(
+                  top: ContrastSpace.md,
+                  end: ContrastSpace.md,
+                  child: _close(context, onPhoto: true),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            ContrastSpace.lg,
+            ContrastSpace.lg,
+            ContrastSpace.lg,
+            ContrastSpace.sm,
+          ),
+          child: detail == null
+              ? words
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: words),
+                    ContrastSpace.gapMd,
+                    detail!,
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
 /// The body of a [ContrastBottomSheet]: handle, header, scrolling content
 /// and sticky actions. Use directly to embed a sheet layout (e.g. in a side
 /// panel).
 class ContrastSheet extends StatelessWidget {
-  /// A sheet body.
+  /// A sheet body. Give a [title] or a [header], not both.
   const ContrastSheet({
     super.key,
-    required this.title,
+    this.title,
+    this.header,
     required this.child,
     this.actions = const [],
     this.canvas = false,
     this.showHandle = true,
-  });
+  }) : assert(
+         (title == null) != (header == null),
+         'Give a title or a header, which has its own title.',
+       );
 
-  /// The title.
-  final String title;
+  /// The title of a plain header.
+  final String? title;
+
+  /// A header of another form.
+  final ContrastSheetHeader? header;
 
   /// The content. It hugs its height and scrolls when taller than the
   /// space the sheet may take.
@@ -456,8 +835,8 @@ class ContrastSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canPop = Navigator.of(context).canPop();
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final head = header ?? ContrastSheetHeader(title: title!);
     return ContrastSurfaceScope(
       filled: canvas,
       child: Padding(
@@ -468,77 +847,37 @@ class ContrastSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (showHandle) const ContrastSheetHandle(),
-            Padding(
-              // Start/end: in RTL the title sits on the 16dp start edge and
-              // the close button on the end edge.
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                ContrastSpace.lg,
-                0,
-                ContrastSpace.xs,
-                ContrastSpace.sm,
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: ContrastSize.minTouch,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title,
-                          style: context.type.titleLarge.emphasized,
-                        ),
-                      ),
-                    ),
-                    if (canPop)
-                      ContrastIconButton(
-                        icon: ContrastIcons.close,
-                        semanticLabel: 'Close',
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+            // The photo form draws its own handle over the photo.
+            if (showHandle && head._form != _SheetForm.photo)
+              const ContrastSheetHandle(),
+            head,
             Flexible(
               child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
                   ContrastSpace.lg,
-                  0,
+                  ContrastSpace.sm,
                   ContrastSpace.lg,
-                  actions.isEmpty
-                      ? ContrastSpace.xl + bottom
-                      : ContrastSpace.lg,
+                  actions.isEmpty ? ContrastSpace.lg + bottom : 0,
                 ),
                 child: child,
               ),
             ),
             if (actions.isNotEmpty)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: context.colors.borderSubtle),
-                  ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  ContrastSpace.lg,
+                  ContrastSpace.lg,
+                  ContrastSpace.lg,
+                  ContrastSpace.lg + bottom,
                 ),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    ContrastSpace.lg,
-                    ContrastSpace.md,
-                    ContrastSpace.lg,
-                    ContrastSpace.md + bottom,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < actions.length; i++) ...[
-                        if (i > 0) ContrastSpace.gapSm,
-                        actions[i],
-                      ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < actions.length; i++) ...[
+                      if (i > 0) ContrastSpace.gapSm,
+                      actions[i],
                     ],
-                  ),
+                  ],
                 ),
               ),
           ],
@@ -637,22 +976,21 @@ class ContrastSpinner extends StatelessWidget {
   );
 }
 
-/// A placeholder shape shown while content loads. It pulses gently and
-/// stays still when reduce-motion is on.
+/// A placeholder shape shown while content loads: one flat tone. It does not
+/// pulse or shimmer, so a loading screen paints once and rests.
 ///
 /// Use for: first loads of known layouts (lists, cards, profiles). Don't
 /// use for: actions (use [ContrastSpinner] in the button) or loads under
 /// ~300ms (show nothing).
 ///
-/// Tokens: [ContrastColors.skeleton], [ContrastRadius.sm],
-/// [ContrastMotion.loop].
-class ContrastSkeleton extends StatefulWidget {
+/// Tokens: [ContrastColors.skeleton], [ContrastRadius.lg].
+class ContrastSkeleton extends StatelessWidget {
   /// A block of [width] × [height].
   const ContrastSkeleton({
     super.key,
     this.width,
     this.height = ContrastSpace.lg,
-    this.radius = ContrastRadius.sm,
+    this.radius = ContrastRadius.lg,
   });
 
   /// A circle of [size] (avatars).
@@ -673,43 +1011,13 @@ class ContrastSkeleton extends StatefulWidget {
   final double radius;
 
   @override
-  State<ContrastSkeleton> createState() => _ContrastSkeletonState();
-}
-
-class _ContrastSkeletonState extends State<ContrastSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: ContrastMotion.loop,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (ContrastMotion.reduced(context)) {
-      _ctrl.stop();
-    } else if (!_ctrl.isAnimating) {
-      _ctrl.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: FadeTransition(
-      opacity: Tween<double>(begin: 1, end: 0.55).animate(_ctrl),
-      child: Container(
-        width: widget.width,
-        height: widget.height,
-        decoration: BoxDecoration(
-          color: context.colors.skeleton,
-          borderRadius: BorderRadius.circular(widget.radius),
-        ),
+    child: Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: context.colors.skeleton,
+        borderRadius: BorderRadius.circular(radius),
       ),
     ),
   );
@@ -735,16 +1043,18 @@ enum ContrastEmptyKind {
   final ContrastIconData icon;
 }
 
-/// A centred message for empty, error, offline and no-results screens.
+/// A card for empty, error, offline and no-results screens.
 ///
 /// Use for: a list or page with nothing to show. Don't use for: errors in
 /// part of a page (use [ContrastNotice]).
 ///
-/// Anatomy: 48dp icon, [title] (what is going on), [message] (why and what
-/// to do), one primary action ("Add item", "Retry", "Clear filters").
+/// Anatomy: a white card at its own height (it never stretches to fill the
+/// page) with an icon in a 64dp circle, [title] (what is going on), [message]
+/// (why and what to do) and one full-width primary action ("Add item", "Retry", "Clear filters").
 ///
-/// Tokens: [ContrastSize.iconXl], [ContrastTypography.titleLarge],
-/// [ContrastTypography.bodyMedium], [ContrastSpace.xxxl].
+/// Tokens: [ContrastSize.emptyMark], [ContrastSize.iconFeature],
+/// [ContrastRadius.card], [ContrastTypography.titleMedium],
+/// [ContrastTypography.bodyMedium].
 class ContrastEmptyState extends StatelessWidget {
   /// An empty state.
   const ContrastEmptyState({
@@ -778,52 +1088,64 @@ class ContrastEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Semantics(
-      container: true,
-      liveRegion: kind == ContrastEmptyKind.error,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ContrastSpace.xl,
-          vertical: ContrastSpace.xxxl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ContrastIcon(
-              icon ?? kind.icon,
-              size: ContrastSize.iconXl,
-              color: c.textPrimary,
-            ),
-            ContrastSpace.gapLg,
-            Semantics(
-              header: true,
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: context.type.titleLarge,
+    return Align(
+      alignment: AlignmentDirectional.topCenter,
+      heightFactor: 1,
+      child: Semantics(
+        container: true,
+        liveRegion: kind == ContrastEmptyKind.error,
+        child: ContrastCard(
+          padding: const EdgeInsets.fromLTRB(
+            ContrastSpace.lg,
+            ContrastSpace.xxl,
+            ContrastSpace.lg,
+            ContrastSpace.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: ContrastIconBubble(
+                  icon: icon ?? kind.icon,
+                  size: ContrastSize.emptyMark,
+                  iconSize: ContrastSize.iconFeature,
+                ),
               ),
-            ),
-            if (message != null) ...[
-              ContrastSpace.gapSm,
-              Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: context.type.bodyMedium.copyWith(color: c.textSecondary),
+              ContrastSpace.gapLg,
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: context.type.titleMedium.emphasized,
+                ),
               ),
+              if (message != null) ...[
+                ContrastSpace.gapXs,
+                Text(
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: context.type.bodyMedium.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              ],
+              if (actionLabel != null) ...[
+                ContrastSpace.gapXl,
+                ContrastButton(
+                  label: actionLabel!,
+                  onPressed: onAction,
+                  expand: true,
+                  icon:
+                      kind == ContrastEmptyKind.error ||
+                          kind == ContrastEmptyKind.offline
+                      ? ContrastIcons.refresh
+                      : null,
+                ),
+              ],
             ],
-            if (actionLabel != null) ...[
-              ContrastSpace.gapXl,
-              ContrastButton(
-                label: actionLabel!,
-                onPressed: onAction,
-                icon:
-                    kind == ContrastEmptyKind.error ||
-                        kind == ContrastEmptyKind.offline
-                    ? ContrastIcons.refresh
-                    : null,
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -836,8 +1158,8 @@ class ContrastEmptyState extends StatelessWidget {
 /// [ContrastIconButton]) and abbreviations. Don't use for: essential
 /// information or instructions (they are hidden on touch devices).
 ///
-/// Shape: [ContrastRadius.tooltip] — a pill at one line, a rounded
-/// rectangle when it wraps.
+/// Small corners ([ContrastRadius.tooltip]), at least 24dp tall; it waits
+/// 800ms, so a resting pointer does not pop it over the content.
 ///
 /// Tokens: [ContrastColors.surfaceInverse], [ContrastRadius.tooltip],
 /// [ContrastTypography.bodySmall].

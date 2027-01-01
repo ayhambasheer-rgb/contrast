@@ -17,6 +17,7 @@ class ContrastFocusRing extends StatelessWidget {
     required this.visible,
     required this.child,
     this.shape = ContrastShape.pill,
+    this.inset = EdgeInsets.zero,
   });
 
   /// Whether the ring shows (keyboard / switch focus only, not touch).
@@ -29,29 +30,38 @@ class ContrastFocusRing extends StatelessWidget {
   /// and circles.
   final ShapeBorder shape;
 
+  /// How far the drawn control sits inside [child]'s box.
+  final EdgeInsets inset;
+
   /// The focused control.
   final Widget child;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
     foregroundPainter: visible
-        ? _RingPainter(shape, context.colors.focus, Directionality.of(context))
+        ? _RingPainter(
+            shape,
+            inset,
+            context.colors.focus,
+            Directionality.of(context),
+          )
         : null,
     child: child,
   );
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.shape, this.color, this.direction);
+  _RingPainter(this.shape, this.inset, this.color, this.direction);
 
   final ShapeBorder shape;
+  final EdgeInsets inset;
   final Color color;
   final TextDirection direction;
 
   @override
   void paint(Canvas canvas, Size size) {
     const out = ContrastStroke.focusGap + ContrastStroke.focus / 2;
-    final rect = (Offset.zero & size).inflate(out);
+    final rect = inset.deflateRect(Offset.zero & size).inflate(out);
     // Rounded rectangles grow their radius by the offset so the ring stays
     // concentric; pills and circles are concentric by construction.
     final s = shape;
@@ -78,14 +88,18 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.color != color || old.shape != shape || old.direction != direction;
+      old.color != color ||
+      old.shape != shape ||
+      old.inset != inset ||
+      old.direction != direction;
 }
 
 /// The interaction primitive for anything tappable that is not a Material
 /// button: tiles, swatches, calendar cells, custom cards, rating stars.
 ///
 /// It gives the mark every state a button has:
-/// * **hover / pressed** — the mark dims to [ContrastOpacity.pressedMark];
+/// * **pressed** — the mark dims to [ContrastOpacity.pressedMark]; hover
+///   changes nothing;
 /// * **focus** — keyboard focus draws a [ContrastFocusRing], and Enter or
 ///   Space activate it;
 /// * **disabled** — with no [onTap] it leaves focus traversal, ignores
@@ -141,7 +155,6 @@ class ContrastTappable extends StatefulWidget {
 
 class _ContrastTappableState extends State<ContrastTappable> {
   bool _pressed = false;
-  bool _hovered = false;
   bool _focused = false;
 
   void _press(bool v) {
@@ -152,7 +165,7 @@ class _ContrastTappableState extends State<ContrastTappable> {
   Widget build(BuildContext context) {
     final onTap = widget.onTap;
     final enabled = onTap != null;
-    final dim = enabled && (_pressed || _hovered);
+    final dim = enabled && _pressed;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -165,7 +178,6 @@ class _ContrastTappableState extends State<ContrastTappable> {
         autofocus: widget.autofocus,
         mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
         onShowFocusHighlight: (v) => setState(() => _focused = v),
-        onShowHoverHighlight: (v) => setState(() => _hovered = v),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
@@ -216,6 +228,7 @@ class ContrastFocusHost extends StatefulWidget {
     super.key,
     required this.builder,
     this.shape = ContrastShape.pill,
+    this.inset = EdgeInsets.zero,
     this.focusNode,
   });
 
@@ -225,6 +238,10 @@ class ContrastFocusHost extends StatefulWidget {
   /// The outline the ring follows: the control's shape (a pill by
   /// default, since every Contrast control is one).
   final ShapeBorder shape;
+
+  /// How far the drawn control sits inside its touch target, so the ring
+  /// hugs a 32dp chip or a 40dp disc, not the 48dp box around it.
+  final EdgeInsets inset;
 
   /// An optional external node; otherwise one is created.
   final FocusNode? focusNode;
@@ -276,6 +293,7 @@ class _ContrastFocusHostState extends State<ContrastFocusHost> {
   Widget build(BuildContext context) => ContrastFocusRing(
     visible: _ring,
     shape: widget.shape,
+    inset: widget.inset,
     child: widget.builder(context, _node),
   );
 }

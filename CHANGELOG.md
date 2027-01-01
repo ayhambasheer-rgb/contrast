@@ -2,6 +2,56 @@
 
 All notable changes to Contrast. The project follows [semantic versioning](https://semver.org): patch for fixes, minor for new components, roles or options, major for removed or renamed APIs and changed token values.
 
+## 2.0.0 — 2027-01-01
+
+Contrast catches up with Safeer: the same shapes, sizes, type scale, selection rules, motion and component set, still in black, white and grey. Token values and a few APIs change, so this is a major version.
+
+### The rules that changed
+
+- **A choice is an outline.** Chips, segments, tabs, options, checkboxes and cards mark the chosen one with a 1.5dp ink outline (small controls add a pale fill), never a solid black shape. Solid ink is left to the one primary action, to where you are, and to what is measured. New roles `surfaceSelected` / `onSurfaceSelected` and `ContrastStroke.selected`.
+- **Nothing moves on an idle screen.** The carousel has no autoplay and skeletons do not pulse.
+- **Nothing changes on hover.** `ContrastOpacity.hover` is gone; focus and press stay.
+- **One grey for the canvas and the neutral fill** (`#F5F5F5`). Fields, secondary buttons and tiles are white with a hairline on the canvas and take the neutral fill on a card, sheet or dialog. `ContrastSurfaceScope` decides; outside any scope it now assumes the canvas.
+
+### Tokens
+
+- Type: the Material 3 sizes (57/45/36, 32/28/24, 22/16/14, 16/14/12, 14/12/11), line heights 1.4–1.5, headings semibold, labels medium. `.emphasized` turns regular into semibold and anything heavier into bold.
+- Motion: `fast` 150, `quick` 200 (new), `normal` 250, `slow` 350ms, the Material 3 curves, `toast`, `toastWithAction`, `tooltipWait`. Removed `carouselInterval`, `carouselResume`.
+- Radius: toasts and tooltips 4, checkboxes 2, tables 12; new `pressed` (16) and `xs` (2).
+- Size: small buttons 40, chips 32, list rows 56, island 72, docked bar 80, avatars 28/32/48/56/72/80, badges 16 and 6, page dots 12 and 32 × 6; new sizes for marks, thumbnails, icons (12, 18, 28, 44), the action bar and media. Spacing gains `lgPlus` (20) and `section` (40).
+- Greys 50–300 move to `#F5F5F5`, `#EBEBEB`, `#E2E2E2`, `#D2D2D2`; the scrim is 32% in light. New `ContrastScrim` shades for photos.
+
+### Components
+
+- **Button:** the primary is 56dp by default, the rest 48dp; filled and outlined buttons round off to 16dp while pressed; loading keeps the width; `secondary` is a quiet fill with a hairline, the new `outlined` has the strong outline; `tertiary` is no longer underlined. Haptics on tap.
+- **Icon button:** every variant is a 40dp disc in a 48dp target, and its focus ring hugs the disc; new `tonal`, `badge`, `onImage`, `compact`.
+- **Text field:** the label sits inside and floats. New `textDirection`, `textCapitalization`, `autocorrect`. Search is white with a hairline.
+- **Bottom navigation:** the island is a frosted ink pill that hugs its tabs; a white pill slides to the current one, which alone writes its label (the others keep their name for screen readers and long press). The docked bar is ink too.
+- **Top bar:** the home form has the menu at the start and search at the end, with room for one more button (`beside`).
+- **Quantity stepper:** two outlined discs, minus always on the left; with `min: 0` the last minus is a bin.
+- **Action footer:** the total on one line over a full-width button. **Key–value card:** `onEdit`, `footer`. **Info row:** label over value, `onTap`, `card`. **Result header:** an 80dp mark, `reference`. **Empty state:** a card. **Stars:** half stars. **Price:** `from`. **Tag:** white with a hairline, `dot`. **Switch:** `icon`.
+- **Sheets:** `ContrastBottomSheet.show` and `ContrastSheet` take a `title` or a `ContrastSheetHeader`.
+- **Chat:** bubbles take `role`, `avatar` and `attachment`; the composer is one rounded body, with `docked` and `onStop`.
+- **Toast:** 3s, 5s with an action, at most 600dp wide.
+- **Fixed:** choosing a chip no longer shifts the row by 1dp.
+
+### New components (24)
+
+`ContrastFavoriteButton`, `ContrastActionBar`, `ContrastPromoCodeField`, `ContrastChecklistItem`, `ContrastAddOnCard`, `ContrastOptionTile`, `ContrastSelectCard`, `ContrastOptionChip`, `ContrastSuggestionChip`, `ContrastChipGroup`, `ContrastRangeSlider`, `ContrastIconBubble`, `ContrastAccordion`, `ContrastSummaryRow`, `ContrastFactsGrid`, `ContrastMeterRow`, `ContrastLevelMeter`, `ContrastInclusionList`, `ContrastCartLine`, `ContrastChatNote`, `ContrastQuickReplies`, `ContrastConversationTile`, `ContrastListPage`, `ContrastDetailPage`; and the parts `ContrastRadio`, `ContrastSheetHeader`, `ContrastFrosted`.
+
+### Moving from 1.x
+
+| 1.x | 2.0 |
+|---|---|
+| `ContrastCarousel(autoplay:, interval:, pauseAfterTouch:)` | Remove them; it stays still. |
+| `ContrastInfoRow(emphasize: true)` | `ContrastSummaryRow(emphasized: true)`; use it for any label … value line. |
+| `ContrastOpacity.hover`, `ContrastMotion.carouselInterval` / `carouselResume` | Removed. |
+| `ContrastButtonVariant.secondary` for a strong outline | `ContrastButtonVariant.outlined`. |
+| A primary button that should stay 48dp | `size: ContrastButtonSize.medium`. |
+| Fields in a white container of your own | Wrap it in `ContrastSurfaceScope(filled: false)`. |
+| `find.text('Search')` on the island in tests | Tabs other than the current one have no visible label; find them by semantics label. |
+| `ContrastColors(...)` built from scratch | Add `surfaceSelected` and `onSurfaceSelected`. |
+
 ## 1.2.1 — 2026-12-24
 
 - **Fixed:** the `ContrastSectionHeader` action ("See all") sits at the trailing edge of the row, in LTR and RTL. It was drawn from the middle of the row when the label was short.
