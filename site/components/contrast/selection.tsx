@@ -4,7 +4,12 @@ import * as React from "react";
 import { Checkbox as CB, RadioGroup as RG, Switch as SW, Slider as SL } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { Icon, type ContrastIconName } from "./icon";
+import { IconButton } from "./buttons";
 import { FieldError } from "./inputs";
+
+// One selection grammar for every control below: what you chose is a 1.5px ink
+// outline, never a solid fill (chips, segments and checkboxes add the pale
+// fill; cards and rows stay white). Solid ink is for what is measured or set.
 
 /* ── Checkbox ─────────────────────────────────────────────────────────── */
 
@@ -41,9 +46,9 @@ export function Checkbox({ label, checked, defaultChecked, onCheckedChange, desc
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-e` : description ? `${id}-d` : undefined}
           className={cn(
-            "mt-[2px] inline-flex size-[20px] shrink-0 items-center justify-center rounded-sm border-2 border-border-strong bg-transparent",
-            "transition-colors duration-fast data-[state=checked]:border-selected data-[state=checked]:bg-selected data-[state=checked]:text-on-selected",
-            "data-[state=indeterminate]:border-selected data-[state=indeterminate]:bg-selected data-[state=indeterminate]:text-on-selected",
+            "mt-[2px] inline-flex size-[20px] shrink-0 items-center justify-center rounded-xs border-2 border-border-strong bg-transparent",
+            "transition-colors duration-fast data-[state=checked]:border-border-selected data-[state=checked]:bg-surface-selected data-[state=checked]:text-on-surface-selected",
+            "data-[state=indeterminate]:border-border-selected data-[state=indeterminate]:bg-surface-selected data-[state=indeterminate]:text-on-surface-selected",
             "disabled:border-border-disabled disabled:data-[state=checked]:border-action-disabled disabled:data-[state=checked]:bg-action-disabled disabled:data-[state=checked]:text-on-action-disabled",
             error && "border-status",
           )}
@@ -144,18 +149,20 @@ export interface SwitchProps {
   defaultChecked?: boolean;
   onCheckedChange?: (v: boolean) => void;
   description?: string;
+  icon?: ContrastIconName;
   disabled?: boolean;
   className?: string;
 }
 
 /** ContrastSwitch: a 52×32 pill track; on carries a check in the thumb. */
-export function Switch({ label, checked, defaultChecked, onCheckedChange, description, disabled, className }: SwitchProps) {
+export function Switch({ label, checked, defaultChecked, onCheckedChange, description, icon, disabled, className }: SwitchProps) {
   const id = React.useId();
   return (
     <label
       htmlFor={id}
       className={cn("flex min-h-[48px] items-center gap-lg py-sm", disabled ? "cursor-not-allowed" : "cursor-pointer", className)}
     >
+      {icon && <Icon name={icon} className={disabled ? "text-text-disabled" : "text-text-secondary"} />}
       <span className="flex flex-1 flex-col gap-xxs">
         <span className={cn("text-body-large", disabled && "text-text-disabled")}>{label}</span>
         {description && <span className={cn("text-body-medium", disabled ? "text-text-disabled" : "text-text-secondary")}>{description}</span>}
@@ -201,34 +208,38 @@ export interface ChipProps {
   /** Input chips: removes the value. */
   onDelete?: () => void;
   icon?: ContrastIconName;
+  /** Lifts the chip, for chips over a map or photo. */
+  elevated?: boolean;
   disabled?: boolean;
   className?: string;
 }
 
-/** ContrastChip: a 36px pill (48px target) for filters, choices and entered values. */
-export function Chip({ label, kind = "filter", selected = false, onSelectedChange, onDelete, icon, disabled, className }: ChipProps) {
+/** ContrastChip: a 32px pill (48px target) for filters, choices and entered values. Choosing one never changes its width. */
+export function Chip({ label, kind = "filter", selected = false, onSelectedChange, onDelete, icon, elevated, disabled, className }: ChipProps) {
   const base = cn(
-    "inline-flex min-h-[36px] items-center gap-sm rounded-control border text-label-medium transition-colors duration-normal ease-standard",
+    "inline-flex h-[32px] items-center rounded-control text-label-large transition-colors duration-fast ease-standard",
     disabled
-      ? "cursor-not-allowed border-border-disabled bg-action-disabled text-text-disabled"
+      ? "cursor-not-allowed border border-border-disabled bg-action-disabled text-on-action-disabled"
       : selected
-        ? "border-selected bg-selected text-on-selected"
-        : "border-border-strong bg-surface text-text-primary",
+        ? "border-[1.5px] border-border-selected bg-surface-selected text-on-surface-selected"
+        : elevated
+          ? "border border-transparent bg-surface text-text-primary shadow-floating"
+          : "border border-border-subtle bg-surface text-text-primary",
     className,
   );
   if (kind === "input") {
     return (
-      <span className={cn(base, "ps-md pe-xxs")}>
-        {icon && <Icon name={icon} size={18} />}
+      <span className={cn(base, "gap-sm ps-md pe-none")}>
+        {icon && <Icon name={icon} size={18} className="text-text-secondary" />}
         <span>{label}</span>
         <button
           type="button"
           disabled={disabled}
           onClick={onDelete}
           aria-label={`Remove ${label}`}
-          className="state-layer hit-target inline-flex size-[32px] items-center justify-center rounded-full disabled:cursor-not-allowed"
+          className="state-layer hit-target inline-flex size-[30px] items-center justify-center rounded-full disabled:cursor-not-allowed"
         >
-          <Icon name="close" size={18} />
+          <Icon name="close" size={16} />
         </button>
       </span>
     );
@@ -240,12 +251,48 @@ export function Chip({ label, kind = "filter", selected = false, onSelectedChang
       aria-checked={kind === "choice" ? selected : undefined}
       aria-pressed={kind === "filter" ? selected : undefined}
       disabled={disabled}
-      onClick={() => onSelectedChange?.(!selected)}
-      className={cn(base, "state-layer hit-target px-md", (selected || icon) && "ps-sm")}
+      onClick={() => {
+        if (kind === "choice" && selected) return;
+        onSelectedChange?.(!selected);
+      }}
+      // The chosen edge is half a pixel thicker on each side; the resting chip
+      // makes up for it, so a row of chips never shifts.
+      className={cn(base, "state-layer hit-target", selected && !disabled ? "px-[15px]" : "px-[15.5px]")}
     >
-      {selected ? <Icon name="check" size={18} /> : icon ? <Icon name={icon} size={18} /> : null}
-      <span>{label}</span>
+      {icon ? (
+        <>
+          <Icon name={selected ? "check" : icon} size={18} className={cn("me-sm", !selected && !disabled && "text-text-secondary")} />
+          <span>{label}</span>
+        </>
+      ) : selected ? (
+        <>
+          <Icon name="check" size={18} className="me-xs" />
+          <span>{label}</span>
+        </>
+      ) : (
+        <span className="px-[11px]">{label}</span>
+      )}
     </button>
+  );
+}
+
+/** ContrastSuggestionChip: a search or prompt to run with one tap; never selected. */
+export function SuggestionChip({ label, onClick, icon, kind, className }: { label: string; onClick?: () => void; icon?: ContrastIconName; kind?: "recent" | "popular"; className?: string }) {
+  const lead = icon ?? (kind === "recent" ? "time" : kind === "popular" ? "search" : undefined);
+  return (
+    <button type="button" onClick={onClick} className={cn("state-layer hit-target inline-flex h-[32px] items-center gap-sm rounded-control border border-border-subtle bg-surface px-lg text-label-large text-text-primary", className)}>
+      {lead && <Icon name={lead} size={18} className="text-text-secondary" />}
+      {label}
+    </button>
+  );
+}
+
+/** ContrastChipGroup: chips in wrapping rows, 8px apart across and down. */
+export function ChipGroup({ children, label, className }: { children: React.ReactNode; label?: string; className?: string }) {
+  return (
+    <div role={label ? "group" : undefined} aria-label={label} className={cn("flex flex-wrap gap-sm", className)}>
+      {children}
+    </div>
   );
 }
 
@@ -263,8 +310,9 @@ export interface SegmentedControlProps<T extends string> {
 }
 
 /**
- * ContrastSegmentedControl: a white 48px pill track with a hairline; the
- * selected segment is a solid black pill that slides to the choice.
+ * ContrastSegmentedControl: a white 40px pill track with a hairline in a 48px
+ * row; the selected segment is a 32px pill, outlined like a chosen chip, that
+ * slides to the choice.
  */
 export function SegmentedControl<T extends string>({ segments, value, onValueChange, expand = true, label, disabled, className }: SegmentedControlProps<T>) {
   const n = segments.length;
@@ -286,7 +334,7 @@ export function SegmentedControl<T extends string>({ segments, value, onValueCha
       aria-label={label}
       aria-disabled={disabled || undefined}
       className={cn(
-        "relative grid h-[48px] rounded-control border border-border-subtle bg-surface p-[4px]",
+        "relative my-[4px] grid h-[40px] rounded-control border border-border-subtle bg-surface px-[3px]",
         expand ? "w-full" : "w-fit",
         className,
       )}
@@ -295,10 +343,10 @@ export function SegmentedControl<T extends string>({ segments, value, onValueCha
       <span
         aria-hidden
         className={cn(
-          "absolute top-[4px] bottom-[4px] rounded-control transition-[inset-inline-start] duration-normal ease-standard",
-          disabled ? "bg-action-disabled" : "bg-selected",
+          "absolute top-[3px] bottom-[3px] rounded-control border-[1.5px] transition-[inset-inline-start] duration-spring ease-spring",
+          disabled ? "border-border-disabled bg-action-disabled" : "border-border-selected bg-surface-selected",
         )}
-        style={{ width: `calc((100% - 8px) / ${n})`, insetInlineStart: `calc(4px + (100% - 8px) / ${n} * ${index})` }}
+        style={{ width: `calc((100% - 6px) / ${n})`, insetInlineStart: `calc(3px + (100% - 6px) / ${n} * ${index})` }}
       />
       {segments.map((s, i) => {
         const on = i === index;
@@ -322,14 +370,14 @@ export function SegmentedControl<T extends string>({ segments, value, onValueCha
               else if (e.key === "ArrowUp") move(-1, e);
             }}
             className={cn(
-              "state-layer relative z-10 flex min-w-0 items-center justify-center gap-xs rounded-control px-lg text-label-large transition-colors duration-normal",
-              "-my-[4px] h-[48px]",
-              on ? "font-bold text-on-selected" : "font-medium text-text-primary",
+              "relative z-10 flex min-w-0 items-center justify-center gap-xs rounded-control px-md text-label-large transition-colors duration-fast",
+              "-my-[5px] h-[48px] focus-visible:outline-offset-[-6px]",
+              on ? "text-on-surface-selected" : "text-text-primary",
               (disabled || s.disabled) && !on && "cursor-not-allowed text-text-disabled",
               on && disabled && "text-on-action-disabled",
             )}
           >
-            {s.icon && <Icon name={s.icon} size={20} />}
+            {s.icon && <Icon name={s.icon} size={18} />}
             <span className="truncate">{s.label}</span>
           </button>
         );
@@ -348,37 +396,50 @@ export interface QuantityStepperProps {
   min?: number;
   max?: number;
   step?: number;
+  /** Smaller discs for tight rows. */
+  compact?: boolean;
   disabled?: boolean;
   className?: string;
 }
 
-/** ContrastQuantityStepper: one 48px pill — minus, the value, plus. */
-export function QuantityStepper({ value, onValueChange, semanticLabel, min = 0, max = 99, step = 1, disabled, className }: QuantityStepperProps) {
-  const btn =
-    "state-layer inline-flex size-[48px] items-center justify-center rounded-full text-text-primary disabled:cursor-not-allowed disabled:text-text-disabled";
+/**
+ * ContrastQuantityStepper: two outlined discs around the value, minus always on
+ * the left like a number line. With `min` 0 the last minus is a bin.
+ */
+export function QuantityStepper({ value, onValueChange, semanticLabel, min = 0, max = 99, step = 1, compact, disabled, className }: QuantityStepperProps) {
+  const removes = min === 0 && value === step;
   return (
     <div
       role="group"
+      dir="ltr"
       aria-label={semanticLabel}
-      className={cn(
-        "inline-flex h-[48px] items-center rounded-control border",
-        disabled ? "border-border-disabled" : "border-border-strong",
-        className,
-      )}
+      className={cn("inline-flex items-center", className)}
       onKeyDown={(e) => {
         if (e.key === "ArrowUp" && value < max) onValueChange(Math.min(max, value + step));
         if (e.key === "ArrowDown" && value > min) onValueChange(Math.max(min, value - step));
       }}
     >
-      <button type="button" className={btn} aria-label={`Decrease ${semanticLabel.toLowerCase()}`} disabled={disabled || value <= min} onClick={() => onValueChange(Math.max(min, value - step))}>
-        <Icon name="remove" />
-      </button>
-      <output aria-live="polite" className={cn("tabular min-w-[40px] text-center text-title-medium", disabled && "text-text-disabled")}>
+      <IconButton
+        icon={removes ? "delete" : "remove"}
+        semanticLabel={`${removes ? "Remove" : "Decrease"} ${semanticLabel}`}
+        variant="outlined"
+        compact={compact}
+        noTooltip
+        disabled={disabled || value <= min}
+        onClick={() => onValueChange(Math.max(min, value - step))}
+      />
+      <output aria-live="polite" className={cn("tabular min-w-[32px] text-center text-title-medium", disabled ? "text-text-disabled" : "text-text-primary")}>
         {value}
       </output>
-      <button type="button" className={btn} aria-label={`Increase ${semanticLabel.toLowerCase()}`} disabled={disabled || value >= max} onClick={() => onValueChange(Math.min(max, value + step))}>
-        <Icon name="add" />
-      </button>
+      <IconButton
+        icon="add"
+        semanticLabel={`Increase ${semanticLabel}`}
+        variant="outlined"
+        compact={compact}
+        noTooltip
+        disabled={disabled || value >= max}
+        onClick={() => onValueChange(Math.min(max, value + step))}
+      />
     </div>
   );
 }
@@ -432,7 +493,7 @@ export function Slider({ label, value, onValueChange, min = 0, max = 1, division
           aria-valuetext={format(value)}
           className={cn(
             "relative block size-[20px] rounded-full shadow-none transition-transform duration-fast",
-            disabled ? "bg-text-disabled" : "bg-selected hover:scale-110",
+            disabled ? "bg-text-disabled" : "bg-selected",
           )}
         >
           {dragging && (
@@ -443,5 +504,204 @@ export function Slider({ label, value, onValueChange, min = 0, max = 1, division
         </SL.Thumb>
       </SL.Root>
     </div>
+  );
+}
+
+/* ── Range slider ─────────────────────────────────────────────────────── */
+
+export interface RangeSliderProps {
+  label: string;
+  value: [number, number];
+  onValueChange: (v: [number, number]) => void;
+  min: number;
+  max: number;
+  divisions?: number;
+  format?: (v: number) => string;
+  /** Writes the whole range; "20 to 80" by default. */
+  rangeLabel?: (from: string, to: string) => string;
+  disabled?: boolean;
+  className?: string;
+}
+
+/** ContrastRangeSlider: a from–to range with its bounds written in words, so it reads the same in RTL. */
+export function RangeSlider({ label, value, onValueChange, min, max, divisions, format = (v) => String(Math.round(v)), rangeLabel = (a, b) => `${a} to ${b}`, disabled, className }: RangeSliderProps) {
+  const ink = disabled ? "bg-text-disabled" : "bg-selected";
+  return (
+    <div className={cn("flex flex-col", className)}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-md text-label-large">
+        <span>{label}</span>
+        <span className="tabular text-text-secondary">{rangeLabel(format(value[0]), format(value[1]))}</span>
+      </div>
+      <SL.Root
+        value={value}
+        min={min}
+        max={max}
+        step={(max - min) / (divisions ?? 100)}
+        disabled={disabled}
+        onValueChange={(v) => onValueChange([v[0], v[1]])}
+        className="relative flex h-[48px] w-full touch-none select-none items-center"
+      >
+        <SL.Track className="relative h-[4px] grow overflow-hidden rounded-full bg-border-subtle">
+          <SL.Range className={cn("absolute h-full rounded-full", ink)} />
+        </SL.Track>
+        {(["from", "to"] as const).map((k, i) => (
+          <SL.Thumb key={k} aria-label={`${label}, ${k}`} aria-valuetext={format(value[i])} className={cn("hit-target block size-[20px] rounded-full", ink)} />
+        ))}
+      </SL.Root>
+    </div>
+  );
+}
+
+/* ── Options ──────────────────────────────────────────────────────────── */
+
+/** ContrastRadio: the radio mark, for option rows of your own. */
+export function Radio({ selected, size = 20, className }: { selected: boolean; size?: number; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full border-2 bg-surface transition-colors duration-fast", selected ? "border-border-selected" : "border-border-strong", className)}
+      style={{ width: size, height: size }}
+    >
+      <span className={cn("size-1/2 rounded-full bg-border-selected transition-transform duration-fast", selected ? "scale-100" : "scale-0")} />
+    </span>
+  );
+}
+
+/** A checkbox that only shows a state; the row around it is the control. */
+function CheckMark({ checked }: { checked: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "inline-flex size-[20px] shrink-0 items-center justify-center rounded-xs border-2 transition-colors duration-fast",
+        checked ? "border-border-selected bg-surface-selected text-on-surface-selected" : "border-border-strong",
+      )}
+    >
+      {checked && <Icon name="check" size={16} strokeWidth={2.5} />}
+    </span>
+  );
+}
+
+/** White either way; the ink outline is drawn over the content, so nothing moves. */
+const choiceShell = (selected: boolean, radius: string) =>
+  cn(
+    "on-surface relative w-full border border-border-subtle bg-surface text-start text-text-primary",
+    "after:pointer-events-none after:absolute after:-inset-px after:rounded-[inherit] after:border-[1.5px] after:transition-colors after:duration-fast after:content-['']",
+    selected ? "after:border-border-selected" : "after:border-transparent",
+    radius,
+  );
+
+export interface OptionTileProps {
+  title: string;
+  selected: boolean;
+  onSelect?: () => void;
+  subtitle?: string;
+  icon?: ContrastIconName;
+  /** Before the radio: a price, a tag. */
+  trailing?: React.ReactNode;
+  disabled?: boolean;
+  className?: string;
+}
+
+/** ContrastOptionTile: one simple option in a single choice, with a radio at its end. Group them in a `role="radiogroup"`. */
+export function OptionTile({ title, selected, onSelect, subtitle, icon, trailing, disabled, className }: OptionTileProps) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      disabled={disabled}
+      onClick={onSelect}
+      className={cn(choiceShell(selected, "rounded-container"), "flex min-h-[56px] items-center gap-md px-lg py-md disabled:cursor-not-allowed disabled:opacity-[var(--opacity-unavailable)]", className)}
+    >
+      {icon && <Icon name={icon} className={selected ? "" : "text-text-secondary"} />}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-label-large">{title}</span>
+        {subtitle && <span className="text-body-small text-text-secondary">{subtitle}</span>}
+      </span>
+      {trailing}
+      <Radio selected={selected} />
+    </button>
+  );
+}
+
+export interface SelectCardProps {
+  title: string;
+  selected: boolean;
+  onSelect?: () => void;
+  /** An avatar or thumbnail. */
+  leading?: React.ReactNode;
+  subtitle?: string;
+  tag?: React.ReactNode;
+  /** Opens the full details. */
+  onInfo?: () => void;
+  infoLabel?: string;
+  className?: string;
+}
+
+/** ContrastSelectCard: one rich option in a single choice — a radio, a picture, a title. */
+export function SelectCard({ title, selected, onSelect, leading, subtitle, tag, onInfo, infoLabel = "Details", className }: SelectCardProps) {
+  return (
+    <div className={cn(choiceShell(selected, "rounded-card"), "flex items-center", className)}>
+      <button type="button" role="radio" aria-checked={selected} onClick={onSelect} className="flex min-w-0 flex-1 items-center gap-md rounded-card p-lg text-start">
+        <Radio selected={selected} size={28} />
+        {leading}
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-xs">
+          <span className="line-clamp-2 text-title-medium font-bold">{title}</span>
+          {subtitle && <span className="text-body-small text-text-secondary">{subtitle}</span>}
+          {tag}
+        </span>
+      </button>
+      {onInfo && <IconButton icon="info" semanticLabel={infoLabel} onClick={onInfo} className="me-md" />}
+    </div>
+  );
+}
+
+/** ContrastOptionChip: a product's size or variant, with its price; sold-out ones are struck through. */
+export function OptionChip({ label, selected, onSelect, detail, available = true, soldOutLabel = "sold out", className }: { label: string; selected: boolean; onSelect?: () => void; detail?: string; available?: boolean; soldOutLabel?: string; className?: string }) {
+  const on = selected && available;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      aria-label={[label, detail, available ? null : soldOutLabel].filter(Boolean).join(", ")}
+      disabled={!available}
+      onClick={onSelect}
+      className={cn(choiceShell(on, "rounded-container"), "flex min-h-[48px] w-auto min-w-[48px] flex-col items-center justify-center px-lg py-sm disabled:cursor-not-allowed", on && "bg-surface-selected", className)}
+    >
+      <span className={cn("text-label-large", !available && "text-text-disabled line-through")}>{label}</span>
+      {detail && <span className="text-body-small text-text-secondary">{detail}</span>}
+    </button>
+  );
+}
+
+/** ContrastAddOnCard: one paid extra at checkout — a checkbox card, off by default. */
+export function AddOnCard({ title, price, checked, onCheckedChange, unit, image, className }: { title: string; price: string; checked: boolean; onCheckedChange?: (v: boolean) => void; unit?: string; image?: React.ReactNode; className?: string }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onCheckedChange?.(!checked)} className={cn(choiceShell(checked, "rounded-card"), "flex items-center gap-md px-lg py-md", className)}>
+      <CheckMark checked={checked} />
+      <span className="flex min-w-0 flex-1 flex-col gap-xxs">
+        <span className="text-title-small font-bold">{title}</span>
+        <span className="text-body-small">
+          <span className="tabular font-semibold">{price}</span>
+          {unit && <span className="text-text-secondary"> · {unit}</span>}
+        </span>
+      </span>
+      {image && <span className="size-[56px] shrink-0 overflow-hidden rounded-container">{image}</span>}
+    </button>
+  );
+}
+
+/** ContrastChecklistItem: a to-do; tap anywhere to tick it off. */
+export function ChecklistItem({ title, done, onDoneChange, subtitle, className }: { title: string; done: boolean; onDoneChange?: (v: boolean) => void; subtitle?: string; className?: string }) {
+  return (
+    <button type="button" role="checkbox" aria-checked={done} onClick={() => onDoneChange?.(!done)} className={cn("state-layer flex min-h-[64px] w-full items-center gap-md rounded-container bg-surface px-lg py-sm text-start text-text-primary", className)}>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={cn("text-body-large transition-colors duration-fast", done && "text-text-secondary")}>{title}</span>
+        {subtitle && <span className="text-body-medium text-text-secondary">{subtitle}</span>}
+      </span>
+      <CheckMark checked={done} />
+    </button>
   );
 }

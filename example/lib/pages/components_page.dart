@@ -30,6 +30,16 @@ class _ComponentsPageState extends State<ComponentsPage> {
   int _step = 1;
   int _nav = 0;
   int _rating = 0;
+  RangeValues _range = const RangeValues(20, 80);
+  String _pay = 'card';
+  String _seller = 'sam';
+  String _option = 'M';
+  bool _wrap = false;
+  bool _photo = false;
+  String? _promo;
+  String? _promoError;
+  int _inBasket = 0;
+  int _shirts = 2;
 
   static const _navDestinations = [
     ContrastDestination(icon: ContrastIcons.home, label: 'Home'),
@@ -57,7 +67,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
         DemoSection(
           title: 'Button',
           note:
-              'Every control is a pill. One primary per view. Destructive is the secondary pill with a 2dp rim, bold label and icon — and always confirmed.',
+              'Every control is a pill that rounds off while pressed. One primary per view, 56dp; the rest are 48dp. Destructive is the secondary pill with a 2dp rim, bold label and icon — and always confirmed.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -187,7 +197,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
         const DemoSection(
           title: 'Text field',
           note:
-              'Label above, always visible. Filled, no stroke at rest; 2dp ring on focus; error = 1dp strong stroke + icon + bold message.',
+              'The label sits inside and floats onto the edge, so it is always visible. White with a hairline on the canvas, the neutral fill on a card; 2dp ring on focus; error = 1dp strong stroke + icon + bold message.',
           child: Column(
             children: [
               ContrastTextField(
@@ -363,7 +373,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
         DemoSection(
           title: 'Segmented control',
           note:
-              'The pill "tabs" of Contrast: a white track with a hairline; the selected segment is a solid black pill that slides to the choice.',
+              'The pill "tabs" of Contrast: a white 40dp track with a hairline; the selected segment is a 32dp pill, outlined like a chosen chip, that slides to the choice.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -416,9 +426,116 @@ class _ComponentsPageState extends State<ComponentsPage> {
           ),
         ),
         DemoSection(
+          title: 'Range slider',
+          note:
+              'The bounds are words, not a dash, so they read the same in RTL.',
+          child: ContrastRangeSlider(
+            label: 'Price',
+            values: _range,
+            min: 0,
+            max: 100,
+            divisions: 20,
+            onChanged: (v) => setState(() => _range = v),
+          ),
+        ),
+        DemoSection(
+          title: 'Options',
+          note:
+              'One grammar for every choice: a 1.5dp ink outline, never a solid fill. Cards and rows stay white; chips and product options take the pale fill.',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const DemoLabel('Option tiles'),
+              ContrastOptionTile(
+                title: 'Card ending 4242',
+                subtitle: 'Expires 08/28',
+                icon: ContrastIcons.card,
+                selected: _pay == 'card',
+                onTap: () => setState(() => _pay = 'card'),
+              ),
+              ContrastSpace.gapSm,
+              ContrastOptionTile(
+                title: 'Bank transfer',
+                subtitle: 'Takes 1–2 days',
+                icon: ContrastIcons.lock,
+                selected: _pay == 'bank',
+                onTap: () => setState(() => _pay = 'bank'),
+              ),
+              const DemoLabel('Select cards'),
+              for (final (id, name, line) in const [
+                ('sam', 'Sam Rivera', 'Replies within an hour'),
+                ('alex', 'Alex Kim', 'Ships tomorrow'),
+              ]) ...[
+                ContrastSelectCard(
+                  title: name,
+                  subtitle: line,
+                  leading: ContrastAvatar(name: name),
+                  tag: id == 'sam'
+                      ? const ContrastTag(label: 'Top rated')
+                      : null,
+                  selected: _seller == id,
+                  onTap: () => setState(() => _seller = id),
+                  onInfo: () => _toast('Opens $name'),
+                ),
+                ContrastSpace.gapSm,
+              ],
+              const DemoLabel('Product options'),
+              Wrap(
+                spacing: ContrastSpace.sm,
+                runSpacing: ContrastSpace.sm,
+                children: [
+                  for (final (size, price) in const [
+                    ('S', 'USD 24'),
+                    ('M', 'USD 24'),
+                    ('L', 'USD 26'),
+                    ('XL', 'USD 26'),
+                  ])
+                    ContrastOptionChip(
+                      label: size,
+                      detail: price,
+                      selected: _option == size,
+                      available: size != 'XL',
+                      onTap: () => setState(() => _option = size),
+                    ),
+                ],
+              ),
+              const DemoLabel('Add-on, checklist, promo code'),
+              ContrastAddOnCard(
+                title: 'Gift wrap',
+                price: _wrap ? '+USD 4.00' : 'From USD 4.00',
+                unit: _wrap ? 'one item' : null,
+                value: _wrap,
+                onTap: () => setState(() => _wrap = !_wrap),
+              ),
+              ContrastSpace.gapSm,
+              ContrastChecklistItem(
+                title: 'Add a photo',
+                subtitle: 'People reply faster',
+                done: _photo,
+                onChanged: (v) => setState(() => _photo = v),
+              ),
+              ContrastSpace.gapLg,
+              ContrastPromoCodeField(
+                applied: _promo,
+                appliedSummary: '20% off this order',
+                error: _promoError,
+                onChanged: (_) => setState(() => _promoError = null),
+                onApply: (code) => setState(() {
+                  final ok = code.toUpperCase() == 'SAVE20';
+                  _promo = ok ? 'SAVE20' : null;
+                  _promoError = ok
+                      ? null
+                      : 'This code is not valid. Try SAVE20.';
+                }),
+                onRemove: () => setState(() => _promo = null),
+              ),
+            ],
+          ),
+        ),
+        DemoSection(
           title: 'Card',
           note:
-              'White on the grey canvas, hairline, 20dp corners, no shadow. Selected = 2dp rim drawn over the content, so nothing moves.',
+              'White on the grey canvas, hairline, 20dp corners, no shadow. Selected = 1.5dp rim drawn over the content, so nothing moves.',
           child: Column(
             children: [
               ContrastCard(
@@ -455,10 +572,12 @@ class _ComponentsPageState extends State<ComponentsPage> {
               ),
               ContrastSpace.gapMd,
               ContrastCard(
-                variant: ContrastCardVariant.filled,
-                child: Text(
-                  'A filled card groups quiet content without another outline.',
-                  style: context.type.bodyMedium,
+                child: ContrastCard(
+                  variant: ContrastCardVariant.filled,
+                  child: Text(
+                    'A filled card groups quiet content without another outline.',
+                    style: context.type.bodyMedium,
+                  ),
                 ),
               ),
             ],
@@ -588,6 +707,63 @@ class _ComponentsPageState extends State<ComponentsPage> {
             ],
           ),
         ),
+        const DemoSection(
+          title: 'Accordion, facts, meters',
+          note: 'What a detail page is made of.',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ContrastCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ContrastFactsGrid(
+                      facts: [
+                        ContrastFact(
+                          icon: ContrastIcons.time,
+                          value: '3 h',
+                          label: 'Duration',
+                        ),
+                        ContrastFact(
+                          icon: ContrastIcons.route,
+                          value: '8 km',
+                          label: 'Distance',
+                        ),
+                        ContrastFact(
+                          icon: ContrastIcons.person,
+                          value: '2–8',
+                          label: 'Group',
+                        ),
+                      ],
+                    ),
+                    ContrastSpace.gapLg,
+                    ContrastLevelMeter(
+                      label: 'Difficulty',
+                      level: 2,
+                      levels: ['Easy', 'Moderate', 'Hard'],
+                      note: 'Some steep steps.',
+                    ),
+                    ContrastSpace.gapLg,
+                    ContrastMeterRow(label: 'Match', value: 0.82),
+                  ],
+                ),
+              ),
+              ContrastSpace.gapMd,
+              ContrastAccordion(
+                title: 'Delivery and returns',
+                summary: 'Free over USD 50',
+                child: Text('Returns are free for 30 days.'),
+              ),
+              ContrastSpace.gapMd,
+              ContrastCard(
+                child: ContrastInclusionList(
+                  included: ['Delivery', 'Setup at home'],
+                  excluded: ['Removal of the old one'],
+                ),
+              ),
+            ],
+          ),
+        ),
         DemoSection(
           title: 'Notice',
           child: Column(
@@ -694,6 +870,25 @@ class _ComponentsPageState extends State<ComponentsPage> {
                 ),
               ),
               ContrastButton(
+                label: 'Centred sheet',
+                variant: ContrastButtonVariant.secondary,
+                onPressed: () => ContrastBottomSheet.show<void>(
+                  context,
+                  header: const ContrastSheetHeader.centered(
+                    icon: ContrastIcons.notifications,
+                    title: 'Hear when it ships',
+                    subtitle: 'Only about your orders.',
+                  ),
+                  actions: [
+                    ContrastButton(
+                      label: 'Turn on notifications',
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                  child: const SizedBox.shrink(),
+                ),
+              ),
+              ContrastButton(
                 label: 'Bottom sheet',
                 variant: ContrastButtonVariant.secondary,
                 onPressed: () => ContrastBottomSheet.show<void>(
@@ -760,13 +955,11 @@ class _ComponentsPageState extends State<ComponentsPage> {
         ),
         DemoSection(
           title: 'Empty state',
-          child: ContrastCard(
-            child: ContrastEmptyState(
-              title: 'No orders yet',
-              message: 'When you place an order, it appears here.',
-              actionLabel: 'Start shopping',
-              onAction: () {},
-            ),
+          child: ContrastEmptyState(
+            title: 'No orders yet',
+            message: 'When you place an order, it appears here.',
+            actionLabel: 'Start shopping',
+            onAction: () {},
           ),
         ),
         DemoSection(
@@ -815,7 +1008,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
         DemoSection(
           title: 'Top bar',
           note:
-              'Two forms. Title: back on the start edge, the title on the start side, up to two actions. Home: search, the centred mark, menu. 40dp discs in 48dp targets on the 16dp edge.',
+              'Two forms. Title: back on the start edge, the title on the start side, up to two actions. Home: menu, the centred mark, search. 40dp discs in 48dp targets on the 16dp edge.',
           child: ContrastCard(
             padding: EdgeInsets.zero,
             child: Column(
@@ -857,7 +1050,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
         DemoSection(
           title: 'Bottom navigation',
           note:
-              'The floating island is the default: a pill inset from the edges and the safe area, with the one shadow the system allows. Use Scaffold(extendBody: true) so content scrolls under it. Docked is opt-in.',
+              'The floating island is the default: a frosted ink pill that hugs its tabs; a white pill slides to the current one, which alone writes its label. Use Scaffold(extendBody: true) so content scrolls under it. Docked is opt-in.',
           // In the gallery the page already reserves room for the app's own
           // island, so the demos drop that bottom inset.
           child: MediaQuery.removePadding(
@@ -884,6 +1077,65 @@ class _ComponentsPageState extends State<ComponentsPage> {
           ),
         ),
         DemoSection(
+          title: 'Action bar & page templates',
+          note:
+              'The one action of a detail page, floating. The whole bar takes the tap; once the item is in the basket a stepper takes its place.',
+          child: MediaQuery.removePadding(
+            context: context,
+            removeBottom: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ContrastActionBar(
+                  actionLabel: 'Book now',
+                  price: 'USD 89',
+                  unit: '/ night',
+                  original: 'USD 120',
+                  onAction: () => _toast('Booked', ContrastStatus.success),
+                ),
+                ContrastActionBar(
+                  actionLabel: _inBasket == 0 ? 'Add' : 'Linen shirt',
+                  price: 'USD 24',
+                  style: ContrastActionBarStyle.label,
+                  quantity: _inBasket == 0 ? null : _inBasket,
+                  onQuantity: (q) => setState(() => _inBasket = q),
+                  onAction: () => setState(() => _inBasket = 1),
+                ),
+                ContrastActionBar(
+                  actionLabel: 'Confirm booking',
+                  style: ContrastActionBarStyle.full,
+                  onAction: () => _toast('Confirmed', ContrastStatus.success),
+                ),
+                ContrastSpace.gapSm,
+                Wrap(
+                  spacing: ContrastSpace.sm,
+                  runSpacing: ContrastSpace.sm,
+                  children: [
+                    ContrastButton(
+                      label: 'Open a detail page',
+                      variant: ContrastButtonVariant.secondary,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const _DetailDemo(),
+                        ),
+                      ),
+                    ),
+                    ContrastButton(
+                      label: 'Open a list page',
+                      variant: ContrastButtonVariant.secondary,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const _ListDemo(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        DemoSection(
           title: 'Pagination & step indicator',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -897,6 +1149,21 @@ class _ComponentsPageState extends State<ComponentsPage> {
               ContrastStepIndicator(
                 steps: const ['Basket', 'Delivery', 'Payment', 'Review'],
                 current: _step,
+              ),
+              ContrastSpace.gapMd,
+              ContrastStepSwitcher(
+                index: _step,
+                child: ContrastCard(
+                  child: Text(
+                    const [
+                      'Check what is in your basket.',
+                      'Choose where and when it arrives.',
+                      'Choose how to pay.',
+                      'Look it over, then place the order.',
+                    ][_step],
+                    style: context.type.bodyMedium,
+                  ),
+                ),
               ),
               ContrastSpace.gapMd,
               Row(
@@ -918,16 +1185,63 @@ class _ComponentsPageState extends State<ComponentsPage> {
             ],
           ),
         ),
+        DemoSection(
+          title: 'A card that opens',
+          note: 'The card grows into its page, and shrinks back to its place.',
+          child: ContrastOpenCard<void>(
+            useRootNavigator: true,
+            cardBuilder: (context, open) => ContrastCard(
+              onTap: open,
+              child: Row(
+                children: [
+                  const ContrastIconBubble(icon: ContrastIcons.ticket),
+                  ContrastSpace.gapMd,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Order #1042', style: context.type.titleSmall),
+                        Text(
+                          '3 items, arrives Tuesday',
+                          style: context.type.bodySmall.copyWith(
+                            color: context.colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ContrastIcon(
+                    ContrastIcons.chevronForward,
+                    color: context.colors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+            pageBuilder: (context, close) => ContrastListPage(
+              title: 'Order #1042',
+              onBack: close,
+              children: const [
+                ContrastKeyValueCard(
+                  title: 'Delivery',
+                  rows: [
+                    ('Address', '12 Oak Street'),
+                    ('Arrives', 'Jan 8, 2027'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
         const DemoSection(
           title: 'Carousel',
           note:
-              'Loops and autoplays every 5s, holds still 8s after a touch, never moves under reduce motion. Tap a dot to jump.',
+              'Swipe, or tap a dot. It loops both ways and never moves on its own.',
           child: DemoCarousel(),
         ),
         DemoSection(
           title: 'Reviews',
           note:
-              'Solid stars: ink up to the score, grey after; averages round down. "More" appears only when the text is longer than two lines.',
+              'Solid stars: ink up to the score, grey after; averages round to the nearest half. "More" appears only when the text is longer than two lines.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1051,6 +1365,20 @@ class _ComponentsPageState extends State<ComponentsPage> {
               ),
               const ContrastTypingIndicator(label: 'Alex is typing…'),
               ContrastSpace.gapMd,
+              const ContrastChatNote(
+                text: 'Alex joined the chat',
+                icon: ContrastIcons.person,
+              ),
+              ContrastQuickReplies(
+                options: const [
+                  'Yes',
+                  'On my way',
+                  'Can we move it to Friday?',
+                ],
+                padding: EdgeInsets.zero,
+                onSelected: _toast,
+              ),
+              ContrastSpace.gapMd,
               ContrastChatComposer(
                 onSend: (t) => _toast('Sent: $t'),
                 onAttach: () {},
@@ -1061,7 +1389,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
         DemoSection(
           title: 'Checkout & details',
           note:
-              'Price with a struck original, key-value facts, a result header, a timeline and the sticky action footer.',
+              'Price with a struck original, key-value facts, a result header, a timeline, a basket line and the sticky action footer.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1069,6 +1397,25 @@ class _ComponentsPageState extends State<ComponentsPage> {
                 title: 'Payment complete',
                 message: 'A receipt is on its way to your inbox.',
               ),
+              ContrastSpace.gapXl,
+              if (_shirts > 0)
+                ContrastCard(
+                  child: ContrastCartLine(
+                    title: 'Linen shirt, relaxed fit',
+                    variant: 'Large, white',
+                    price: 'USD ${24 * _shirts}.00',
+                    original: 'USD ${30 * _shirts}.00',
+                    quantity: _shirts,
+                    onQuantity: (q) => setState(() => _shirts = q),
+                    onRemove: () => setState(() => _shirts = 0),
+                  ),
+                )
+              else
+                ContrastButton(
+                  label: 'Put it back',
+                  variant: ContrastButtonVariant.secondary,
+                  onPressed: () => setState(() => _shirts = 1),
+                ),
               ContrastSpace.gapXl,
               const ContrastKeyValueCard(
                 title: 'Order',
@@ -1124,12 +1471,17 @@ class _ComponentsPageState extends State<ComponentsPage> {
               ContrastSpace.gapLg,
               ContrastCard(
                 padding: EdgeInsets.zero,
-                child: ContrastActionFooter(
-                  totalLabel: 'Total',
-                  total: 'USD\u00A0120.00',
-                  original: 'USD\u00A0150.00',
-                  actionLabel: 'Pay now',
-                  onAction: () => _toast('Paid', ContrastStatus.success),
+                // Shown inside the page, so it has no safe area to clear.
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: ContrastActionFooter(
+                    totalLabel: 'Total',
+                    total: 'USD\u00A0120.00',
+                    original: 'USD\u00A0150.00',
+                    actionLabel: 'Pay now',
+                    onAction: () => _toast('Paid', ContrastStatus.success),
+                  ),
                 ),
               ),
             ],
@@ -1166,4 +1518,102 @@ class _ComponentsPageState extends State<ComponentsPage> {
       ],
     );
   }
+}
+
+class _DetailDemo extends StatefulWidget {
+  const _DetailDemo();
+
+  @override
+  State<_DetailDemo> createState() => _DetailDemoState();
+}
+
+class _DetailDemoState extends State<_DetailDemo> {
+  bool _saved = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ContrastDetailPage(
+      media: ColoredBox(
+        color: c.surfaceInverse,
+        child: Center(
+          child: ContrastIcon(
+            ContrastIcons.image,
+            size: ContrastSize.iconXl,
+            color: c.onSurfaceInverse,
+          ),
+        ),
+      ),
+      actions: (context, onImage) => [
+        ContrastFavoriteButton(
+          selected: _saved,
+          onImage: onImage,
+          onChanged: (v) => setState(() => _saved = v),
+        ),
+      ],
+      floatingBar: ContrastActionBar(
+        actionLabel: 'Add to basket',
+        price: 'USD 48',
+        original: 'USD 60',
+        onAction: () => Navigator.of(context).maybePop(),
+      ),
+      children: [
+        Semantics(
+          header: true,
+          child: Text('Linen shirt', style: context.type.headlineMedium),
+        ),
+        ContrastSpace.gapXs,
+        const ContrastRating(value: 4.6, count: 1204),
+        ContrastSpace.gapXl,
+        for (final (title, text) in const [
+          ('Fit', 'Relaxed through the body, with a straight hem.'),
+          ('Care', 'Machine wash cold. Hang to dry.'),
+          ('Delivery', 'Two to four days. Free over USD 50.'),
+          ('Returns', 'Free for 30 days.'),
+        ]) ...[
+          ContrastAccordion(
+            title: title,
+            initiallyOpen: true,
+            child: Text(text),
+          ),
+          ContrastSpace.gapMd,
+        ],
+      ],
+    );
+  }
+}
+
+class _ListDemo extends StatelessWidget {
+  const _ListDemo();
+
+  @override
+  Widget build(BuildContext context) => ContrastListPage(
+    title: 'Review order',
+    floatingBar: ContrastActionBar(
+      actionLabel: 'Pay USD 120.00',
+      style: ContrastActionBarStyle.full,
+      onAction: () => Navigator.of(context).maybePop(),
+    ),
+    children: const [
+      ContrastStepIndicator(
+        steps: ['Basket', 'Delivery', 'Payment', 'Review'],
+        current: 3,
+      ),
+      ContrastSpace.gapLg,
+      ContrastKeyValueCard(
+        title: 'Delivery',
+        rows: [('Address', '12 Oak Street'), ('Arrives', 'Jan 8, 2027')],
+      ),
+      ContrastSpace.gapMd,
+      ContrastKeyValueCard(
+        title: 'Summary',
+        rows: [('Subtotal', 'USD 110.00'), ('Delivery', 'USD 10.00')],
+        footer: ContrastSummaryRow(
+          label: 'Total',
+          value: 'USD 120.00',
+          emphasized: true,
+        ),
+      ),
+    ],
+  );
 }

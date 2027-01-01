@@ -15,3 +15,4 @@ export * from "./tickets";
 export * from "./messaging";
 export * from "./feedback";
 export * from "./navigation";
+export * from "./templates";

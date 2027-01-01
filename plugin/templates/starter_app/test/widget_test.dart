@@ -66,8 +66,15 @@ void main() {
             await tester.pump(ContrastMotion.slow);
             expect(find.text('Explore'), findsWidgets);
 
+            // The island writes only the current tab's label; the others are
+            // found by the name they give to screen readers.
             for (final tab in const ['Orders', 'Account', 'Home']) {
-              await tester.tap(find.text(tab).last);
+              await tester.tap(
+                find.descendant(
+                  of: find.byType(ContrastBottomNav),
+                  matching: find.bySemanticsLabel(tab),
+                ),
+              );
               await tester.pump(ContrastMotion.slow);
             }
             expect(tester.takeException(), isNull);

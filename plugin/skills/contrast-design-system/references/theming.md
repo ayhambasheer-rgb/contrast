@@ -2,6 +2,8 @@
 
 How to give a product its identity without breaking the monotone system, and how to extend Contrast when a pattern is missing.
 
+The quickest way is Contrast Studio: `/contrast:studio` opens a wizard that reads a brand from a logo or a website, previews it and writes all of this (`lib/design_system/brand.dart`). The rules below are what it follows.
+
 ## Adding a brand accent safely
 
 Identity comes from a font (`withFamily`), neutral role tweaks (`ContrastColors.light.copyWith(canvas: …)`, then run the contrast tests) and — only if needed — an accent in your own `ThemeExtension` for brand moments: logo, illustration, a marketing hero. Selection, focus, status and disabled stay on Contrast roles. If an accent must touch an interactive element, check 4.5:1 (text) or 3:1 (shapes) on both canvases. Full rules: [GUIDELINES.md › Theming & extending](GUIDELINES.md#theming--extending).

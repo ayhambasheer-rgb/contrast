@@ -97,19 +97,21 @@ class _GalleryHomeState extends State<GalleryHome> {
   Widget build(BuildContext context) {
     final wide =
         MediaQuery.sizeOf(context).width >= ContrastSize.railBreakpoint;
-    final page = switch (_index.clamp(0, 3)) {
-      0 => const FoundationsPage(),
-      1 => const ComponentsPage(),
-      2 => const PatternsPage(),
-      _ => const GuidelinesPage(),
-    };
     final body = Align(
       alignment: AlignmentDirectional.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(
           maxWidth: ContrastSize.maxContentWidth + ContrastSpace.xxl * 2,
         ),
-        child: page,
+        child: ContrastTabSwitcher(
+          index: _index.clamp(0, 3),
+          children: const [
+            FoundationsPage(),
+            ComponentsPage(),
+            PatternsPage(),
+            GuidelinesPage(),
+          ],
+        ),
       ),
     );
     return Scaffold(

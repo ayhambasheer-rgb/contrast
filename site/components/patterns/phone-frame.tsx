@@ -23,7 +23,7 @@ function StatusBar() {
 }
 
 /** A 393×852 phone screen: its own theme, direction and overlay container. */
-export function PhoneScreen({ theme, dir, children, className, label }: { theme: "light" | "dark"; dir: "ltr" | "rtl"; children: React.ReactNode; className?: string; label?: string }) {
+export function PhoneScreen({ theme, dir, children, className, label, style }: { theme: "light" | "dark"; dir: "ltr" | "rtl"; children: React.ReactNode; className?: string; label?: string; /** Role overrides (Contrast Studio). */ style?: React.CSSProperties }) {
   const [el, setEl] = React.useState<HTMLDivElement | null>(null);
   return (
     <div className={cn("w-fit shrink-0 rounded-[48px] bg-[#000] p-[10px] shadow-[0_0_0_1px_var(--border-subtle)]", className)} role="group" aria-label={label}>
@@ -31,6 +31,7 @@ export function PhoneScreen({ theme, dir, children, className, label }: { theme:
         theme={theme}
         dir={dir}
         container={el}
+        style={style}
         className="relative flex h-[852px] w-[393px] flex-col overflow-hidden rounded-[38px] bg-canvas text-text-primary [transform:translateZ(0)]"
       >
         <div ref={setEl} className="contents" />

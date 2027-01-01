@@ -5,6 +5,7 @@ import { Dialog as D } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { Icon, statusMeta, type ContrastIconName, type ContrastStatus } from "./icon";
 import { Button, IconButton } from "./buttons";
+import { Card, IconBubble } from "./containers";
 import { useContrastScope, useScopeAttrs } from "./scope";
 
 export { Spinner } from "./spinner";
@@ -34,19 +35,19 @@ export function Notice({ message, status = "info", title, actionLabel, onAction,
     <div
       role={isError ? "alert" : "status"}
       className={cn(
-        "flex overflow-hidden rounded-container bg-surface text-text-primary",
-        meta.strong ? "border-2 border-border-selected" : "border border-border-strong",
+        "on-surface flex overflow-hidden rounded-container bg-surface text-text-primary",
+        meta.strong ? "border-2 border-border-selected" : "border border-border-subtle",
         className,
       )}
     >
       {isError && <span aria-hidden className="w-[4px] shrink-0 bg-status" />}
-      <div className="flex flex-1 items-start gap-md py-md ps-lg pe-xs">
-        <Icon name={meta.icon} className="mt-xxs text-status" />
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-xxs pe-md">
+      <div className="flex flex-1 items-start gap-sm py-md ps-md pe-xs">
+        <Icon name={meta.icon} size={20} className="text-status" />
+        <div className="flex min-w-0 flex-1 flex-col items-start pe-sm">
           <span className="sr-only">{meta.label}: </span>
-          {title && <p className={cn("text-title-small", isError && "font-bold")}>{title}</p>}
-          <p className="text-body-medium">{message}</p>
-          {actionLabel && <Button label={actionLabel} onClick={onAction} variant="secondary" size="small" className="mt-xs" />}
+          {title && <p className={cn("text-label-large", isError && "font-bold")}>{title}</p>}
+          <p className="text-body-small">{message}</p>
+          {actionLabel && <Button label={actionLabel} onClick={onAction} variant="secondary" size="small" className="mt-sm" />}
         </div>
         {onDismiss && <IconButton icon="close" semanticLabel="Dismiss" onClick={onDismiss} className="-my-xs" noTooltip />}
       </div>
@@ -61,7 +62,7 @@ export interface ToastOptions {
   status?: ContrastStatus;
   actionLabel?: string;
   onAction?: () => void;
-  /** ms: 4000 by default, 10000 with an action. */
+  /** ms: 3000 by default, 5000 with an action. */
   duration?: number;
 }
 type ToastItem = ToastOptions & { id: number };
@@ -80,7 +81,7 @@ export function ToastProvider({ children, className }: { children: React.ReactNo
   const show = React.useCallback((t: ToastOptions) => {
     const id = Date.now() + Math.random();
     setItems([{ ...t, id }]);
-    const ms = t.duration ?? (t.actionLabel ? 10000 : 4000);
+    const ms = t.duration ?? (t.actionLabel ? 5000 : 3000);
     setTimeout(() => setItems((xs) => xs.filter((x) => x.id !== id)), ms);
   }, []);
   const value = React.useMemo(() => ({ show }), [show]);
@@ -96,21 +97,21 @@ export function ToastProvider({ children, className }: { children: React.ReactNo
   );
 }
 
-/** The toast surface: inverse fill, status icon, one line, optional Undo. A pill at one line. */
+/** The toast surface: inverse fill, 4px corners, status icon, one line, optional Undo. */
 export function ToastView({ message, status, actionLabel, onAction, onClose, className }: ToastOptions & { onClose?: () => void; className?: string }) {
   return (
     <div
       role="status"
       className={cn(
-        "pointer-events-auto flex min-h-[56px] w-full max-w-[560px] items-center gap-md rounded-toast bg-surface-inverse py-sm ps-xl pe-sm text-on-surface-inverse shadow-floating",
+        "pointer-events-auto flex min-h-[48px] w-full max-w-[600px] items-center gap-md rounded-toast bg-surface-inverse py-xs ps-lg pe-xs text-on-surface-inverse shadow-floating",
         "animate-[contrast-toast-in_var(--motion-slow)_var(--ease-enter)]",
-        !actionLabel && "pe-xl",
+        !actionLabel && "pe-lg",
         className,
       )}
     >
-      {status && <Icon name={statusMeta[status].icon} />}
+      {status && <Icon name={statusMeta[status].icon} size={20} />}
       {status && <span className="sr-only">{statusMeta[status].label}: </span>}
-      <span className="flex-1 text-body-medium">{message}</span>
+      <span className="flex-1 py-sm text-body-medium">{message}</span>
       {actionLabel && (
         <button
           type="button"
@@ -118,7 +119,7 @@ export function ToastView({ message, status, actionLabel, onAction, onClose, cla
             onAction?.();
             onClose?.();
           }}
-          className="state-layer min-h-[40px] shrink-0 rounded-control px-md text-label-large underline underline-offset-[3px]"
+          className="state-layer min-h-[48px] shrink-0 rounded-control px-md text-label-large"
         >
           {actionLabel}
         </button>
@@ -169,7 +170,7 @@ export function Dialog({ open, defaultOpen, onOpenChange, trigger, title, messag
           dir={attrs.dir}
           className={cn(
             attrs.className,
-            "fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-48px)] max-w-[560px] -translate-x-1/2 -translate-y-1/2 flex-col gap-lg rounded-dialog border border-[var(--border-floating)] bg-surface p-xl text-text-primary shadow-floating outline-none",
+            "on-surface fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-48px)] max-w-[560px] -translate-x-1/2 -translate-y-1/2 flex-col gap-lg rounded-dialog border border-[var(--border-floating)] bg-surface p-xl text-text-primary shadow-floating outline-none",
             "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
           )}
         >
@@ -192,16 +193,99 @@ export const DialogClose = D.Close;
 /* ── Bottom sheet ─────────────────────────────────────────────────────── */
 
 /** ContrastSheetHandle: the pill drag handle. */
-export function SheetHandle() {
-  return <span aria-hidden className="mx-auto mt-md mb-xs block h-[4px] w-[32px] rounded-full bg-border-strong" />;
+export function SheetHandle({ onPhoto }: { onPhoto?: boolean }) {
+  return <span aria-hidden className={cn("mx-auto mt-lg mb-sm block h-[4px] w-[32px] rounded-full", onPhoto ? "bg-white" : "bg-text-secondary opacity-[var(--opacity-inactive)]")} />;
+}
+
+export interface SheetHeaderProps {
+  title: string;
+  /** A line under the title, when it carries a fact. */
+  subtitle?: string;
+  /** plain, lead (an avatar beside the title), centered (an icon in a circle) or photo (full-bleed). */
+  form?: "plain" | "lead" | "centered" | "photo";
+  /** Plain: shows a back button before the title. */
+  onBack?: () => void;
+  /** Plain: a text action before the close button ("Clear all"). */
+  actionLabel?: string;
+  onAction?: () => void;
+  /** Plain: pinned under the title (a search field). */
+  bottom?: React.ReactNode;
+  /** Lead: the avatar or thumbnail. */
+  leading?: React.ReactNode;
+  /** Lead and photo: one more fact (a rating, a price). */
+  detail?: React.ReactNode;
+  /** Centered: the glyph. */
+  icon?: ContrastIconName;
+  /** Photo: the picture. */
+  media?: React.ReactNode;
+}
+
+/** ContrastSheetHeader: the top of a sheet — one component, one form per kind of content. */
+export function SheetHeader({ title, subtitle, form = "plain", onBack, actionLabel, onAction, bottom, leading, detail, icon = "info", media, close, photoClose, radix, showHandle }: SheetHeaderProps & { close?: React.ReactNode; photoClose?: React.ReactNode; radix?: boolean; showHandle?: boolean }) {
+  const Title = radix ? D.Title : "h2";
+  const handle = showHandle ? <SheetHandle /> : null;
+  const words = (centered?: boolean) => (
+    <div className={cn("flex min-w-0 flex-1 flex-col gap-xxs", centered && "items-center text-center")}>
+      <Title className="text-title-large">{title}</Title>
+      {subtitle && <p className={cn(centered ? "text-body-medium" : "text-body-small", "text-text-secondary")}>{subtitle}</p>}
+    </div>
+  );
+  if (form === "centered") {
+    return (
+      <div className="relative">
+        {handle}
+        <div className="flex flex-col items-center gap-md px-xl pt-sm pb-lg">
+          <IconBubble icon={icon} size={72} iconSize={28} />
+          {words(true)}
+        </div>
+        {close && <div className="absolute end-xs top-sm">{close}</div>}
+      </div>
+    );
+  }
+  if (form === "photo") {
+    return (
+      <div>
+        <div className="relative h-[200px] overflow-hidden rounded-t-dialog">
+          {media}
+          <div className="absolute inset-x-0 top-0 h-[72px] bg-linear-to-b from-black/45 to-transparent">
+            <SheetHandle onPhoto />
+          </div>
+          {photoClose && <div className="absolute end-sm top-sm">{photoClose}</div>}
+        </div>
+        <div className="flex items-start gap-md px-lg pt-lg pb-sm">
+          {words()}
+          {detail}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div>
+      {handle}
+      <div className={cn("flex min-h-[48px] items-center gap-xs pb-sm pe-xs", onBack && form === "plain" ? "ps-xs" : "ps-lg")}>
+        {form === "plain" && onBack && <IconButton icon="back" semanticLabel="Back" onClick={onBack} noTooltip />}
+        {form === "lead" && <span className="me-sm inline-flex size-[56px] shrink-0 items-center justify-center overflow-hidden rounded-container">{leading}</span>}
+        <div className="flex min-w-0 flex-1 flex-col gap-xs">
+          {words()}
+          {form === "lead" && detail}
+        </div>
+        {actionLabel && <Button label={actionLabel} variant="tertiary" onClick={onAction} />}
+        {close}
+      </div>
+      {bottom && <div className="px-lg pb-sm">{bottom}</div>}
+    </div>
+  );
 }
 
 export interface SheetProps {
-  title: string;
-  children: React.ReactNode;
-  /** Sticky actions above a hairline. */
+  /** The title of a plain header. */
+  title?: string;
+  /** A header of another form (give this or `title`). */
+  header?: SheetHeaderProps;
+  children?: React.ReactNode;
+  /** Sticky actions, the primary first. */
   actions?: React.ReactNode;
-  /** Canvas background (fields inside flip to white). */
+  /** Canvas background, so white rows and cards read on it. */
   canvas?: boolean;
   showHandle?: boolean;
   onClose?: () => void;
@@ -211,30 +295,22 @@ export interface SheetProps {
 }
 
 /** ContrastSheet: handle, header, scrolling content and sticky actions. Embeddable. */
-export function Sheet({ title, children, actions, canvas, showHandle = true, onClose, className, radix }: SheetProps) {
-  const Title = radix ? D.Title : "h2";
-  const close = radix ? (
-    <D.Close asChild>
-      <IconButton icon="close" semanticLabel="Close" noTooltip />
-    </D.Close>
-  ) : onClose ? (
-    <IconButton icon="close" semanticLabel="Close" onClick={onClose} noTooltip />
-  ) : null;
+export function Sheet({ title, header, children, actions, canvas, showHandle = true, onClose, className, radix }: SheetProps) {
+  const close = (onPhoto: boolean) => {
+    const button = <IconButton icon="close" semanticLabel="Close" onClick={radix ? undefined : onClose} variant={onPhoto ? "surface" : "standard"} onImage={onPhoto} noTooltip />;
+    return radix ? <D.Close asChild>{button}</D.Close> : onClose ? button : null;
+  };
   return (
     <div
       className={cn(
         "flex max-h-full flex-col rounded-t-dialog border border-b-0 border-[var(--border-floating)] text-text-primary",
-        canvas ? "bg-canvas [--field-fill:var(--surface)]" : "bg-surface",
+        canvas ? "on-canvas bg-canvas" : "on-surface bg-surface",
         className,
       )}
     >
-      {showHandle && <SheetHandle />}
-      <div className="flex min-h-[56px] items-center gap-sm ps-xl pe-sm">
-        <Title className="flex-1 text-title-medium">{title}</Title>
-        {close}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-xl pb-xl">{children}</div>
-      {actions && <div className="flex flex-col gap-sm border-t border-border-subtle px-xl pt-lg pb-xl">{actions}</div>}
+      <SheetHeader {...(header ?? { title: title ?? "" })} close={close(false)} photoClose={close(true)} radix={radix} showHandle={showHandle} />
+      <div className={cn("min-h-0 flex-1 overflow-y-auto px-lg pt-sm", !actions && "pb-lg")}>{children}</div>
+      {actions && <div className="flex flex-col gap-sm p-lg">{actions}</div>}
     </div>
   );
 }
@@ -276,15 +352,20 @@ export function BottomSheet({ open, defaultOpen, onOpenChange, trigger, maxHeigh
 
 /* ── Result header ────────────────────────────────────────────────────── */
 
-/** ContrastResultHeader: a status icon in a solid circle, a title and a line. */
-export function ResultHeader({ title, message, status = "success", className }: { title: string; message?: string; status?: ContrastStatus; className?: string }) {
+/** ContrastResultHeader: an 80px mark that settles once, a title, a number to keep and a line. */
+export function ResultHeader({ title, message, reference, status = "success", className }: { title: string; message?: string; reference?: [label: string, value: string]; status?: ContrastStatus; className?: string }) {
   return (
-    <div role="status" className={cn("flex flex-col items-center gap-md text-center", className)}>
-      <span className="flex size-[56px] items-center justify-center rounded-full bg-selected text-on-selected">
-        <Icon name={statusMeta[status].icon} size={32} label={statusMeta[status].label} />
+    <div role="status" className={cn("flex flex-col items-center text-center", className)}>
+      <span className="flex size-[80px] animate-[contrast-settle_var(--motion-slow)_var(--ease-enter)] items-center justify-center rounded-full bg-surface-inverse text-on-surface-inverse motion-reduce:animate-none">
+        <Icon name={status === "success" ? "check" : statusMeta[status].icon} size={44} label={statusMeta[status].label} />
       </span>
-      <h2 className="text-headline-small">{title}</h2>
-      {message && <p className="text-body-medium text-text-secondary">{message}</p>}
+      <h2 className="mt-lg text-headline-medium">{title}</h2>
+      {reference && (
+        <p className="mt-xs text-body-medium text-text-secondary">
+          {reference[0]} <bdi className="ms-xs text-label-large text-text-primary">{reference[1]}</bdi>
+        </p>
+      )}
+      {message && <p className="mt-sm text-body-medium text-text-secondary">{message}</p>}
     </div>
   );
 }
@@ -304,28 +385,26 @@ export interface ActionFooterProps {
   className?: string;
 }
 
-/** ContrastActionFooter: the sticky checkout footer — total on the start, the primary pill on the end. */
+/** ContrastActionFooter: the docked checkout footer — the total on one line, a full-width button, a text action. */
 export function ActionFooter({ actionLabel, onAction, totalLabel = "Total", total, original, secondaryLabel, onSecondary, loading, disabled, className }: ActionFooterProps) {
   return (
-    <div className={cn("flex items-center gap-lg border-t border-border-subtle bg-surface px-lg pt-md pb-[max(12px,env(safe-area-inset-bottom))]", className)}>
-      {total ? (
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-body-small text-text-secondary">{totalLabel}</span>
-          <span className="flex flex-wrap items-baseline gap-x-sm">
-            <span className="tabular text-title-large">{total}</span>
+    <div className={cn("on-surface flex flex-col border-t border-border-subtle bg-surface px-lg pt-md pb-[max(8px,env(safe-area-inset-bottom))]", className)}>
+      {total && (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-md pb-md">
+          <span className="text-label-large">{totalLabel}</span>
+          <span className="flex items-baseline gap-sm">
             {original && (
               <s className="tabular text-body-small text-text-secondary">
                 <span className="sr-only">Was </span>
                 {original}
               </s>
             )}
+            <span className="tabular text-title-medium font-bold">{total}</span>
           </span>
         </div>
-      ) : (
-        <span className="flex-1" />
       )}
-      {secondaryLabel && <Button label={secondaryLabel} variant="tertiary" onClick={onSecondary} />}
-      <Button label={actionLabel} size="large" loading={loading} disabled={disabled} onClick={onAction} className={!total ? "flex-1" : undefined} />
+      <Button label={actionLabel} loading={loading} disabled={disabled} onClick={onAction} expand />
+      {secondaryLabel && <Button label={secondaryLabel} variant="tertiary" onClick={onSecondary} className="self-center" />}
     </div>
   );
 }
@@ -361,28 +440,24 @@ export function ProgressBar({ value, label, className }: { value?: number; label
   );
 }
 
-/** ContrastSkeleton: a placeholder that pulses gently (still under reduce motion). */
-export function Skeleton({ width, height = 16, radius = 4, circle, className }: { width?: number | string; height?: number; radius?: number; circle?: boolean; className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn("block bg-skeleton animate-[contrast-pulse_var(--motion-loop)_var(--ease-standard)_infinite] motion-reduce:animate-none", className)}
-      style={{ width: circle ? height : width ?? "100%", height, borderRadius: circle ? 9999 : radius }}
-    />
-  );
+/** ContrastSkeleton: one flat, still tone — a loading screen paints once and rests. */
+export function Skeleton({ width, height = 16, radius = 12, circle, className }: { width?: number | string; height?: number; radius?: number; circle?: boolean; className?: string }) {
+  return <span aria-hidden className={cn("block bg-skeleton", className)} style={{ width: circle ? height : width ?? "100%", height, borderRadius: circle ? 9999 : radius }} />;
 }
 
 export type EmptyKind = "empty" | "error" | "offline" | "noResults";
 const emptyIcon: Record<EmptyKind, ContrastIconName> = { empty: "empty", error: "error", offline: "offline", noResults: "search" };
 
-/** ContrastEmptyState: a 48px icon, what is going on, why and what to do, one action. */
+/** ContrastEmptyState: a card with an icon in a circle, what is going on, why and what to do, and one action. */
 export function EmptyState({ title, message, kind = "empty", icon, actionLabel, onAction, className }: { title: string; message?: string; kind?: EmptyKind; icon?: ContrastIconName; actionLabel?: string; onAction?: () => void; className?: string }) {
   return (
-    <div role={kind === "error" || kind === "offline" ? "alert" : "status"} className={cn("flex flex-col items-center gap-md px-xl py-xxxl text-center", className)}>
-      <Icon name={icon ?? emptyIcon[kind]} size={48} />
-      <h2 className="text-title-large">{title}</h2>
-      {message && <p className="max-w-[360px] text-body-medium text-text-secondary">{message}</p>}
-      {actionLabel && <Button label={actionLabel} onClick={onAction} className="mt-sm" icon={kind === "error" || kind === "offline" ? "refresh" : undefined} />}
-    </div>
+    <Card padding="none" role={kind === "error" || kind === "offline" ? "alert" : "status"} className={className}>
+      <div className="flex flex-col items-center px-lg pt-xxl pb-lg text-center">
+        <IconBubble icon={icon ?? emptyIcon[kind]} size={64} iconSize={28} />
+        <h2 className="mt-lg text-title-medium font-bold">{title}</h2>
+        {message && <p className="mt-xs text-body-medium text-text-secondary">{message}</p>}
+        {actionLabel && <Button label={actionLabel} onClick={onAction} expand className="mt-xl" icon={kind === "error" || kind === "offline" ? "refresh" : undefined} />}
+      </div>
+    </Card>
   );
 }

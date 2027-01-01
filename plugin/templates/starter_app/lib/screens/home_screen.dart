@@ -43,7 +43,7 @@ class HomeScreen extends StatelessWidget {
                 ContrastCarousel(
                   count: 3,
                   itemBuilder: (context, i) => ColoredBox(
-                    color: context.colors.surfaceMuted, // your image here
+                    color: context.colors.skeleton, // your image here
                     child: Center(child: Text('Slide ${i + 1}')),
                   ),
                 ),

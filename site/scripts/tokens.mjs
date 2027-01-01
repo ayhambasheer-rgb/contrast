@@ -108,13 +108,13 @@ for (const m of typeSrc.matchAll(/((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*final TextSty
   typeDocs[m[2]] = m[1].replace(/^\s*\/\/\/ ?/gm, "").replace(/\s*\n\s*/g, " ").trim();
 }
 const type = [];
-for (const m of typeSrc.matchAll(/(\w+): s\((\d+), ContrastWeight\.(\w+), ([tb])(?:, (-?[\d.]+))?\)/g)) {
+for (const m of typeSrc.matchAll(/(\w+): s\((\d+), (\d+), ContrastWeight\.(\w+)\)/g)) {
   type.push({
     name: m[1],
     size: Number(m[2]),
-    weight: weights[m[3]],
-    lineHeight: m[4] === "t" ? leading.tight : leading.body,
-    letterSpacing: m[5] ? Number(m[5]) : 0,
+    weight: weights[m[4]],
+    lineHeight: Math.round((Number(m[3]) / Number(m[2])) * 10000) / 10000,
+    letterSpacing: 0,
     doc: (typeDocs[m[1]] ?? "").replace(/^\d+ \/ \w+ — /, ""),
   });
 }
@@ -133,15 +133,18 @@ for (const m of motionSrc.matchAll(/((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*static cons
   const ms = m[3] === "seconds" ? Number(m[4]) * 1000 : m[3] ? Number(m[4]) : 0;
   motion.push({ name: m[2], ms, doc: m[1].replace(/^\s*\/\/\/ ?/gm, "").replace(/\s*\n\s*/g, " ").trim() });
 }
-const CURVES = {
-  easeInOutCubic: "cubic-bezier(0.645, 0.045, 0.355, 1)",
-  easeOutCubic: "cubic-bezier(0.215, 0.61, 0.355, 1)",
-  easeInCubic: "cubic-bezier(0.55, 0.055, 0.675, 0.19)",
-};
 const curves = [];
-for (const m of motionSrc.matchAll(/((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*static const Curve (\w+) = Curves\.(\w+);/g)) {
-  curves.push({ name: m[2], flutter: m[3], css: CURVES[m[3]], doc: m[1].replace(/^\s*\/\/\/ ?/gm, "").replace(/\s*\n\s*/g, " ").trim() });
+for (const m of motionSrc.matchAll(/((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*static const Curve (\w+) = Cubic\(([^)]+)\);/g)) {
+  curves.push({ name: m[2], flutter: `Cubic(${m[3]})`, css: `cubic-bezier(${m[3]})`, doc: m[1].replace(/^\s*\/\/\/ ?/gm, "").replace(/\s*\n\s*/g, " ").trim() });
 }
+// The spring, critically damped (no bounce), sampled into a linear() easing:
+// x(t) = 1 - (1 + wt) e^(-wt), with w = 2 pi / duration. CSS needs an end, so
+// it runs until 0.2% is left (4/3 of the spring's own duration).
+const springMs = Number(motionSrc.match(/withDurationAndBounce\(\s*duration: const Duration\(milliseconds: (\d+)\)/)[1]);
+const springRun = Math.round((springMs * 4) / 3);
+const springAt = (t) => 1 - (1 + (2 * Math.PI * t) / springMs) * Math.exp((-2 * Math.PI * t) / springMs);
+const springStops = Array.from({ length: 21 }, (_, i) => (i === 20 ? 1 : Number(springAt((springRun * i) / 20).toFixed(4))));
+curves.push({ name: "spring", flutter: `${springMs}ms, no bounce`, css: `linear(${springStops.join(", ")})`, doc: "For marks that slide between places: the navigation pill, a segment, a slide let go of." });
 
 // ── Shadow (from floatingShadow) ──
 const sh = read("elevation.dart").match(/blurRadius: (\d+),\s*offset: const Offset\((\d+), (\d+)\)/);
@@ -195,6 +198,7 @@ L.push("  /* Opacity (ContrastOpacity) */");
 for (const t of opacity) L.push(`  --opacity-${kebab(t.name)}: ${t.value};`);
 L.push("  /* Motion (ContrastMotion) */");
 for (const t of motion) L.push(`  --motion-${kebab(t.name)}: ${t.ms}ms;`);
+L.push(`  --motion-spring: ${springRun}ms;`);
 L.push("}");
 L.push("");
 const roleBlock = (sel, set, isDark) => {
@@ -216,6 +220,7 @@ L.push("/* Reduce motion collapses every duration to instant, as ContrastMotion.
 L.push("@media (prefers-reduced-motion: reduce) {");
 L.push("  :root {");
 for (const t of motion) L.push(`    --motion-${kebab(t.name)}: 0ms;`);
+L.push("    --motion-spring: 0ms;");
 L.push("  }");
 L.push("}");
 fs.writeFileSync(cssOut, L.join("\n") + "\n");
@@ -224,9 +229,12 @@ fs.mkdirSync(path.dirname(jsonOut), { recursive: true });
 fs.writeFileSync(
   jsonOut,
   JSON.stringify(
-    { palette, roles: { light, dark }, roleDocs, pairs, weights, leading, type, space, radius, size, stroke, opacity, elevation, motion, curves, shadow },
+    { palette, roles: { light, dark }, roleDocs, pairs, weights, leading, type, space, radius, size, stroke, opacity, elevation, motion, curves, springRun, shadow },
     null,
     1,
   ) + "\n",
 );
+// Contrast Studio reads the same values, without Flutter (lib/src/studio).
+const studioOut = path.resolve(here, "../../lib/src/studio/data/tokens.json");
+if (fs.existsSync(path.dirname(studioOut))) fs.copyFileSync(jsonOut, studioOut);
 console.log(`tokens: ${palette.length} palette, ${Object.keys(light).length} roles, ${type.length} type roles -> app/contrast-tokens.css`);

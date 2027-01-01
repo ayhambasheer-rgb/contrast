@@ -90,8 +90,9 @@
   }
 }
 
-/* The ink state layer: hover 6%, focus 10%, pressed 12% of the content
-   colour, painted between the control's fill and its content. */
+/* The ink state layer: focus and pressed at 10% of the content colour,
+   painted between the control's fill and its content. Nothing changes on
+   hover. */
 @utility state-layer {
   position: relative;
   isolation: isolate;
@@ -106,11 +107,6 @@
     pointer-events: none;
     transition: opacity var(--motion-fast) var(--ease-standard);
   }
-  @media (hover: hover) {
-    &:hover:not(:disabled, [aria-disabled="true"], [data-disabled])::after {
-      opacity: var(--opacity-hover);
-    }
-  }
   &:focus-visible::after {
     opacity: var(--opacity-focus);
   }
@@ -119,8 +115,27 @@
   }
 }
 
-/* A 48px hit area around a control that draws smaller (36px buttons,
-   chips, page dots). */
+/* A filled or outlined pill rounds off to 16px corners while pressed. */
+@utility press-morph {
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    border-radius: var(--radius-pressed);
+  }
+}
+
+/* What fields and quiet buttons sit on. On the canvas (the default) they are
+   white with a hairline; on a card, sheet or dialog they take the neutral
+   fill. ContrastSurfaceScope in Flutter. */
+@utility on-surface {
+  --field-fill: var(--surface-muted);
+  --field-line: transparent;
+}
+@utility on-canvas {
+  --field-fill: var(--surface);
+  --field-line: var(--border-subtle);
+}
+
+/* A 48px hit area around a control that draws smaller (icon discs, chips,
+   small buttons). */
 @utility hit-target {
   position: relative;
   &::before {
@@ -146,22 +161,19 @@
 @utility duration-fast {
   transition-duration: var(--motion-fast);
 }
+@utility duration-quick {
+  transition-duration: var(--motion-quick);
+}
 @utility duration-normal {
   transition-duration: var(--motion-normal);
 }
 @utility duration-slow {
   transition-duration: var(--motion-slow);
 }
-
-@keyframes contrast-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
+@utility duration-spring {
+  transition-duration: var(--motion-spring);
 }
+
 @keyframes contrast-spin {
   to {
     transform: rotate(360deg);
@@ -183,6 +195,11 @@
   }
   40% {
     opacity: 1;
+  }
+}
+@keyframes contrast-settle {
+  from {
+    transform: scale(0.6);
   }
 }
 @keyframes contrast-toast-in {
@@ -245,7 +262,7 @@
   @apply font-semibold;
 }
 .prose-contrast code:not(pre code) {
-  @apply rounded-sm bg-surface-muted px-[6px] py-[1px] text-[0.875em];
+  @apply rounded-sm bg-surface-selected px-[6px] py-[1px] text-[0.875em];
 }
 .prose-contrast pre {
   @apply overflow-x-auto rounded-lg border border-border-subtle bg-surface-sunken p-lg text-body-small;

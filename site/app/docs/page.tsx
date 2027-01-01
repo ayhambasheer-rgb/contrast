@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { C, H2, P, PageHeader, Pager } from "@/components/docs/page";
 import { Icon, type ContrastIconName } from "@/components/contrast/icon";
+import { components } from "@/lib/docs/components";
+import { contrastIcons } from "@/lib/generated/icons";
 
 export const metadata: Metadata = { title: "Introduction" };
 
 const principles: [ContrastIconName, string, string][] = [
   ["layout", "Clarity over decoration", "Every element earns its place by helping someone finish a task."],
   ["palette", "Hierarchy by weight, size and space", "With no hue to lean on, type weight, size and whitespace carry importance."],
-  ["check", "State by fill and stroke", "Selected is a solid fill or a 2px outline; idle is a hairline or nothing."],
+  ["check", "State by fill and stroke", "A choice is a 1.5px ink outline; solid ink is kept for the primary action and the current place. Idle is a hairline or nothing."],
   ["info", "Status by icon and words", "Errors, warnings, successes and info always have an icon and a sentence, never just a tint."],
   ["forward", "One primary action per view", "If two actions compete, one of them is secondary."],
   ["person", "Accessible by construction", "Every ink/surface pair meets WCAG 2.2 AA, every target is 48px, every control has a name."],
@@ -29,7 +31,7 @@ export default function Introduction() {
             Get started <Icon name="forward" size={20} />
           </Link>
           <Link href="/docs/components" className="state-layer inline-flex h-[48px] items-center rounded-control border border-text-primary px-xl text-label-large">
-            Browse 64 components
+            Browse {components.length} components
           </Link>
         </div>
       </PageHeader>
@@ -37,10 +39,10 @@ export default function Introduction() {
       <H2 id="what">What it is</H2>
       <div className="mt-lg grid gap-md sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["64", "components"],
-          ["172", "tokens"],
-          ["69", "semantic icons"],
-          ["848", "package tests"],
+          [String(components.length), "components"],
+          ["220", "tokens"],
+          [String(Object.keys(contrastIcons).length), "semantic icons"],
+          ["1,073", "package tests"],
         ].map(([n, l]) => (
           <div key={l} className="rounded-card border border-border-subtle bg-surface p-lg">
             <p className="tabular text-headline-large">{n}</p>
@@ -73,8 +75,8 @@ export default function Introduction() {
         <div className="rounded-card border border-border-subtle bg-surface p-lg">
           <p className="text-label-small uppercase text-text-secondary">Selected</p>
           <div className="mt-md flex gap-sm">
-            <span className="inline-flex h-[36px] items-center gap-xs rounded-control bg-selected ps-sm pe-md text-label-medium text-on-selected"><Icon name="check" size={18} />Day</span>
-            <span className="inline-flex h-[36px] items-center rounded-control border border-border-strong px-md text-label-medium">Week</span>
+            <span className="inline-flex h-[32px] items-center gap-xs rounded-control border-[1.5px] border-border-selected bg-surface-selected px-md text-label-large"><Icon name="check" size={18} />Day</span>
+            <span className="inline-flex h-[32px] items-center rounded-control border border-border-subtle px-lg text-label-large">Week</span>
           </div>
         </div>
         <div className="rounded-card border border-border-subtle bg-surface p-lg">

@@ -24,13 +24,19 @@ abstract final class ContrastSpace {
   /// 16 — the default: page margin on phones, card padding, field padding.
   static const double lg = 16;
 
-  /// 24 — between groups, dialog padding, sheet padding.
+  /// 20 — between [lg] and [xl]: the padding of a roomy panel.
+  static const double lgPlus = 20;
+
+  /// 24 — between groups, dialog padding.
   static const double xl = 24;
 
   /// 32 — between sections.
   static const double xxl = 32;
 
-  /// 48 — large section breaks, empty-state breathing room.
+  /// 40 — between page sections.
+  static const double section = 40;
+
+  /// 48 — a large gap, under a page header.
   static const double xxxl = 48;
 
   /// 64 — hero spacing on large screens.
@@ -44,8 +50,10 @@ abstract final class ContrastSpace {
     'sm': sm,
     'md': md,
     'lg': lg,
+    'lgPlus': lgPlus,
     'xl': xl,
     'xxl': xxl,
+    'section': section,
     'xxxl': xxxl,
     'huge': huge,
   };

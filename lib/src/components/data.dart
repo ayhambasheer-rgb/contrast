@@ -45,18 +45,18 @@ class ContrastDataRow {
   final ValueChanged<bool?>? onSelectChanged;
 }
 
-/// A data table with a sunken header, hairline rows and optional
+/// A data table with a neutral header, hairline rows and optional
 /// selection. Scrolls horizontally when wider than the screen.
 ///
 /// Use for: comparing structured records across several attributes
 /// (orders, transactions, specs). Don't use for: simple lists on phones
 /// (use [ContrastListTile]) or layouts.
 ///
-/// States: idle, row hovered/pressed, row selected (checkbox + muted
-/// fill), sorted column (arrow + bold header).
+/// States: idle, row pressed, row selected (checkbox + pale fill), sorted
+/// column (arrow).
 ///
 /// Tokens: [ContrastColors.surfaceSunken] (header),
-/// [ContrastTypography.labelSmall] (header), [ContrastTypography.bodyMedium]
+/// [ContrastTypography.labelLarge] (header), [ContrastTypography.bodyMedium]
 /// (cells), [ContrastSize.controlMd] rows.
 class ContrastTable extends StatelessWidget {
   /// A table of [rows] under [columns].
@@ -87,55 +87,53 @@ class ContrastTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border.all(color: c.borderSubtle),
-        borderRadius: ContrastRadius.menuAll,
-      ),
-      child: ClipRRect(
-        borderRadius: ContrastRadius.menuAll,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            sortColumnIndex: sortColumnIndex,
-            sortAscending: sortAscending,
-            showCheckboxColumn: rows.any((r) => r.onSelectChanged != null),
-            columns: [
-              for (var i = 0; i < columns.length; i++)
-                DataColumn(
-                  label: Text(
-                    columns[i].label.toUpperCase(),
-                    style: i == sortColumnIndex
-                        ? context.type.labelSmall.copyWith(
-                            color: c.textPrimary,
-                            fontWeight: ContrastWeight.bold,
-                          )
-                        : null,
+    // Hugs its columns, so a short table has no empty strip beside them; a
+    // wide one fills the row and scrolls sideways.
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      heightFactor: 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.surface,
+          border: Border.all(color: c.borderSubtle),
+          borderRadius: ContrastRadius.containerAll,
+        ),
+        child: ClipRRect(
+          borderRadius: ContrastRadius.containerAll,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              sortColumnIndex: sortColumnIndex,
+              sortAscending: sortAscending,
+              showCheckboxColumn: rows.any((r) => r.onSelectChanged != null),
+              columns: [
+                for (var i = 0; i < columns.length; i++)
+                  DataColumn(
+                    label: Text(columns[i].label),
+                    numeric: columns[i].numeric,
+                    tooltip: columns[i].tooltip,
+                    onSort: onSort,
                   ),
-                  numeric: columns[i].numeric,
-                  tooltip: columns[i].tooltip,
-                  onSort: onSort,
-                ),
-            ],
-            rows: [
-              for (final r in rows)
-                DataRow(
-                  selected: r.selected,
-                  onSelectChanged: r.onSelectChanged,
-                  cells: [
-                    for (var i = 0; i < r.cells.length; i++)
-                      DataCell(
-                        Text(
-                          r.cells[i],
-                          style: columns[i].numeric
-                              ? context.type.bodyMedium.tabular
-                              : null,
+              ],
+              rows: [
+                for (final r in rows)
+                  DataRow(
+                    selected: r.selected,
+                    onSelectChanged: r.onSelectChanged,
+                    cells: [
+                      for (var i = 0; i < r.cells.length; i++)
+                        DataCell(
+                          Text(
+                            r.cells[i],
+                            style: columns[i].numeric
+                                ? context.type.bodyMedium.tabular
+                                : null,
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-            ],
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

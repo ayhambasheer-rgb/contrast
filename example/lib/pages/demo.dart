@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:contrast/contrast.dart';
 import 'package:flutter/material.dart';
 
@@ -81,31 +83,45 @@ class DemoPage extends StatelessWidget {
   );
 }
 
-/// The Contrast mark: a half-black, half-white disc.
+/// The Contrast mark: a half ring and the half disc that answers it, on one
+/// cut. The same drawing as `docs/brand/mark.svg`; it never mirrors in RTL.
 class DemoMark extends StatelessWidget {
-  const DemoMark({super.key});
+  const DemoMark({super.key, this.size = ContrastSize.iconMd});
+
+  /// The height and width of its square.
+  final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return ExcludeSemantics(
-      child: Container(
-        width: ContrastSize.iconMd,
-        height: ContrastSize.iconMd,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: c.textPrimary,
-            width: ContrastStroke.strong,
-          ),
-          gradient: LinearGradient(
-            colors: [c.textPrimary, c.textPrimary, c.canvas, c.canvas],
-            stops: const [0, 0.5, 0.5, 1],
-          ),
-        ),
-      ),
-    );
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: CustomPaint(
+      size: Size.square(size),
+      painter: _MarkPainter(context.colors.textPrimary),
+    ),
+  );
+}
+
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter(this.ink);
+
+  final Color ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // A 32-unit grid: radii 16 and 8, the cut at x = 20.
+    final u = size.shortestSide / 32;
+    Rect disc(double r) =>
+        Rect.fromCircle(center: Offset(20 * u, 16 * u), radius: r * u);
+    final path = Path()
+      ..addArc(disc(16), math.pi / 2, math.pi)
+      ..arcTo(disc(8), math.pi * 1.5, -math.pi, false)
+      ..close()
+      ..addArc(disc(8), -math.pi / 2, math.pi)
+      ..close();
+    canvas.drawPath(path, Paint()..color = ink);
   }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) => old.ink != ink;
 }
 
 /// A monotone hero carousel with text-only slides.
@@ -127,7 +143,7 @@ class DemoCarousel extends StatelessWidget {
         final dark = i.isEven;
         final fg = dark ? c.onSurfaceInverse : c.textPrimary;
         return Container(
-          color: dark ? c.surfaceInverse : c.surfaceMuted,
+          color: dark ? c.surfaceInverse : c.surfaceSelected,
           padding: const EdgeInsets.all(ContrastSpace.xl),
           alignment: AlignmentDirectional.bottomStart,
           child: Column(

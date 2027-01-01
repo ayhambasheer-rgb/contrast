@@ -5,6 +5,7 @@ import { Popover as P } from "radix-ui";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { Icon, type ContrastIconName } from "./icon";
+import { Button, IconButton } from "./buttons";
 import { useScopeAttrs } from "./scope";
 
 /** ContrastFieldError: the alert icon and bold error line under a field. */
@@ -20,44 +21,33 @@ export function FieldError({ message, id, className }: { message: string; id?: s
   );
 }
 
-function FieldLabel({
-  htmlFor,
-  label,
-  optional,
-  disabled,
-  id,
-}: {
-  htmlFor?: string;
-  label: string;
-  optional?: boolean;
-  disabled?: boolean;
-  id?: string;
-}) {
-  return (
-    <label
-      id={id}
-      htmlFor={htmlFor}
-      className={cn("text-title-small", disabled ? "text-text-disabled" : "text-text-primary")}
-    >
-      {label}
-      {optional && <span className="text-body-medium text-text-secondary"> (optional)</span>}
-    </label>
-  );
-}
-
-/** The filled field box: grey fill, 12px corners, 2px ring when focused. */
+/**
+ * The field box: 12px corners, a 2px ring when focused. White with a hairline
+ * on the canvas, the neutral fill on a card, sheet or dialog (`on-surface`).
+ */
 const fieldBox = cn(
-  "flex w-full items-center gap-md rounded-field bg-[var(--field-fill,var(--surface-muted))] px-lg",
+  "relative flex w-full items-center gap-md rounded-field border border-[var(--field-line,var(--border-subtle))] bg-[var(--field-fill,var(--surface))] px-lg",
   "outline-none ring-inset transition-shadow duration-fast",
   "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-selected",
   "has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-border-selected has-[input:focus]:ring-2 has-[input:focus]:ring-border-selected",
 );
 
+/** The label inside the field: a placeholder at rest, on the top edge once focused or filled. */
+const floatingLabel = (up: boolean, lead: boolean, tall: boolean) =>
+  cn(
+    "pointer-events-none absolute z-10 max-w-[calc(100%-32px)] origin-[0_50%] truncate transition-[top,inset-inline-start,font-size,color] duration-fast ease-standard",
+    // The lower half takes the field's fill, so the edge stops under the words.
+    "bg-[linear-gradient(transparent_calc(50%-1px),var(--field-fill,var(--surface))_calc(50%-1px))]",
+    up
+      ? "start-md top-0 -translate-y-1/2 px-xs text-body-small text-text-primary"
+      : cn(lead ? "start-[52px]" : "start-lg", tall ? "top-lg" : "top-1/2 -translate-y-1/2", "bg-none text-body-large text-text-secondary"),
+  );
+
 export interface TextFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement & HTMLTextAreaElement>, "prefix"> {
-  /** Always-visible label above the field (never a placeholder substitute). */
+  /** Inside the field; floats onto its edge on focus or once there is a value. */
   label: string;
-  /** Example input shown while empty. */
+  /** Example input shown while empty and focused. */
   hint?: string;
   /** A line of help below the field. */
   helper?: string;
@@ -77,19 +67,21 @@ export interface TextFieldProps
   maxLength?: number;
 }
 
-/** ContrastTextField: a labelled 56px filled field with 12px corners. */
+/** ContrastTextField: a 56px field with 12px corners and a label that floats. */
 export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, hint, helper, error, prefixIcon, suffix, optional, obscure, maxLines = 1, maxLength, disabled, readOnly, id, className, value, defaultValue, onChange, ...rest },
+  { label, hint, helper, error, prefixIcon, suffix, optional, obscure, maxLines = 1, maxLength, disabled, readOnly, id, className, value, defaultValue, onChange, onFocus, onBlur, ...rest },
   ref,
 ) {
   const auto = React.useId();
   const fid = id ?? auto;
   const [shown, setShown] = React.useState(false);
   const [len, setLen] = React.useState(String(value ?? defaultValue ?? "").length);
+  const [focused, setFocused] = React.useState(false);
+  const up = focused || (value !== undefined ? String(value).length > 0 : len > 0);
   const describedBy = [helper && !error ? `${fid}-helper` : null, error ? `${fid}-error` : null].filter(Boolean).join(" ") || undefined;
   const common = {
     id: fid,
-    placeholder: hint,
+    placeholder: up ? hint : undefined,
     disabled,
     readOnly,
     maxLength,
@@ -101,23 +93,35 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(func
       setLen(e.target.value.length);
       onChange?.(e);
     },
+    onFocus: (e: React.FocusEvent<HTMLInputElement & HTMLTextAreaElement>) => {
+      setFocused(true);
+      onFocus?.(e);
+    },
+    onBlur: (e: React.FocusEvent<HTMLInputElement & HTMLTextAreaElement>) => {
+      setFocused(false);
+      // Autofill does not always fire change: read the value once more.
+      setLen(e.target.value.length);
+      onBlur?.(e);
+    },
     className:
       "min-w-0 flex-1 bg-transparent text-body-large outline-none placeholder:text-text-secondary disabled:text-text-disabled disabled:cursor-not-allowed",
   };
   return (
-    <div className={cn("flex flex-col gap-sm", className)}>
-      <FieldLabel htmlFor={fid} label={label} optional={optional} disabled={disabled} />
+    <div className={cn("flex flex-col gap-xs", className)}>
       <div
         className={cn(
           fieldBox,
           maxLines > 1 ? "items-start py-lg" : "min-h-[56px]",
-          error && "ring-1 ring-status has-[:focus-visible]:ring-2 has-[input:focus]:ring-2",
-          disabled && "opacity-100",
+          error && "border-status",
         )}
       >
+        <label htmlFor={fid} className={cn(floatingLabel(up, !!prefixIcon, maxLines > 1), disabled && "text-text-disabled")}>
+          {label}
+          {optional && " (optional)"}
+        </label>
         {prefixIcon && <Icon name={prefixIcon} size={24} className={disabled ? "text-text-disabled" : "text-text-secondary"} />}
         {maxLines > 1 ? (
-          <textarea rows={Math.min(maxLines, 4)} {...common} {...rest} className={cn(common.className, "resize-none leading-body")} />
+          <textarea rows={Math.min(maxLines, 3)} {...common} {...rest} className={cn(common.className, "resize-none leading-body")} />
         ) : (
           <input ref={ref} type={obscure && !shown ? "password" : rest.type ?? "text"} {...common} {...rest} />
         )}
@@ -166,7 +170,7 @@ export interface SearchFieldProps extends Omit<React.InputHTMLAttributes<HTMLInp
   semanticLabel?: string;
 }
 
-/** ContrastSearchField: the filled pill — magnifier, hint, clear once there is text. */
+/** ContrastSearchField: a white pill with a hairline — magnifier, hint, clear once there is text. */
 export function SearchField({ hint = "Search", value, defaultValue, onChange, onSubmit, disabled, semanticLabel, className, ...rest }: SearchFieldProps) {
   const [inner, setInner] = React.useState(defaultValue ?? "");
   const v = value ?? inner;
@@ -184,12 +188,12 @@ export function SearchField({ hint = "Search", value, defaultValue, onChange, on
       }}
       className={cn(
         fieldBox,
-        "min-h-[56px] rounded-control pe-xs",
+        "min-h-[56px] rounded-control border-border-subtle bg-surface pe-xs",
         disabled && "text-text-disabled",
         className,
       )}
     >
-      <Icon name="search" className={disabled ? "text-text-disabled" : "text-text-secondary"} />
+      <Icon name="search" className={disabled ? "text-text-disabled" : "text-text-primary"} />
       <input
         ref={ref}
         type="search"
@@ -211,7 +215,7 @@ export function SearchField({ hint = "Search", value, defaultValue, onChange, on
           }}
           className="state-layer inline-flex size-[48px] shrink-0 items-center justify-center rounded-full text-text-secondary"
         >
-          <Icon name="clear" />
+          <Icon name="close" />
         </button>
       )}
     </form>
@@ -242,8 +246,7 @@ export function DateField({ label, value, onChange, first, last, hint = "Select 
   const [open, setOpen] = React.useState(!!defaultOpen);
   const scope = useScopeAttrs();
   return (
-    <div className={cn("flex flex-col gap-sm", className)}>
-      <FieldLabel id={`${id}-label`} label={label} optional={optional} disabled={disabled} />
+    <div className={cn("flex flex-col gap-xs", className)}>
       <P.Root open={open} onOpenChange={setOpen}>
         <P.Trigger asChild disabled={disabled}>
           <button
@@ -252,15 +255,19 @@ export function DateField({ label, value, onChange, first, last, hint = "Select 
             aria-describedby={error ? `${id}-error` : helper ? `${id}-helper` : undefined}
             className={cn(
               fieldBox,
-              "min-h-[56px] justify-between text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-selected",
-              error && "ring-1 ring-status",
+              "min-h-[56px] text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-selected",
+              error && "border-status",
               disabled && "cursor-not-allowed text-text-disabled",
             )}
           >
-            <span id={`${id}-value`} className={cn("text-body-large", !value && "text-text-secondary", disabled && "text-text-disabled")}>
-              {value ? fmt(value) : hint}
+            <span id={`${id}-label`} className={cn(floatingLabel(!!value || open, true, false), disabled && "text-text-disabled")}>
+              {label}
+              {optional && " (optional)"}
             </span>
             <Icon name="calendar" className={disabled ? "text-text-disabled" : "text-text-secondary"} />
+            <span id={`${id}-value`} className={cn("flex-1 text-body-large", !value && "text-text-secondary", disabled && "text-text-disabled")}>
+              {value ? fmt(value) : open ? hint : <span className="sr-only">{hint}</span>}
+            </span>
           </button>
         </P.Trigger>
         <P.Portal>
@@ -274,7 +281,7 @@ export function DateField({ label, value, onChange, first, last, hint = "Select 
               "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
             )}
           >
-            <p className="px-sm pb-xs text-label-small uppercase text-text-secondary">{label}</p>
+            <p className="px-sm pb-xs text-label-medium text-text-secondary">{label}</p>
             <Calendar
               mode="single"
               selected={value}
@@ -295,5 +302,71 @@ export function DateField({ label, value, onChange, first, last, hint = "Select 
         </div>
       )}
     </div>
+  );
+}
+
+/* ── Promo code ───────────────────────────────────────────────────────── */
+
+export interface PromoCodeFieldProps {
+  onApply: (code: string) => void;
+  /** The code in force; shows it in place of the field. */
+  applied?: string;
+  /** What the code gives ("20% off"). */
+  appliedSummary?: string;
+  onRemove?: () => void;
+  /** Why the last code was refused. */
+  error?: string;
+  onChange?: (v: string) => void;
+  label?: string;
+  applyLabel?: string;
+  removeLabel?: string;
+  className?: string;
+}
+
+/** ContrastPromoCodeField: one discount code — typed, refused or applied. */
+export function PromoCodeField({ onApply, applied, appliedSummary, onRemove, error, onChange, label = "Promo code", applyLabel = "Apply", removeLabel = "Remove code", className }: PromoCodeFieldProps) {
+  const [code, setCode] = React.useState("");
+  if (applied) {
+    return (
+      <div role="status" className={cn("flex min-h-[56px] items-center gap-md rounded-field border-[1.5px] border-border-selected bg-surface-selected ps-lg pe-xs text-on-surface-selected", className)}>
+        <Icon name="discount" />
+        <span className="flex min-w-0 flex-1 flex-col py-sm">
+          <bdi dir="ltr" className="text-title-small font-bold rtl:text-end">
+            {applied}
+          </bdi>
+          {appliedSummary && <span className="text-body-small">{appliedSummary}</span>}
+        </span>
+        {onRemove && <IconButton icon="close" semanticLabel={removeLabel} onClick={onRemove} noTooltip />}
+      </div>
+    );
+  }
+  return (
+    <form
+      className={cn("flex items-start gap-sm", className)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const c = code.trim();
+        if (!c) return;
+        onApply(c);
+        setCode("");
+      }}
+    >
+      <TextField
+        label={label}
+        prefixIcon="discount"
+        dir="ltr"
+        autoCapitalize="characters"
+        autoComplete="off"
+        spellCheck={false}
+        value={code}
+        error={error}
+        onChange={(e) => {
+          setCode(e.target.value);
+          onChange?.(e.target.value);
+        }}
+        className="min-w-0 flex-1"
+      />
+      <Button type="submit" label={applyLabel} variant="secondary" size="large" disabled={!code.trim()} />
+    </form>
   );
 }

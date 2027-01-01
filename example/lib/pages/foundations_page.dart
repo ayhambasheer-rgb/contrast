@@ -58,7 +58,8 @@ class FoundationsPage extends StatelessWidget {
         ),
         const DemoSection(
           title: 'Stroke',
-          note: '1dp is structure; 2dp means "this one".',
+          note:
+              '1dp is structure; 1.5dp is what you chose; 2dp is focus, error or status.',
           child: _Stroke(),
         ),
         const DemoSection(
@@ -225,7 +226,7 @@ class _TypeScale extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${e.key} · ${e.value.fontSize!.toInt()} / ${e.value.height} · w${e.value.fontWeight!.value}',
+                  '${e.key} · ${e.value.fontSize!.toInt()} / ${e.value.height!.toStringAsFixed(2)} · w${e.value.fontWeight!.value}',
                   style: context.type.labelSmall.copyWith(
                     color: c.textSecondary,
                   ),
@@ -344,7 +345,7 @@ class _Stroke extends StatelessWidget {
               SizedBox(
                 width: 96,
                 child: Text(
-                  '${e.key} ${e.value.toInt()}',
+                  '${e.key} ${e.value.toString().replaceFirst(RegExp(r'\.0$'), '')}',
                   style: context.type.labelMedium,
                 ),
               ),
@@ -443,6 +444,32 @@ class _MotionState extends State<_Motion> {
               ],
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: ContrastSpace.sm),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 120,
+                child: Text('spring', style: context.type.labelMedium),
+              ),
+              Expanded(
+                child: ContrastSpringBuilder(
+                  value: _on ? 1 : -1,
+                  builder: (context, v, mark) =>
+                      Align(alignment: AlignmentDirectional(v, 0), child: mark),
+                  child: Container(
+                    width: ContrastSpace.xl,
+                    height: ContrastSpace.xl,
+                    decoration: BoxDecoration(
+                      color: c.textPrimary,
+                      borderRadius: ContrastRadius.smAll,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: ContrastButton(

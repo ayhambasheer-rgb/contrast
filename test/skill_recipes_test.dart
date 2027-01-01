@@ -114,7 +114,7 @@ class HomeScreen extends StatelessWidget {
                 ContrastCarousel(
                   count: 3,
                   itemBuilder: (context, i) => ColoredBox(
-                    color: context.colors.surfaceMuted, // your image here
+                    color: context.colors.skeleton, // your image here
                     child: Center(child: Text('Slide ${i + 1}')),
                   ),
                 ),
@@ -1745,6 +1745,71 @@ void archiveOrder(BuildContext context, VoidCallback archive, VoidCallback undo)
 }
 // skill:end destructive
 
+// skill:begin transitions
+/// A card that grows into its own page. `onBack` shrinks it back.
+class OrderCard extends StatelessWidget {
+  const OrderCard({super.key, required this.number, required this.summary});
+
+  final String number;
+  final String summary;
+
+  @override
+  Widget build(BuildContext context) => ContrastOpenCard<void>(
+    useRootNavigator: true, // cover the bottom navigation
+    cardBuilder: (context, open) => ContrastCard(
+      onTap: open,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Order $number', style: context.type.titleSmall),
+          Text(summary, style: context.type.bodyMedium),
+        ],
+      ),
+    ),
+    pageBuilder: (context, close) => ContrastListPage(
+      title: 'Order $number',
+      onBack: close, // this transition has no iOS back swipe
+      children: [
+        ContrastKeyValueCard(title: 'Summary', rows: [('Items', summary)]),
+      ],
+    ),
+  );
+}
+
+/// Steps that slide. Typed values live here: a step that leaves is disposed.
+class SetupFlow extends StatefulWidget {
+  const SetupFlow({super.key});
+
+  @override
+  State<SetupFlow> createState() => _SetupFlowState();
+}
+
+class _SetupFlowState extends State<SetupFlow> {
+  int _step = 0;
+  String _name = '';
+
+  @override
+  Widget build(BuildContext context) => ContrastListPage(
+    title: 'Set up',
+    onBack: _step == 0 ? () => Navigator.maybePop(context) : () => setState(() => _step--),
+    bottomBar: ContrastActionFooter(
+      actionLabel: _step == 0 ? 'Next' : 'Finish',
+      onAction: () => _step == 0 ? setState(() => _step++) : Navigator.maybePop(context),
+    ),
+    children: [
+      ContrastStepIndicator(steps: const ['Your name', 'Check'], current: _step),
+      ContrastSpace.gapXl,
+      ContrastStepSwitcher(
+        index: _step,
+        child: _step == 0
+            ? ContrastTextField(label: 'Name', initialValue: _name, onChanged: (v) => _name = v)
+            : ContrastInfoRow(label: 'Name', value: _name.isEmpty ? 'Not given' : _name),
+      ),
+    ],
+  );
+}
+// skill:end transitions
+
 // skill:begin tappable
 class SizeOption extends StatelessWidget {
   const SizeOption({super.key, required this.label, required this.selected, required this.onTap});
@@ -1765,25 +1830,20 @@ class SizeOption extends StatelessWidget {
         dimension: ContrastSize.minTouch,
         child: DecoratedBox(
           decoration: ShapeDecoration(
-            color: selected ? c.selected : c.surface,
+            color: selected ? c.surfaceSelected : c.surface,
             shape: CircleBorder(
               side: BorderSide(
                 color: selected ? c.borderSelected : c.borderStrong,
-                width: selected ? ContrastStroke.strong : ContrastStroke.hairline,
+                width: selected ? ContrastStroke.selected : ContrastStroke.hairline,
               ),
             ),
           ),
           child: Center(
             child: Text(
               label,
-              style:
-                  (selected
-                          ? context
-                                .type
-                                .labelLarge
-                                .emphasized // not fill alone
-                          : context.type.labelLarge)
-                      .copyWith(color: selected ? c.onSelected : c.textPrimary),
+              style: context.type.labelLarge.copyWith(
+                color: selected ? c.onSurfaceSelected : c.textPrimary,
+              ),
             ),
           ),
         ),
@@ -1959,6 +2019,7 @@ final Map<String, ({Widget Function() build, bool screen})> recipes = {
     ),
     screen: false,
   ),
+  'transitions': (build: () => const SetupFlow(), screen: true),
   'tappable': (
     build: () => const Wrap(
       children: [
@@ -2157,15 +2218,11 @@ void main() {
     for (final dir in TextDirection.values) {
       testWidgets('the last order clears the island · ${dir.name}', (tester) async {
         await _pump(tester, const AppShell(), direction: dir, textScale: 2);
-        await tester.tap(find.text('Orders').last);
+        await tester.tap(find.byKey(const ValueKey('nav-tab-1')));
         await tester.pump(ContrastMotion.slow);
         await tester.drag(find.byType(CustomScrollView).hitTestable(), const Offset(0, -2000));
         await tester.pump(ContrastMotion.slow);
-        final island = tester.getRect(
-          find
-              .descendant(of: find.byType(ContrastBottomNav), matching: find.byType(DecoratedBox))
-              .first,
-        );
+        final island = tester.getRect(find.byKey(const ValueKey('nav-island')));
         expect(tester.getRect(find.text('Oak shelf')).bottom, lessThan(island.top));
       });
     }
@@ -2224,6 +2281,23 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Location is off'), findsOneWidget);
+    });
+
+    testWidgets('transitions: steps keep what was typed, a card opens its page', (tester) async {
+      await _pump(tester, const SetupFlow());
+      await tester.enterText(find.byType(EditableText), 'Noor');
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Noor'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditableText), findsOneWidget);
+      expect(find.text('Noor'), findsOneWidget);
+
+      await _pump(tester, const OrderCard(number: '#1042', summary: '3 items'), screen: false);
+      await tester.tap(find.text('Order #1042'));
+      await tester.pumpAndSettle();
+      expect(find.text('Summary'), findsOneWidget);
     });
 
     testWidgets('destructive: confirm, then toast', (tester) async {

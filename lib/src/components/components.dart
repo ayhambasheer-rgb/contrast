@@ -10,4 +10,5 @@ export 'messaging.dart';
 export 'navigation.dart';
 export 'reviews.dart';
 export 'selection.dart';
+export 'templates.dart';
 export 'tickets.dart';

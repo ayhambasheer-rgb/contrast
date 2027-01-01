@@ -16,8 +16,19 @@ abstract final class ContrastElevation {
   /// sheets, toasts). Tint is off, so this only drives the shadow.
   static const double floating = 3;
 
+  /// 1 — controls on photos, so they hold on any image.
+  static const double onImage = 1;
+
+  /// 16 — the blur radius behind a frosted surface.
+  static const double frostedBlur = 16;
+
   /// Every level by name, for documentation and the gallery.
-  static const Map<String, double> all = {'flat': flat, 'floating': floating};
+  static const Map<String, double> all = {
+    'flat': flat,
+    'floating': floating,
+    'onImage': onImage,
+    'frostedBlur': frostedBlur,
+  };
 
   /// The shadow of a floating surface in [colors] (empty in dark theme).
   static List<BoxShadow> floatingShadow(ContrastColors colors) => colors.isDark

@@ -7,11 +7,11 @@ import { Icon, type ContrastIconName } from "./icon";
 /* ── Card ─────────────────────────────────────────────────────────────── */
 
 export interface CardProps extends Omit<React.HTMLAttributes<HTMLElement>, "onClick"> {
-  /** outlined: white with a hairline (default). filled: the muted surface; fields inside flip to white. */
+  /** outlined: white with a hairline (default). filled: the muted surface; quiet grouping on a white sheet. */
   variant?: "outlined" | "filled";
   /** Makes the whole card one target. */
   onClick?: () => void;
-  /** 2px rim drawn over the content (the layout never shifts). */
+  /** 1.5px rim drawn over the content (the layout never shifts; the card stays white). */
   selected?: boolean;
   /** Media clipped to the top corners. */
   media?: React.ReactNode;
@@ -33,16 +33,17 @@ export function Card({ variant = "outlined", onClick, selected, media, padding =
       aria-label={semanticLabel}
       aria-pressed={onClick && selected !== undefined ? selected : undefined}
       className={cn(
-        "relative block w-full overflow-hidden rounded-card border border-border-subtle text-start text-text-primary",
-        variant === "filled" ? "bg-surface-muted [--field-fill:var(--surface)]" : "bg-surface",
+        "relative block w-full rounded-card border border-border-subtle text-start text-text-primary",
+        variant === "filled" ? "on-canvas border-transparent bg-surface-muted" : "on-surface bg-surface",
         onClick && "state-layer",
         className,
       )}
       {...rest}
     >
-      {media && <div className="overflow-hidden">{media}</div>}
-      <div className={pad[padding]}>{children}</div>
-      {selected && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-card border-2 border-border-selected" />}
+      {/* Only the media and edge-to-edge content are clipped, so the rim can sit on the edge. */}
+      {media && <div className="overflow-hidden rounded-t-[19px]">{media}</div>}
+      <div className={cn(pad[padding], padding === "none" && !media && "overflow-hidden rounded-[19px]")}>{children}</div>
+      {selected && <span aria-hidden className="pointer-events-none absolute -inset-px rounded-card border-[1.5px] border-border-selected" />}
     </Comp>
   );
 }
@@ -71,6 +72,7 @@ export interface ListTileProps {
 /** ContrastListTile: a row in lists, settings and menus. */
 export function ListTile({ title, subtitle, leading, leadingIcon, trailing, onClick, selected, disabled, showChevron, destructive, className, href }: ListTileProps) {
   const interactive = !!onClick || !!href;
+  const lead = leadingIcon ?? (destructive ? "delete" : undefined);
   const Comp: React.ElementType = href ? "a" : onClick ? "button" : "div";
   return (
     <Comp
@@ -80,19 +82,19 @@ export function ListTile({ title, subtitle, leading, leadingIcon, trailing, onCl
       disabled={Comp === "button" ? disabled : undefined}
       aria-current={selected ? "true" : undefined}
       className={cn(
-        "flex min-h-[56px] w-full items-center gap-lg px-lg py-md text-start",
+        "flex min-h-[56px] w-full items-center gap-md px-lg py-sm text-start",
         interactive && "state-layer",
-        selected && "bg-surface-muted",
+        selected && "bg-surface-selected",
         disabled && "cursor-not-allowed text-text-disabled",
         className,
       )}
     >
-      {leading ?? (leadingIcon && <Icon name={leadingIcon} className={disabled ? "text-text-disabled" : destructive ? "text-status" : "text-text-primary"} />)}
-      <span className="flex min-w-0 flex-1 flex-col gap-xxs">
-        <span className={cn("text-body-large", (selected || destructive) && "font-semibold", destructive && "text-status")}>{title}</span>
-        {subtitle && <span className={cn("text-body-medium", disabled ? "text-text-disabled" : "text-text-secondary")}>{subtitle}</span>}
+      {leading ?? (lead && <IconBubble icon={lead} className={disabled ? "text-text-disabled" : undefined} />)}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={cn("text-label-large", (selected || destructive) && "font-bold")}>{title}</span>
+        {subtitle && <span className={cn("text-body-small", disabled ? "text-text-disabled" : "text-text-secondary")}>{subtitle}</span>}
       </span>
-      {trailing && <span className="shrink-0 text-body-medium text-text-secondary">{trailing}</span>}
+      {trailing && <span className="shrink-0 text-body-small text-text-secondary">{trailing}</span>}
       {selected && <Icon name="check" aria-label="Selected" />}
       {showChevron && <Icon name="chevronForward" size={20} className="text-text-secondary" />}
     </Comp>
@@ -132,7 +134,7 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction, classNam
   const H = `h${level}` as "h2";
   const text = (
     <span className="flex min-w-0 flex-1 flex-col gap-xxs">
-      <H className="text-title-medium">{title}</H>
+      <H className="text-title-large">{title}</H>
       {subtitle && <span className="text-body-medium text-text-secondary">{subtitle}</span>}
     </span>
   );
@@ -141,14 +143,75 @@ export function SectionHeader({ title, subtitle, actionLabel, onAction, classNam
     <button
       type="button"
       onClick={onAction}
-      aria-label={`${title}, ${actionLabel}`}
+      aria-label={`${actionLabel}: ${title}`}
       className={cn("state-layer -mx-sm flex min-h-[48px] w-[calc(100%+16px)] items-center gap-md rounded-lg px-sm text-start", className)}
     >
       {text}
-      <span className="inline-flex shrink-0 items-center gap-xxs text-label-large">
-        {actionLabel}
-        <Icon name="chevronForward" size={16} />
-      </span>
+      <span className="shrink-0 text-label-large">{actionLabel}</span>
     </button>
+  );
+}
+
+/* ── Icon bubble ──────────────────────────────────────────────────────── */
+
+/** ContrastIconBubble: an icon in a neutral circle, at the start of a row. */
+export function IconBubble({ icon, size = 40, iconSize = 20, className }: { icon: ContrastIconName; size?: number; iconSize?: number; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--field-fill,var(--surface))] text-text-primary", className)}
+      style={{ width: size, height: size }}
+    >
+      <Icon name={icon} size={iconSize} />
+    </span>
+  );
+}
+
+/* ── Accordion ────────────────────────────────────────────────────────── */
+
+export interface AccordionProps {
+  title: string;
+  /** What it reveals. */
+  children: React.ReactNode;
+  /** A line under the title that says what is inside. */
+  summary?: string;
+  /** Before the chevron: a count, a tag. */
+  trailing?: React.ReactNode;
+  initiallyOpen?: boolean;
+  /** No card of its own, for sections inside a card. */
+  flat?: boolean;
+  onOpenChange?: (v: boolean) => void;
+  className?: string;
+}
+
+/** ContrastAccordion: a section that opens in place. */
+export function Accordion({ title, children, summary, trailing, initiallyOpen = false, flat, onOpenChange, className }: AccordionProps) {
+  const [open, setOpen] = React.useState(initiallyOpen);
+  const id = React.useId();
+  return (
+    <section className={cn(!flat && "on-surface overflow-hidden rounded-card border border-border-subtle bg-surface", "text-text-primary", className)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => {
+          setOpen(!open);
+          onOpenChange?.(!open);
+        }}
+        className={cn("state-layer flex min-h-[48px] w-full items-center gap-sm py-md text-start", flat ? "rounded-menu" : "rounded-card px-lg focus-visible:outline-offset-[-2px]")}
+      >
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={flat ? "text-label-large" : "text-title-medium font-bold"}>{title}</span>
+          {summary && <span className="truncate text-body-small text-text-secondary">{summary}</span>}
+        </span>
+        {trailing}
+        <Icon name="expand" size={20} className={cn("text-text-secondary transition-transform duration-fast", open && "rotate-180")} />
+      </button>
+      <div id={id} className={cn("grid transition-[grid-template-rows] duration-normal ease-standard", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+        <div className="min-h-0 overflow-hidden" inert={!open}>
+          <div className={cn("pb-lg text-body-medium", !flat && "px-lg")}>{children}</div>
+        </div>
+      </div>
+    </section>
   );
 }

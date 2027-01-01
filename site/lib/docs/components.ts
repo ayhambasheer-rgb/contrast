@@ -1,4 +1,4 @@
-// The component catalogue: one entry per Flutter component (all 64 in
+// The component catalogue: one entry per Flutter component (all 88 in
 // docs/COMPONENTS.md), with the Dart classes whose API the page documents,
 // the GUIDELINES.md section it follows and the previews it shows. Each
 // preview's `id` maps to a live React demo in components/demos/.
@@ -11,7 +11,8 @@ export type Category =
   | "Tickets & passes"
   | "Messaging"
   | "Feedback & overlays"
-  | "Navigation";
+  | "Navigation"
+  | "Page templates";
 
 export interface DemoSpec {
   id: string;
@@ -50,10 +51,15 @@ export const components: ComponentDoc[] = [
     guideline: "Button",
     demos: [
       d("variants", "Variants", `
-ContrastButton(label: 'Primary', onPressed: () {}),
+ContrastButton(label: 'Primary', onPressed: () {}), // 56
 ContrastButton(
-  label: 'Secondary',
+  label: 'Secondary', // the quiet fill, 48
   variant: ContrastButtonVariant.secondary,
+  onPressed: () {},
+),
+ContrastButton(
+  label: 'Outlined',
+  variant: ContrastButtonVariant.outlined,
   onPressed: () {},
 ),
 ContrastButton(
@@ -65,11 +71,11 @@ ContrastButton(
   label: 'Delete',
   variant: ContrastButtonVariant.destructive, // 2dp rim, bold, delete icon
   onPressed: confirmDelete,
-),`, { description: "One primary per view. Destructive is the secondary pill with a 2px rim, a bold label and an icon — never the filled pill, and always confirmed." }),
+),`, { description: "One primary per view. Pressing rounds the pill off to 16px corners. Destructive is the quiet pill with a 2px rim, a bold label and an icon — never the filled pill, and always confirmed." }),
       d("sizes", "Sizes", `
-ContrastButton(label: 'Small', size: ContrastButtonSize.small, onPressed: () {}),   // 36 (48 target)
-ContrastButton(label: 'Medium', onPressed: () {}),                                   // 48
-ContrastButton(label: 'Large', size: ContrastButtonSize.large, onPressed: () {}),   // 56`),
+ContrastButton(label: 'Small', size: ContrastButtonSize.small, onPressed: () {}),   // 40 (48 target)
+ContrastButton(label: 'Medium', size: ContrastButtonSize.medium, onPressed: () {}), // 48
+ContrastButton(label: 'Large', onPressed: () {}),                                    // 56`, { description: "The size follows the variant: the primary is 56px, every other variant 48px. Set it only when the layout asks for it." }),
       d("states", "Icon, loading, disabled", `
 ContrastButton(
   label: 'Continue',
@@ -87,7 +93,6 @@ const ContrastButton(
       d("expand", "Full width", `
 ContrastButton(
   label: 'Pay now',
-  size: ContrastButtonSize.large,
   expand: true,
   onPressed: pay,
 ),`, { layout: "narrow" }),
@@ -103,6 +108,13 @@ ContrastButton(
     demos: [
       d("variants", "Variants", `
 ContrastIconButton(icon: ContrastIcons.share, semanticLabel: 'Share', onPressed: share),
+ContrastIconButton(
+  icon: ContrastIcons.filter,
+  semanticLabel: 'Filter',
+  variant: ContrastIconButtonVariant.tonal,
+  badge: 2, // how many filters are on
+  onPressed: openFilters,
+),
 ContrastIconButton(
   icon: ContrastIcons.add,
   semanticLabel: 'Add',
@@ -134,6 +146,67 @@ const ContrastIconButton(
   semanticLabel: 'Delete',
   onPressed: null,
 ),`),
+    ],
+  },
+  {
+    slug: "favorite-button",
+    name: "Favorite button",
+    react: "FavoriteButton",
+    dart: ["ContrastFavoriteButton"],
+    category: "Actions",
+    guideline: "Icon button",
+    demos: [
+      d("basic", "Plain and over a photo", `
+ContrastFavoriteButton(
+  selected: saved,
+  onChanged: (v) => setState(() => saved = v),
+),
+ContrastFavoriteButton(
+  selected: saved,
+  onImage: true, // a white disc over media
+  onChanged: (v) => setState(() => saved = v),
+),`, { description: "The heart fills when saved and its spoken name changes with it." }),
+    ],
+  },
+  {
+    slug: "action-bar",
+    name: "Action bar",
+    react: "ActionBar",
+    dart: ["ContrastActionBar"],
+    category: "Actions",
+    guideline: "Action bar & page templates",
+    demos: [
+      d("price", "Price and arrow", `
+Scaffold(
+  extendBody: true, // the page scrolls under the floating bar
+  body: product,
+  bottomNavigationBar: ContrastActionBar(
+    price: '49.00',
+    original: '69.00',
+    actionLabel: 'Add to cart',
+    onAction: addToCart,
+  ),
+)`, { layout: "narrow", description: "The one action of a product or detail page: a floating frosted ink pill." }),
+      d("styles", "With a quantity, a label and full width", `
+ContrastActionBar(
+  price: '49.00',
+  quantity: qty, // adds a stepper
+  onQuantity: (v) => setState(() => qty = v),
+  actionLabel: 'Update cart',
+  onAction: update,
+),
+ContrastActionBar(
+  style: ContrastActionBarStyle.label,
+  price: '120.00',
+  unit: '/ night',
+  actionLabel: 'Book',
+  onAction: book,
+),
+ContrastActionBar(
+  style: ContrastActionBarStyle.full,
+  actionLabel: 'Continue',
+  onAction: next,
+),`, { layout: "narrow" }),
     ],
   },
 
@@ -192,7 +265,25 @@ ContrastSearchField(
   hint: 'Search orders',
   onChanged: (q) => setState(() => query = q),
 ),
-const ContrastSearchField(hint: 'Search', enabled: false),`, { layout: "narrow", description: "The pill form of the filled field. Type to reveal the clear button; clearing keeps focus." }),
+const ContrastSearchField(hint: 'Search', enabled: false),`, { layout: "narrow", description: "A white pill with a hairline on the canvas, the neutral fill on a card or sheet. Type to reveal the clear button; clearing keeps focus." }),
+    ],
+  },
+  {
+    slug: "promo-code-field",
+    name: "Promo code field",
+    react: "PromoCodeField",
+    dart: ["ContrastPromoCodeField"],
+    category: "Inputs & selection",
+    guideline: "Text field",
+    demos: [
+      d("basic", "Typed, refused, applied", `
+ContrastPromoCodeField(
+  onApply: checkCode,
+  error: refused ? 'This code has expired.' : null,
+  applied: code, // 'SAVE20' once it is accepted
+  appliedSummary: '20% off your order',
+  onRemove: () => setState(() => code = null),
+),`, { layout: "narrow", description: "Try SAVE20, or any other code to see it refused." }),
     ],
   },
   {
@@ -226,6 +317,41 @@ const ContrastCheckbox(label: 'Unavailable', value: true, onChanged: null),`, { 
     ],
   },
   {
+    slug: "checklist-item",
+    name: "Checklist item",
+    react: "ChecklistItem",
+    dart: ["ContrastChecklistItem"],
+    category: "Inputs & selection",
+    guideline: "Checkbox",
+    demos: [
+      d("basic", "To-dos", `
+ContrastChecklistItem(
+  title: 'Confirm your address',
+  subtitle: 'We deliver to 12 Palm St',
+  done: confirmed,
+  onChanged: (v) => setState(() => confirmed = v),
+),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "add-on-card",
+    name: "Add-on card",
+    react: "AddOnCard",
+    dart: ["ContrastAddOnCard"],
+    category: "Inputs & selection",
+    guideline: "Options: tiles, cards, product options",
+    demos: [
+      d("basic", "Paid extras", `
+ContrastAddOnCard(
+  title: 'Gift wrapping',
+  price: '4.00',
+  unit: 'per item',
+  value: wrap, // off until the person turns it on
+  onTap: () => setState(() => wrap = !wrap),
+),`, { layout: "narrow", description: "Extras are always off by default." }),
+    ],
+  },
+  {
     slug: "radio-group",
     name: "Radio group",
     react: "RadioGroup",
@@ -244,6 +370,69 @@ ContrastRadioGroup<String>(
     ContrastOption(value: 'pickup', label: 'Pickup', description: 'Unavailable here', enabled: false),
   ],
 ),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "option-tile",
+    name: "Option tile",
+    react: "OptionTile",
+    dart: ["ContrastOptionTile", "ContrastRadio"],
+    category: "Inputs & selection",
+    guideline: "Options: tiles, cards, product options",
+    demos: [
+      d("basic", "One of a few", `
+ContrastOptionTile(
+  icon: ContrastIcons.time,
+  title: 'Express',
+  subtitle: 'Tomorrow',
+  trailing: const ContrastPrice(amount: '9.00'),
+  selected: speed == 'express',
+  onTap: () => setState(() => speed = 'express'),
+),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "select-card",
+    name: "Select card",
+    react: "SelectCard",
+    dart: ["ContrastSelectCard"],
+    category: "Inputs & selection",
+    guideline: "Options: tiles, cards, product options",
+    demos: [
+      d("basic", "A choice with a picture", `
+ContrastSelectCard(
+  leading: const ContrastAvatar(name: 'Sam Lee'),
+  title: 'Sam Lee',
+  subtitle: 'Senior stylist',
+  tag: const ContrastTag(label: 'Next free'),
+  selected: stylist == 'sam',
+  onTap: () => setState(() => stylist = 'sam'),
+  onInfo: openProfile,
+  infoLabel: 'About Sam Lee',
+),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "option-chip",
+    name: "Option chip",
+    react: "OptionChip",
+    dart: ["ContrastOptionChip"],
+    category: "Inputs & selection",
+    guideline: "Options: tiles, cards, product options",
+    demos: [
+      d("basic", "Sizes, one sold out", `
+ContrastOptionChip(
+  label: 'M',
+  selected: size == 'M',
+  onTap: () => setState(() => size = 'M'),
+),
+ContrastOptionChip(
+  label: '500 g',
+  detail: '12.00',
+  selected: weight == 500,
+  onTap: () => setState(() => weight = 500),
+),
+ContrastOptionChip(label: 'XL', selected: false, available: false, onTap: () {}),`, { description: "Sold-out options stay visible, struck through and announced." }),
     ],
   },
   {
@@ -299,6 +488,41 @@ const ContrastChip(label: 'Disabled', onSelected: null),`),
     ],
   },
   {
+    slug: "suggestion-chip",
+    name: "Suggestion chip",
+    react: "SuggestionChip",
+    dart: ["ContrastSuggestionChip"],
+    category: "Inputs & selection",
+    guideline: "Chip",
+    demos: [
+      d("basic", "Recent and popular", `
+ContrastSuggestionChip.recent(label: 'linen', onPressed: () => search('linen')),
+ContrastSuggestionChip.popular(label: 'canvas tote', onPressed: () => search('canvas tote')),
+ContrastSuggestionChip(label: 'Where is my order?', onPressed: ask),`, { description: "A search or prompt to run with one tap; it is never selected." }),
+    ],
+  },
+  {
+    slug: "chip-group",
+    name: "Chip group",
+    react: "ChipGroup",
+    dart: ["ContrastChipGroup"],
+    category: "Inputs & selection",
+    guideline: "Chip",
+    demos: [
+      d("basic", "Wrapping rows", `
+ContrastChipGroup(
+  children: [
+    for (final f in filters)
+      ContrastChip(
+        label: f,
+        selected: on.contains(f),
+        onSelected: (v) => toggle(f, v),
+      ),
+  ],
+),`, { layout: "narrow", description: "8px apart across and down; choosing a chip never changes its width, so rows never reflow." }),
+    ],
+  },
+  {
     slug: "segmented-control",
     name: "Segmented control",
     react: "SegmentedControl",
@@ -315,7 +539,7 @@ ContrastSegmentedControl<String>(
     ContrastOption(value: 'week', label: 'Week'),
     ContrastOption(value: 'month', label: 'Month'),
   ],
-),`, { layout: "narrow", description: "The pill \"tabs\" of Contrast: a white track with a hairline; the selected segment is a solid black pill that slides to the choice. Use arrow keys to move." }),
+),`, { layout: "narrow", description: "A white track with a hairline; the selected segment is an outlined pill that slides to the choice. Use arrow keys to move." }),
       d("two", "Two segments, icons, disabled", `
 ContrastSegmentedControl<String>(
   selected: when,
@@ -350,7 +574,12 @@ ContrastQuantityStepper(
   max: 10,
   semanticLabel: 'Quantity',
   onChanged: (v) => setState(() => qty = v),
-),`, { description: "At the bounds the button disables; screen readers adjust the value." }),
+),
+ContrastQuantityStepper(
+  value: extras, // min is 0, so the last minus is a bin
+  semanticLabel: 'Extras',
+  onChanged: (v) => setState(() => extras = v),
+),`, { layout: "narrow", description: "At the bounds the button disables; screen readers adjust the value. Minus stays on the left in every language, like a number line." }),
     ],
   },
   {
@@ -376,6 +605,25 @@ ContrastSlider(
   format: (v) => '\${v.round()} km',
   onChanged: (v) => setState(() => km = v),
 ),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "range-slider",
+    name: "Range slider",
+    react: "RangeSlider",
+    dart: ["ContrastRangeSlider"],
+    category: "Inputs & selection",
+    guideline: "Slider",
+    demos: [
+      d("basic", "A price range", `
+ContrastRangeSlider(
+  label: 'Price',
+  values: range, // RangeValues(20, 80)
+  min: 0,
+  max: 200,
+  divisions: 20,
+  onChanged: (v) => setState(() => range = v),
+),`, { layout: "narrow", description: "The bounds are written in words, so the range reads the same in both directions." }),
     ],
   },
   {
@@ -422,10 +670,18 @@ final picked = await ContrastDatePicker.show(
 ContrastDateField(
   label: 'Date of birth',
   value: null,
+  first: DateTime(1920),
+  last: DateTime.now(),
   error: 'Enter your date of birth.',
   onChanged: setBirthday,
 ),
-const ContrastDateField(label: 'Start date', value: null, onChanged: null),`, { layout: "narrow" }),
+ContrastDateField(
+  label: 'Start date',
+  value: null,
+  first: DateTime.now(),
+  last: DateTime(2027, 12, 31),
+  onChanged: null, // disabled
+),`, { layout: "narrow" }),
     ],
   },
 
@@ -444,7 +700,7 @@ ContrastCard(
 ),
 ContrastCard(
   variant: ContrastCardVariant.filled,
-  child: Text('Filled: quiet grouping; fields inside flip to white.'),
+  child: Text('Filled: quiet grouping on a white sheet.'),
 ),
 ContrastCard(
   selected: plan == 'pro',
@@ -495,6 +751,41 @@ ContrastListTile(
   title: 'Sign out',
   destructive: true,
   onTap: confirmSignOut,
+),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "icon-bubble",
+    name: "Icon bubble",
+    react: "IconBubble",
+    dart: ["ContrastIconBubble"],
+    category: "Containers & content",
+    guideline: "List tile",
+    demos: [
+      d("basic", "Sizes", `
+const ContrastIconBubble(icon: ContrastIcons.card),
+const ContrastIconBubble(icon: ContrastIcons.location, size: ContrastSize.avatarLg, iconSize: ContrastSize.iconMd),`),
+    ],
+  },
+  {
+    slug: "accordion",
+    name: "Accordion",
+    react: "Accordion",
+    dart: ["ContrastAccordion"],
+    category: "Containers & content",
+    guideline: "Accordion",
+    demos: [
+      d("basic", "Card and flat", `
+ContrastAccordion(
+  title: 'Delivery and returns',
+  summary: 'Free over 50.00',
+  initiallyOpen: true,
+  child: const Text('Orders arrive in 3–5 days. Send anything back within 30 days.'),
+),
+ContrastAccordion(
+  flat: true, // hairlines, for questions in a list
+  title: 'Can I change my order?',
+  child: const Text('Yes, until it is packed.'),
 ),`, { layout: "narrow" }),
     ],
   },
@@ -583,10 +874,10 @@ const ContrastTag(label: 'Failed', status: ContrastStatus.error), // 2dp outline
     guideline: "Avatar",
     demos: [
       d("sizes", "Sizes", `
-const ContrastAvatar(name: 'Alex Kim', size: ContrastSize.avatarXs),
-const ContrastAvatar(name: 'Alex Kim', size: ContrastSize.avatarSm),
-const ContrastAvatar(name: 'Alex Kim'),                          // 40
-const ContrastAvatar(name: 'Alex Kim', size: ContrastSize.avatarLg),
+const ContrastAvatar(name: 'Alex Kim', size: ContrastSize.avatarXs), // 28
+const ContrastAvatar(name: 'Alex Kim', size: ContrastSize.avatarSm), // 32
+const ContrastAvatar(name: 'Alex Kim'),                              // 48
+const ContrastAvatar(name: 'Alex Kim', size: ContrastSize.avatarLg), // 56
 const ContrastAvatar(name: 'نور حسن'),                           // initials in any script`),
     ],
   },
@@ -630,7 +921,7 @@ ContrastTable(
       ContrastDataRow(
         selected: selected.contains(o.id),
         onSelectChanged: (v) => toggle(o.id, v),
-        cells: [Text(o.id), ContrastTag(label: o.status), Text('\${o.items}'), Text(o.total)],
+        cells: [o.id, o.status, '\${o.items}', o.total],
       ),
   ],
 ),`, { layout: "stretch" }),
@@ -646,8 +937,26 @@ ContrastTable(
     demos: [
       d("basic", "Facts", `
 const ContrastInfoRow(label: 'Delivery', value: 'Tue, Jan 6', icon: ContrastIcons.calendar),
-const ContrastInfoRow(label: 'Address', value: '12 Palm St', icon: ContrastIcons.location),
-const ContrastInfoRow(label: 'Total', value: '120.00', emphasize: true),`, { layout: "narrow" }),
+ContrastInfoRow(
+  label: 'Address',
+  value: '12 Palm St',
+  icon: ContrastIcons.location,
+  onTap: openMap, // opens the thing it names
+),`, { layout: "narrow", description: "A small label with the value under it. For label–value lines and totals use a summary row." }),
+    ],
+  },
+  {
+    slug: "summary-row",
+    name: "Summary row",
+    react: "SummaryRow",
+    dart: ["ContrastSummaryRow"],
+    category: "Containers & content",
+    guideline: "Checkout & details",
+    demos: [
+      d("basic", "Lines and a total", `
+const ContrastSummaryRow(label: 'Subtotal', value: '68.00'),
+const ContrastSummaryRow(label: 'Delivery', value: '4.00', caption: 'Standard, 3–5 days'),
+const ContrastSummaryRow(label: 'Total', value: '72.00', emphasized: true),`, { layout: "narrow" }),
     ],
   },
   {
@@ -659,13 +968,77 @@ const ContrastInfoRow(label: 'Total', value: '120.00', emphasize: true),`, { lay
     guideline: "Checkout & details",
     demos: [
       d("basic", "Order facts", `
-const ContrastKeyValueCard(
+ContrastKeyValueCard(
   title: 'Order',
-  rows: [
+  onEdit: editOrder,
+  rows: const [
     ('Order number', '#1042'),
     ('Placed', 'Jan 5, 2027'),
     ('Delivery', 'Standard'),
   ],
+),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "facts-grid",
+    name: "Facts grid",
+    react: "FactsGrid",
+    dart: ["ContrastFactsGrid", "ContrastFact"],
+    category: "Containers & content",
+    guideline: "Facts, meters, inclusions",
+    demos: [
+      d("basic", "Three key facts", `
+const ContrastFactsGrid(
+  facts: [
+    ContrastFact(icon: ContrastIcons.time, value: '45 min', label: 'Duration'),
+    ContrastFact(icon: ContrastIcons.person, value: '2–6', label: 'People'),
+    ContrastFact(icon: ContrastIcons.language, value: 'English', label: 'Language'),
+  ],
+),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "meter-row",
+    name: "Meter row",
+    react: "MeterRow",
+    dart: ["ContrastMeterRow"],
+    category: "Containers & content",
+    guideline: "Facts, meters, inclusions",
+    demos: [
+      d("basic", "Shares of a whole", `
+const ContrastMeterRow(label: 'Photos', value: 0.62, reading: '31 GB'),
+const ContrastMeterRow(label: 'Files', value: 0.2, reading: '10 GB'),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "level-meter",
+    name: "Level meter",
+    react: "LevelMeter",
+    dart: ["ContrastLevelMeter"],
+    category: "Containers & content",
+    guideline: "Facts, meters, inclusions",
+    demos: [
+      d("basic", "A named level", `
+const ContrastLevelMeter(
+  label: 'Difficulty',
+  levels: ['Easy', 'Moderate', 'Hard'],
+  level: 2,
+  note: 'Some steps are steep.',
+),`, { layout: "narrow", description: "The level is always written out, never shown by the bars alone." }),
+    ],
+  },
+  {
+    slug: "inclusion-list",
+    name: "Inclusion list",
+    react: "InclusionList",
+    dart: ["ContrastInclusionList"],
+    category: "Containers & content",
+    guideline: "Facts, meters, inclusions",
+    demos: [
+      d("basic", "What a price covers", `
+const ContrastInclusionList(
+  included: ['All materials', 'Tea and coffee', 'A certificate'],
+  excluded: ['Parking', 'Lunch'],
 ),`, { layout: "narrow" }),
     ],
   },
@@ -681,7 +1054,28 @@ const ContrastKeyValueCard(
 const ContrastPrice(amount: '49.00'),
 const ContrastPrice(amount: '49.00', original: '69.00'), // read as "Was 69.00"
 const ContrastPrice(amount: '12.00', unit: '/ month'),
+const ContrastPrice(amount: '19.00', from: 'From'),
 const ContrastPrice(amount: '1,299.00', large: true),`),
+    ],
+  },
+  {
+    slug: "cart-line",
+    name: "Cart line",
+    react: "CartLine",
+    dart: ["ContrastCartLine"],
+    category: "Containers & content",
+    guideline: "Checkout & details",
+    demos: [
+      d("basic", "Basket lines", `
+ContrastCartLine(
+  image: NetworkImage(item.image),
+  title: 'Linen overshirt',
+  variant: 'Medium, black',
+  price: '49.00',
+  quantity: item.quantity,
+  onQuantity: (q) => setState(() => item.quantity = q),
+  onRemove: () => setState(() => cart.remove(item)), // after the line has collapsed
+),`, { layout: "narrow", description: "The last minus is a bin: the line collapses, then it is removed." }),
     ],
   },
   {
@@ -714,9 +1108,8 @@ const ContrastTimeline(
       d("basic", "Hero slider", `
 ContrastCarousel(
   count: slides.length,
-  // autoplay every 5s, pause 8s after a touch, still under reduce motion
   itemBuilder: (context, i) => HeroSlide(slides[i]),
-),`, { layout: "narrow", description: "Swipe or drag, use the arrow keys on the dots, or tap a dot. Autoplay never runs under reduce motion." }),
+),`, { layout: "narrow", description: "Swipe or drag, use the arrow keys on the dots, or tap a dot. It loops both ways and never moves on its own." }),
     ],
   },
   {
@@ -745,9 +1138,9 @@ ContrastPageDots(
     category: "Reviews",
     guideline: "Reviews & ratings",
     demos: [
-      d("basic", "Scores round down", `
+      d("basic", "To the nearest half", `
 const ContrastStars(rating: 5),
-const ContrastStars(rating: 4.6),           // four stars
+const ContrastStars(rating: 4.6),           // four and a half
 const ContrastStars(rating: 2, size: ContrastSize.iconSm),`),
     ],
   },
@@ -953,7 +1346,7 @@ ContrastVoucher(
   title: 'Off your next order',
   expiry: 'Ends Jan 31',
   code: 'SAVE20',
-  onCopy: () => ContrastToast.show(context, message: 'Code copied'),
+  onCopy: () => ContrastToast.show(context, 'Code copied'),
 ),`, { layout: "narrow" }),
     ],
   },
@@ -999,6 +1392,19 @@ const ContrastChatBubble(
     ],
   },
   {
+    slug: "chat-note",
+    name: "Chat note",
+    react: "ChatNote",
+    dart: ["ContrastChatNote"],
+    category: "Messaging",
+    guideline: "Messaging",
+    demos: [
+      d("basic", "A date and an event", `
+const ContrastChatNote(text: 'Today'),
+const ContrastChatNote(icon: ContrastIcons.check, text: 'Order #1042 was delivered'),`),
+    ],
+  },
+  {
     slug: "typing-indicator",
     name: "Typing indicator",
     react: "TypingIndicator",
@@ -1014,7 +1420,48 @@ const ContrastChatBubble(
     dart: ["ContrastChatComposer"],
     category: "Messaging",
     guideline: "Messaging",
-    demos: [d("basic", "Composer", `ContrastChatComposer(\n  onSend: (text) => thread.send(text),\n  onAttach: pickFile,\n),`, { layout: "narrow", description: "Send is enabled only when there is text; Enter sends, Shift+Enter adds a line." })],
+    demos: [d("basic", "Composer", `ContrastChatComposer(\n  docked: true, // the frosted strip at the foot of a thread\n  onSend: (text) => thread.send(text),\n  onAttach: pickFile,\n  onStop: replying ? stopReply : null, // replaces send while a reply is written\n),`, { layout: "narrow", description: "Send turns solid only when there is text; Enter sends, Shift+Enter adds a line." })],
+  },
+  {
+    slug: "quick-replies",
+    name: "Quick replies",
+    react: "QuickReplies",
+    dart: ["ContrastQuickReplies"],
+    category: "Messaging",
+    guideline: "Messaging",
+    demos: [
+      d("basic", "One tap sends", `
+ContrastQuickReplies(
+  options: const ['Yes, please', 'No, thanks', 'Call me'],
+  onSelected: send,
+),`, { layout: "narrow" }),
+    ],
+  },
+  {
+    slug: "conversation-tile",
+    name: "Conversation tile",
+    react: "ConversationTile",
+    dart: ["ContrastConversationTile"],
+    category: "Messaging",
+    guideline: "Messaging",
+    demos: [
+      d("basic", "An inbox", `
+ContrastConversationTile(
+  title: 'Alex Kim',
+  preview: 'Perfect, thank you!',
+  time: '09:43',
+  unread: 2,
+  onTap: openThread,
+),
+ContrastConversationTile(
+  icon: ContrastIcons.ticket,
+  title: 'Order #1042',
+  preview: 'Your order is out for delivery.',
+  time: 'Mon',
+  muted: true,
+  onTap: openThread,
+),`, { layout: "narrow" }),
+    ],
   },
 
   /* ── Feedback & overlays ── */
@@ -1059,15 +1506,15 @@ ContrastNotice(
     guideline: "Toast",
     demos: [
       d("basic", "Show a toast", `
-ContrastToast.show(context, message: 'Address saved', status: ContrastStatus.success);
+ContrastToast.show(context, 'Address saved', status: ContrastStatus.success);
 
 ContrastToast.show(
   context,
-  message: 'Item removed',
-  actionLabel: 'Undo', // stays 10s with an action
+  'Item removed',
+  actionLabel: 'Undo', // stays 5s with an action, 3s without
   onAction: restore,
-);`, { description: "Press a button to show a toast. A pill at one line; a rounded rectangle when the message wraps." }),
-      d("static", "Anatomy", `// Inverse surface, status icon, one line, one optional action.\nContrastToast.show(context, message: 'Saved to favourites', actionLabel: 'View');`, { layout: "narrow" }),
+);`, { description: "Press a button to show a toast: a compact dark bar with tight 4px corners, just above the navigation." }),
+      d("static", "Anatomy", `// Inverse surface, status icon, one line, one optional action.\nContrastToast.show(context, 'Saved to favourites', actionLabel: 'View');`, { layout: "narrow" }),
     ],
   },
   {
@@ -1137,6 +1584,7 @@ ContrastSheet(
 const ContrastResultHeader(
   title: 'Payment complete',
   message: 'A receipt is on its way to your inbox.',
+  reference: ('Order number', '#1042'),
 ),
 const ContrastResultHeader(
   status: ContrastStatus.error,
@@ -1163,6 +1611,8 @@ Scaffold(
     actionLabel: 'Pay now',
     loading: paying,
     onAction: pay,
+    secondaryLabel: 'Keep shopping',
+    onSecondary: () => Navigator.pop(context),
   ),
 )`, { layout: "narrow" }),
     ],
@@ -1299,7 +1749,7 @@ CustomScrollView(
     SliverToBoxAdapter(child: Text('Orders', style: context.type.headlineMedium)),
     SliverList.list(children: orderTiles),
   ],
-)`, { layout: "stretch", description: "Scroll inside the preview: solid at rest, the canvas at 90% over a blur with a hairline once content runs under it." }),
+)`, { layout: "stretch", description: "Scroll inside the preview: solid at rest, the canvas over a blur once content runs under it." }),
     ],
   },
   {
@@ -1317,7 +1767,7 @@ DefaultTabController(
     const ContrastTabBar(labels: ['Overview', 'Reviews', 'Specs', 'Q&A']),
     Expanded(child: TabBarView(children: pages)),
   ]),
-)`, { layout: "stretch", description: "A filled pill slides behind the selected tab. Use arrow keys, Home and End." }),
+)`, { layout: "stretch", description: "An outlined pill slides behind the selected tab. Use arrow keys, Home and End." }),
     ],
   },
   {
@@ -1342,7 +1792,7 @@ Scaffold(
       ContrastDestination(icon: ContrastIcons.person, label: 'Account'),
     ],
   ),
-)`, { layout: "stretch", description: "A 64px pill floating 16px from the edges, with the one shadow the system allows (an outline in dark)." }),
+)`, { layout: "stretch", description: "A frosted ink pill floating above the page. The current tab is a white pill that slides and is the only one that shows its label; screen readers hear every name." }),
       d("docked", "Docked", `
 ContrastBottomNav(
   style: ContrastNavStyle.docked,
@@ -1408,6 +1858,49 @@ ContrastMenu(
     guideline: "Step indicator",
     demos: [d("basic", "Steps", `ContrastStepIndicator(\n  steps: const ['Cart', 'Delivery', 'Payment', 'Review'],\n  current: step,\n)`, { layout: "narrow" })],
   },
+
+  /* ── Page templates ── */
+  {
+    slug: "list-page",
+    name: "List page",
+    react: "ListPage",
+    dart: ["ContrastListPage"],
+    category: "Page templates",
+    guideline: "Action bar & page templates",
+    demos: [
+      d("basic", "A titled list", `
+ContrastListPage(
+  title: 'Orders',
+  onBack: () => Navigator.pop(context),
+  header: const ContrastSearchField(hint: 'Search orders'), // stays under the bar
+  children: [for (final o in orders) OrderTile(o)],
+)`, { layout: "stretch", description: "A bar, an optional fixed header, a scrolling list and one bar at the foot: lists, forms, settings, checkout steps." }),
+    ],
+  },
+  {
+    slug: "detail-page",
+    name: "Detail page",
+    react: "DetailPage",
+    dart: ["ContrastDetailPage"],
+    category: "Page templates",
+    guideline: "Action bar & page templates",
+    demos: [
+      d("basic", "Opens with a photo", `
+ContrastDetailPage(
+  media: Image.network(product.image, fit: BoxFit.cover),
+  onBack: () => Navigator.pop(context),
+  actions: (context, onImage) => [
+    ContrastFavoriteButton(selected: saved, onImage: onImage, onChanged: setSaved),
+  ],
+  floatingBar: ContrastActionBar(
+    price: '49.00',
+    actionLabel: 'Add to cart',
+    onAction: addToCart,
+  ),
+  children: productDetails,
+)`, { layout: "stretch", description: "Scroll inside the preview: the bar frosts once the photo has passed." }),
+    ],
+  },
 ];
 
 export const categories: Category[] = [
@@ -1419,6 +1912,7 @@ export const categories: Category[] = [
   "Messaging",
   "Feedback & overlays",
   "Navigation",
+  "Page templates",
 ];
 
 export function getComponent(slug: string) {

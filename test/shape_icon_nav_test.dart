@@ -60,13 +60,13 @@ void main() {
       expect(ContrastRadius.control, ContrastRadius.full);
     });
 
-    test('fields are filled with no stroke at rest and a 2dp focus ring', () {
+    test('fields are white with a hairline and a 2dp focus ring', () {
       final d = t.inputDecorationTheme;
       expect(d.filled, isTrue);
-      expect(d.fillColor, ContrastColors.light.surfaceMuted);
+      expect(d.fillColor, ContrastColors.light.surface);
       expect(
-        (d.enabledBorder! as OutlineInputBorder).borderSide,
-        BorderSide.none,
+        (d.enabledBorder! as OutlineInputBorder).borderSide.color,
+        ContrastColors.light.borderSubtle,
       );
       expect(
         (d.focusedBorder! as OutlineInputBorder).borderSide.width,
@@ -149,21 +149,109 @@ void main() {
       expect(chosen, idle);
     });
 
-    testWidgets('fields flip to a white fill on a filled surface', (
+    testWidgets('fields and quiet buttons always show on what is behind', (
       tester,
     ) async {
-      await pumpContrast(
-        tester,
-        const ContrastCard(
-          variant: ContrastCardVariant.filled,
-          child: ContrastTextField(label: 'Name'),
-        ),
+      const c = ContrastColors.light;
+      const content = Column(
+        children: [
+          ContrastTextField(label: 'Name'),
+          ContrastButton(
+            label: 'Later',
+            variant: ContrastButtonVariant.secondary,
+            onPressed: _noop,
+          ),
+        ],
       );
-      final field = tester.widget<TextField>(find.byType(TextField));
-      expect(field.decoration!.fillColor, ContrastColors.light.surface);
+      Future<(Color?, Color?)> fills(Widget child) async {
+        await pumpContrast(tester, child);
+        await tester.pumpAndSettle();
+        final field = tester.widget<TextField>(find.byType(TextField));
+        final button = tester.widget<Material>(
+          find.descendant(
+            of: find.byType(OutlinedButton),
+            matching: find.byType(Material),
+          ),
+        );
+        return (field.decoration!.fillColor, button.color);
+      }
+
+      // The canvas and the neutral fill are one grey, so each surface gets
+      // the other tone.
+      expect(c.canvas, c.surfaceMuted);
+      expect(await fills(content), (c.surface, c.surface));
+      expect(await fills(const ContrastCard(child: content)), (
+        c.surfaceMuted,
+        c.surfaceMuted,
+      ));
+      expect(
+        await fills(
+          const ContrastCard(
+            variant: ContrastCardVariant.filled,
+            child: content,
+          ),
+        ),
+        (c.surface, c.surface),
+      );
     });
 
-    testWidgets('segmented control: solid pill and selected semantics', (
+    testWidgets('a button rounds off to 16 while pressed', (tester) async {
+      await pumpContrast(tester, ContrastButton(label: 'Go', onPressed: () {}));
+      final hold = await tester.startGesture(tester.getCenter(find.text('Go')));
+      await tester.pumpAndSettle();
+      final held = tester.widget<Material>(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(held.shape, ContrastShape.pressed);
+      await hold.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('choosing a chip never changes its width', (tester) async {
+      Future<double> width({required bool selected, bool icon = false}) async {
+        await pumpContrast(
+          tester,
+          ContrastChip(
+            label: 'In stock',
+            icon: icon ? ContrastIcons.check : null,
+            selected: selected,
+            onSelected: (_) {},
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester.getSize(find.byType(RawChip)).width;
+      }
+
+      for (final icon in [false, true]) {
+        expect(
+          await width(selected: true, icon: icon),
+          moreOrLessEquals(
+            await width(selected: false, icon: icon),
+            epsilon: 0.01,
+          ),
+        );
+      }
+    });
+
+    testWidgets('a chosen choice chip stays chosen', (tester) async {
+      var calls = 0;
+      await pumpContrast(
+        tester,
+        ContrastChip(
+          label: 'Small',
+          kind: ContrastChipKind.choice,
+          selected: true,
+          onSelected: (_) => calls++,
+        ),
+      );
+      await tester.tap(find.text('Small'));
+      expect(calls, 0);
+    });
+
+    testWidgets('segmented control: outlined pill and selected semantics', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -200,6 +288,13 @@ void main() {
       expect(
         tester.getSize(find.byType(ContrastSegmentedControl<int>)).height,
         ContrastSize.minTouch,
+      );
+      final pill = find.byKey(const ValueKey('segment-pill'));
+      expect(tester.getSize(pill).height, ContrastSize.chip);
+      final shape = tester.widget<DecoratedBox>(pill).decoration;
+      expect(
+        (shape as ShapeDecoration).color,
+        ContrastColors.light.surfaceSelected,
       );
       handle.dispose();
     });
@@ -321,24 +416,17 @@ void main() {
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
-        final island = tester.getRect(
-          find
-              .descendant(
-                of: find.byType(ContrastBottomNav),
-                matching: find.byType(DecoratedBox),
-              )
-              .first,
-        );
-        expect(island.left, ContrastSpace.lg);
-        expect(island.right, 393 - ContrastSpace.lg);
+        final island = tester.getRect(find.byKey(const ValueKey('nav-island')));
+        // It hugs its tabs, centred, above the safe area.
+        expect(island.center.dx, moreOrLessEquals(393 / 2, epsilon: 0.5));
+        expect(island.width, lessThan(393 - ContrastSpace.lg * 2));
         expect(island.bottom, 852 - 34);
-        expect(island.height, greaterThanOrEqualTo(ContrastSize.navIsland));
-        for (final label in ['Home', 'Search', 'Basket', 'Account']) {
-          final item = find.ancestor(
-            of: find.text(label),
-            matching: find.byType(ContrastTappable),
-          );
-          final size = tester.getSize(item);
+        expect(island.height, ContrastSize.navIsland);
+        // Only the current tab writes its label.
+        expect(find.text('Home'), findsOneWidget);
+        expect(find.text('Search'), findsNothing);
+        for (var i = 0; i < 4; i++) {
+          final size = tester.getSize(find.byKey(ValueKey('nav-tab-$i')));
           expect(size.height, greaterThanOrEqualTo(ContrastSize.minTouch));
           expect(size.width, greaterThanOrEqualTo(ContrastSize.minTouch));
         }
@@ -355,6 +443,115 @@ void main() {
         );
       });
     }
+
+    testWidgets('every island tab says its name, count and state', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      var index = 0;
+      await pumpContrast(
+        tester,
+        StatefulBuilder(
+          builder: (context, set) => ContrastBottomNav(
+            destinations: _dests,
+            selectedIndex: index,
+            onSelected: (i) => set(() => index = i),
+          ),
+        ),
+      );
+      for (final name in ['Home', 'Search', 'Basket, 3', 'Account']) {
+        expect(find.bySemanticsLabel(name), findsOneWidget, reason: name);
+      }
+      await tester.tap(find.byKey(const ValueKey('nav-tab-2')));
+      await tester.pumpAndSettle();
+      expect(index, 2);
+      expect(find.text('Basket'), findsOneWidget);
+      expect(find.text('Home'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('the whole action bar is the button; a stepper is not', (
+      tester,
+    ) async {
+      var taps = 0;
+      int? count;
+      await pumpContrast(
+        tester,
+        Column(
+          children: [
+            ContrastActionBar(
+              actionLabel: 'Book',
+              price: 'USD 89',
+              onAction: () => taps++,
+            ),
+            ContrastActionBar(
+              actionLabel: 'Shirt',
+              price: 'USD 48',
+              quantity: 1,
+              onQuantity: (q) => count = q,
+              onAction: () => taps++,
+            ),
+          ],
+        ),
+      );
+      await tester.tap(find.text('USD 89'));
+      expect(taps, 1);
+      await tester.tap(find.text('USD 48'));
+      expect(taps, 1);
+      await tester.tap(find.byTooltip('Remove Shirt'));
+      expect(count, 0);
+      expect(find.bySemanticsLabel('Book, USD 89'), findsOneWidget);
+    });
+
+    testWidgets('detail page frosts its bar once the media has passed', (
+      tester,
+    ) async {
+      bool? onImage;
+      await pumpContrast(
+        tester,
+        ContrastDetailPage(
+          onBack: _noop,
+          media: const SizedBox(),
+          actions: (context, v) {
+            onImage = v;
+            return const [];
+          },
+          children: const [SizedBox(height: 1500)],
+        ),
+        scroll: false,
+      );
+      expect(onImage, isTrue);
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(onImage, isFalse);
+    });
+
+    testWidgets('a floating bar never covers the end of a list page', (
+      tester,
+    ) async {
+      await pumpContrast(
+        tester,
+        ContrastListPage(
+          title: 'Checkout',
+          floatingBar: const ContrastActionBar(
+            actionLabel: 'Pay',
+            style: ContrastActionBarStyle.full,
+            onAction: _noop,
+          ),
+          children: [
+            for (var i = 0; i < 40; i++)
+              SizedBox(height: 48, child: Text('Row $i')),
+          ],
+        ),
+        scroll: false,
+      );
+      await tester.fling(find.byType(ListView), const Offset(0, -4000), 9000);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.text('Row 39')).bottom,
+        lessThan(tester.getRect(find.text('Pay')).top),
+      );
+    });
 
     testWidgets('docked style is opt-in', (tester) async {
       await pumpContrast(
@@ -442,37 +639,22 @@ void main() {
       itemBuilder: (context, i) => Center(child: Text('Slide ${i + 1}')),
     );
 
-    testWidgets('autoplays, and pauses after a touch', (tester) async {
+    testWidgets('never moves on its own; swipes and loops both ways', (
+      tester,
+    ) async {
       final key = GlobalKey<ContrastCarouselState>();
       await pumpContrast(tester, carousel(key: key));
+      await tester.pump(const Duration(minutes: 1));
       expect(key.currentState!.index, 0);
-      await tester.pump(ContrastMotion.carouselInterval);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
       await tester.pumpAndSettle();
       expect(key.currentState!.index, 1);
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(PageView)),
-      );
-      await gesture.up();
-      expect(key.currentState!.paused, isTrue);
-      await tester.pump(ContrastMotion.carouselInterval);
-      await tester.pumpAndSettle();
-      expect(key.currentState!.index, 1);
-      await tester.pumpWidget(const SizedBox());
-    });
-
-    testWidgets('never moves under reduce motion', (tester) async {
-      final key = GlobalKey<ContrastCarouselState>();
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
-      );
-      await pumpContrast(tester, carousel(key: key));
-      await tester.pump(ContrastMotion.carouselInterval * 2);
-      await tester.pumpAndSettle();
-      expect(key.currentState!.index, 0);
-      expect(key.currentState!.advance(), isFalse);
-      await tester.pumpWidget(const SizedBox());
+      for (var i = 0; i < 2; i++) {
+        await tester.fling(find.byType(PageView), const Offset(300, 0), 1000);
+        await tester.pumpAndSettle();
+      }
+      expect(key.currentState!.index, 2);
     });
 
     testWidgets('page dots jump on tap and are one adjustable control', (
@@ -488,10 +670,12 @@ void main() {
       expect(tapped, 3);
       final node = tester.getSemantics(find.byType(ContrastPageDots));
       expect(node.value, '2 of 4');
-      expect(
-        tester.getSize(find.byKey(const ValueKey('page-dot-0'))).height,
-        ContrastSize.minTouch,
-      );
+      // 24dp each way: the WCAG 2.2 minimum.
+      for (var i = 0; i < 4; i++) {
+        final size = tester.getSize(find.byKey(ValueKey('page-dot-$i')));
+        expect(size.width, greaterThanOrEqualTo(ContrastSize.dotTarget));
+        expect(size.height, greaterThanOrEqualTo(ContrastSize.dotTarget));
+      }
       handle.dispose();
     });
   });
@@ -678,8 +862,24 @@ void main() {
       expect(find.text('Less'), findsOneWidget);
     });
 
-    test('stars round down', () {
-      expect(const ContrastStars(rating: 4.6).rating.floor(), 4);
+    testWidgets('stars round to the nearest half', (tester) async {
+      Future<(int, int)> stars(double rating) async {
+        await pumpContrast(tester, ContrastStars(rating: rating));
+        final ink = ContrastColors.light.textPrimary;
+        final halves = find.byWidgetPredicate(
+          (w) => w is Align && w.widthFactor == 0.5,
+        );
+        final solid = find.byWidgetPredicate(
+          (w) => w is ContrastIcon && w.color == ink,
+        );
+        final n = halves.evaluate().length;
+        return (solid.evaluate().length - n, n);
+      }
+
+      expect(await stars(4.6), (4, 1));
+      expect(await stars(4.9), (5, 0));
+      expect(await stars(4.2), (4, 0));
+      expect(await stars(0), (0, 0));
     });
 
     test('ticket notches and tear are stable', () {

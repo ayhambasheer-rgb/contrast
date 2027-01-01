@@ -1,12 +1,16 @@
 // contrast-ignore-file: material-widget, material-icon-button — Contrast components are built on
 // these Material primitives; apps use the Contrast components instead.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../foundations/format.dart';
 import '../foundations/icons.dart';
 import '../foundations/surface.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
+import 'buttons.dart';
 
 /// The error line under a field: an alert icon and bold text in
 /// [ContrastColors.status]. Error is never carried by colour alone.
@@ -56,22 +60,24 @@ class ContrastFieldError extends StatelessWidget {
 /// from a known list (use [ContrastRadioGroup], [ContrastChip] or a menu),
 /// dates (use [ContrastDateField]) or search (use [ContrastSearchField]).
 ///
-/// Anatomy: [label] above the field (always visible, never a placeholder
-/// substitute), optional "(optional)" marker, a 56dp filled field with
+/// Anatomy: a 56dp field with the [label] inside it, which floats onto the
+/// top edge on focus or once there is a value (so it is always visible), an
+/// optional "(optional)" marker,
 /// 16dp side padding, optional [prefixIcon] and suffix, then [helper] or
 /// [error] below.
-/// States: idle (neutral fill, no stroke), focused (2dp
+/// States: empty (the label reads like a placeholder), filled or focused
+/// (the label floats onto the top edge and stays readable), focused (2dp
 /// [ContrastColors.borderSelected] ring), error (1dp
 /// [ContrastColors.status] stroke + alert icon + bold message; 2dp while
 /// focused), disabled (disabled label and text), read-only.
 ///
-/// The fill is [ContrastColors.surfaceMuted] on the canvas and on white
-/// surfaces, and flips to [ContrastColors.surface] inside a
-/// [ContrastSurfaceScope] (filled cards, canvas sheets).
+/// On the grey canvas the field is white with a hairline; on a card, sheet or
+/// dialog it takes the neutral fill with no stroke. [ContrastSurfaceScope]
+/// decides, so you never pass a flag.
 ///
 /// Tokens: [ContrastRadius.field], [ContrastStroke.hairline] /
 /// [ContrastStroke.strong], [ContrastSize.controlLg],
-/// [ContrastTypography.bodyLarge], [ContrastTypography.titleSmall].
+/// [ContrastTypography.bodyLarge], [ContrastTypography.bodySmall].
 class ContrastTextField extends StatefulWidget {
   /// A text field with a visible [label].
   const ContrastTextField({
@@ -92,6 +98,9 @@ class ContrastTextField extends StatefulWidget {
     this.maxLength,
     this.keyboardType,
     this.textInputAction,
+    this.textDirection,
+    this.textCapitalization = TextCapitalization.none,
+    this.autocorrect = true,
     this.autofillHints,
     this.inputFormatters,
     this.onChanged,
@@ -154,6 +163,16 @@ class ContrastTextField extends StatefulWidget {
   /// Autofill hints (e.g. [AutofillHints.email]).
   final Iterable<String>? autofillHints;
 
+  /// Forces a direction for the value: left-to-right for codes, emails and
+  /// phone numbers in a right-to-left app.
+  final TextDirection? textDirection;
+
+  /// How the keyboard capitalises (characters for codes).
+  final TextCapitalization textCapitalization;
+
+  /// Whether the keyboard autocorrects; off for codes and names.
+  final bool autocorrect;
+
   /// Input formatters.
   final List<TextInputFormatter>? inputFormatters;
 
@@ -181,87 +200,70 @@ class _ContrastTextFieldState extends State<ContrastTextField> {
     final c = context.colors;
     final t = context.type;
     final error = widget.error;
-    final labelColor = widget.enabled ? c.textPrimary : c.textDisabled;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ExcludeSemantics(
-          child: Text.rich(
-            TextSpan(
-              text: widget.label,
-              children: [
-                if (widget.optional)
-                  TextSpan(
-                    text: ' (optional)',
-                    style: t.bodyMedium.copyWith(color: c.textSecondary),
-                  ),
-              ],
-            ),
-            style: t.titleSmall.copyWith(color: labelColor),
-          ),
-        ),
-        ContrastSpace.gapSm,
-        TextFormField(
-          controller: widget.controller,
-          initialValue: widget.controller == null ? widget.initialValue : null,
-          focusNode: widget.focusNode,
-          enabled: widget.enabled,
-          readOnly: widget.readOnly,
-          obscureText: _hidden,
-          maxLines: widget.obscure ? 1 : widget.maxLines,
-          minLines: 1,
-          maxLength: widget.maxLength,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          autofillHints: widget.autofillHints,
-          inputFormatters: widget.inputFormatters,
-          onChanged: widget.onChanged,
-          onFieldSubmitted: widget.onSubmitted,
-          onTap: widget.onTap,
-          style: t.bodyLarge.copyWith(
-            color: widget.enabled ? c.textPrimary : c.textDisabled,
-          ),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            helperText: error == null ? widget.helper : null,
-            error: error == null ? null : ContrastFieldError(error),
-            fillColor: ContrastSurfaceScope.fieldFill(context),
-            prefixIcon: widget.prefixIcon == null
-                ? null
-                : ContrastIcon(
-                    widget.prefixIcon!,
-                    size: ContrastSize.iconMd,
-                    color: widget.enabled ? c.textSecondary : c.textDisabled,
-                  ),
-            suffixIcon: widget.obscure
-                ? IconButton(
-                    icon: ContrastIcon(
-                      _hidden ? ContrastIcons.visible : ContrastIcons.hidden,
-                      size: ContrastSize.iconMd,
-                      color: c.textSecondary,
-                    ),
-                    tooltip: _hidden ? 'Show password' : 'Hide password',
-                    onPressed: () => setState(() => _hidden = !_hidden),
-                  )
-                : widget.suffix,
-          ),
-        ).withLabel(
-          widget.optional ? '${widget.label}, optional' : widget.label,
-        ),
-      ],
+    final side = ContrastSurfaceScope.fieldSide(context);
+    final label = widget.optional ? '${widget.label} (optional)' : widget.label;
+    return TextFormField(
+      controller: widget.controller,
+      initialValue: widget.controller == null ? widget.initialValue : null,
+      focusNode: widget.focusNode,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      obscureText: _hidden,
+      maxLines: widget.obscure ? 1 : widget.maxLines,
+      minLines: widget.maxLines > 1 && !widget.obscure
+          ? math.min(3, widget.maxLines)
+          : 1,
+      maxLength: widget.maxLength,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      autofillHints: widget.autofillHints,
+      textDirection: widget.textDirection,
+      textCapitalization: widget.textCapitalization,
+      autocorrect: widget.autocorrect && !widget.obscure,
+      inputFormatters: widget.inputFormatters,
+      onChanged: widget.onChanged,
+      onFieldSubmitted: widget.onSubmitted,
+      onTap: widget.onTap,
+      style: t.bodyLarge.copyWith(
+        color: widget.enabled ? c.textPrimary : c.textDisabled,
+      ),
+      decoration: InputDecoration(
+        labelText: label,
+        alignLabelWithHint: widget.maxLines > 1,
+        hintText: widget.hint,
+        helperText: error == null ? widget.helper : null,
+        error: error == null ? null : ContrastFieldError(error),
+        fillColor: ContrastSurfaceScope.fieldFill(context),
+        enabledBorder: _fieldBorder(side),
+        disabledBorder: _fieldBorder(side),
+        prefixIcon: widget.prefixIcon == null
+            ? null
+            : ContrastIcon(
+                widget.prefixIcon!,
+                size: ContrastSize.iconMd,
+                color: widget.enabled ? c.textSecondary : c.textDisabled,
+              ),
+        suffixIcon: widget.obscure
+            ? IconButton(
+                icon: ContrastIcon(
+                  _hidden ? ContrastIcons.visible : ContrastIcons.hidden,
+                  size: ContrastSize.iconMd,
+                  color: c.textSecondary,
+                ),
+                tooltip: _hidden ? 'Show password' : 'Hide password',
+                onPressed: () => setState(() => _hidden = !_hidden),
+              )
+            : widget.suffix,
+      ),
     );
   }
 }
 
-extension on Widget {
-  /// Gives the field its visible label as its accessible name.
-  Widget withLabel(String label) =>
-      Semantics(label: label, textField: true, child: this);
-}
+OutlineInputBorder _fieldBorder(BorderSide side) =>
+    OutlineInputBorder(borderRadius: ContrastRadius.fieldAll, borderSide: side);
 
-/// A search input: the pill form of the filled field — a leading
-/// magnifier, the hint, and a clear button once there is text.
+/// A search input: a white pill with a hairline — a leading magnifier, the
+/// hint, and a clear button once there is text.
 ///
 /// Use for: filtering a list or searching a catalogue. Don't use for:
 /// structured data entry (use [ContrastTextField]).
@@ -271,8 +273,7 @@ extension on Widget {
 /// update as the user types or on submit — say which in the [hint]
 /// context, never both silently.
 ///
-/// Tokens: [ContrastColors.surfaceMuted] (flips to
-/// [ContrastColors.surface] in a [ContrastSurfaceScope]),
+/// Tokens: [ContrastColors.surface], [ContrastColors.borderSubtle],
 /// [ContrastRadius.control], [ContrastSize.controlLg],
 /// [ContrastIcons.search].
 class ContrastSearchField extends StatefulWidget {
@@ -336,6 +337,7 @@ class _ContrastSearchFieldState extends State<ContrastSearchField> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final rest = BorderSide(color: c.borderSubtle);
     return Semantics(
       label: widget.semanticLabel ?? widget.hint,
       textField: true,
@@ -352,10 +354,10 @@ class _ContrastSearchFieldState extends State<ContrastSearchField> {
           style: context.type.bodyLarge.copyWith(color: c.textPrimary),
           decoration: InputDecoration(
             hintText: widget.hint,
-            fillColor: ContrastSurfaceScope.fieldFill(context),
-            border: _pill(BorderSide.none),
-            enabledBorder: _pill(BorderSide.none),
-            disabledBorder: _pill(BorderSide.none),
+            fillColor: c.surface,
+            border: _pill(rest),
+            enabledBorder: _pill(rest),
+            disabledBorder: _pill(rest),
             focusedBorder: _pill(
               BorderSide(color: c.borderSelected, width: ContrastStroke.strong),
             ),
@@ -386,7 +388,7 @@ class _ContrastSearchFieldState extends State<ContrastSearchField> {
                     ),
                     child: IconButton(
                       icon: ContrastIcon(
-                        ContrastIcons.clear,
+                        ContrastIcons.close,
                         size: ContrastSize.iconMd,
                         color: c.textSecondary,
                       ),
@@ -410,3 +412,192 @@ OutlineInputBorder _pill(BorderSide side) => OutlineInputBorder(
   borderRadius: ContrastRadius.controlAll,
   borderSide: side,
 );
+
+/// A promo code: a field beside an Apply button, or the applied code.
+///
+/// Use for: one discount or gift code at checkout. Don't use for: search or
+/// any other short text (use [ContrastTextField]).
+///
+/// States: empty (Apply is disabled), typed, refused ([error] under the
+/// field), applied ([applied] with its [appliedSummary] and a remove button,
+/// drawn like a choice: the pale fill and the 1.5dp outline, announced).
+/// Codes read left to right in every language.
+///
+/// Tokens: [ContrastSize.controlLg], [ContrastRadius.field],
+/// [ContrastColors.surfaceSelected], [ContrastStroke.selected].
+class ContrastPromoCodeField extends StatefulWidget {
+  /// A promo code field.
+  const ContrastPromoCodeField({
+    super.key,
+    required this.onApply,
+    this.applied,
+    this.appliedSummary,
+    this.onRemove,
+    this.error,
+    this.onChanged,
+    this.label = 'Promo code',
+    this.applyLabel = 'Apply',
+    this.removeLabel = 'Remove code',
+  });
+
+  /// Called with the trimmed code.
+  final ValueChanged<String> onApply;
+
+  /// The code in force, or null to show the field.
+  final String? applied;
+
+  /// What the code gives ("15% off").
+  final String? appliedSummary;
+
+  /// Removes the applied code.
+  final VoidCallback? onRemove;
+
+  /// Why the last code was refused.
+  final String? error;
+
+  /// Called as the user types (to clear [error]).
+  final ValueChanged<String>? onChanged;
+
+  /// The field's label.
+  final String label;
+
+  /// The button's label.
+  final String applyLabel;
+
+  /// Names the remove button.
+  final String removeLabel;
+
+  @override
+  State<ContrastPromoCodeField> createState() => _ContrastPromoCodeFieldState();
+}
+
+class _ContrastPromoCodeFieldState extends State<ContrastPromoCodeField> {
+  final _code = TextEditingController();
+
+  @override
+  void didUpdateWidget(ContrastPromoCodeField old) {
+    super.didUpdateWidget(old);
+    // Applied or removed: the field starts empty again.
+    if (old.applied != widget.applied) _code.clear();
+  }
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  void _apply() {
+    final code = _code.text.trim();
+    if (code.isNotEmpty) widget.onApply(code);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final applied = widget.applied;
+    return AnimatedSwitcher(
+      duration: ContrastMotion.of(context, ContrastMotion.fast),
+      child: applied == null
+          ? Row(
+              key: const ValueKey('field'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: ContrastTextField(
+                    label: widget.label,
+                    controller: _code,
+                    prefixIcon: ContrastIcons.discount,
+                    error: widget.error,
+                    // contrast-ignore: hard-coded-direction — codes are Latin.
+                    textDirection: TextDirection.ltr,
+                    textCapitalization: TextCapitalization.characters,
+                    textInputAction: TextInputAction.done,
+                    autocorrect: false,
+                    onChanged: widget.onChanged,
+                    onSubmitted: (_) => _apply(),
+                  ),
+                ),
+                ContrastSpace.gapSm,
+                ValueListenableBuilder(
+                  valueListenable: _code,
+                  builder: (context, v, _) => ContrastButton(
+                    label: widget.applyLabel,
+                    variant: ContrastButtonVariant.secondary,
+                    size: ContrastButtonSize.large,
+                    onPressed: v.text.trim().isEmpty ? null : _apply,
+                  ),
+                ),
+              ],
+            )
+          : _applied(context, applied),
+    );
+  }
+
+  Widget _applied(BuildContext context, String code) {
+    final c = context.colors;
+    final t = context.type;
+    final summary = widget.appliedSummary;
+    return Semantics(
+      key: ValueKey(code),
+      container: true,
+      liveRegion: true,
+      explicitChildNodes: true,
+      label: [code, ?summary].join(', '),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: ContrastSize.controlLg),
+        padding: const EdgeInsetsDirectional.only(
+          start: ContrastSpace.lg,
+          end: ContrastSpace.xs,
+        ),
+        decoration: BoxDecoration(
+          color: c.surfaceSelected,
+          borderRadius: ContrastRadius.fieldAll,
+          border: Border.all(
+            color: c.borderSelected,
+            width: ContrastStroke.selected,
+          ),
+        ),
+        child: Row(
+          children: [
+            ContrastIcon(ContrastIcons.discount, color: c.onSurfaceSelected),
+            ContrastSpace.gapMd,
+            Expanded(
+              child: ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: ContrastSpace.sm,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ContrastFormat.isolate(code),
+                        style: t.titleSmall.emphasized.copyWith(
+                          color: c.onSurfaceSelected,
+                        ),
+                      ),
+                      if (summary != null)
+                        Text(
+                          summary,
+                          style: t.bodySmall.copyWith(
+                            color: c.onSurfaceSelected,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (widget.onRemove != null)
+              ContrastIconButton(
+                icon: ContrastIcons.close,
+                semanticLabel: widget.removeLabel,
+                onPressed: widget.onRemove,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

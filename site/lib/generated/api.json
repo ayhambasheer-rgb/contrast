@@ -10,11 +10,15 @@
    },
    {
     "name": "secondary",
-    "doc": "Hairline outline. Alternatives to the primary action (Save draft, Back)."
+    "doc": "A quiet fill with a hairline: white on the canvas, neutral grey on a card or sheet. The next step down from the primary (Save draft, Back)."
+   },
+   {
+    "name": "outlined",
+    "doc": "White with a strong outline. An alternative of equal weight, where the secondary fill would be too quiet."
    },
    {
     "name": "tertiary",
-    "doc": "Underlined text in a pill-shaped hit area. Low-emphasis actions (Learn more, Skip, Cancel in a dialog)."
+    "doc": "Plain text in a pill-shaped hit area. Low-emphasis actions (Learn more, Skip, Cancel in a dialog)."
    },
    {
     "name": "destructive",
@@ -29,15 +33,15 @@
   "values": [
    {
     "name": "small",
-    "doc": "36dp visual height (48dp hit area). Dense toolbars, table rows, cards."
+    "doc": "40dp visual height (48dp hit area). Dense toolbars, notices, cards."
    },
    {
     "name": "medium",
-    "doc": "48dp. The default."
+    "doc": "48dp. The default for every variant but the primary."
    },
    {
     "name": "large",
-    "doc": "56dp. Bottom-of-screen primary actions (Continue, Pay)."
+    "doc": "56dp with a 16 bold label. The default for the primary action."
    }
   ]
  },
@@ -48,32 +52,36 @@
   "values": [
    {
     "name": "standard",
-    "doc": "No container. Top bars, inline actions."
+    "doc": "No container. Sheets, inline actions."
    },
    {
     "name": "filled",
-    "doc": "Solid `ContrastColors.action` container. A primary icon action."
+    "doc": "Solid `ContrastColors.action` disc. A primary icon action."
+   },
+   {
+    "name": "tonal",
+    "doc": "A neutral disc (`ContrastColors.surfaceMuted`) on a white surface."
    },
    {
     "name": "outlined",
-    "doc": "Hairline outline. Secondary icon actions, pagination."
+    "doc": "Strong outline around a 20dp glyph. Steppers, pagination."
    },
    {
     "name": "surface",
-    "doc": "A 40dp `ContrastColors.surface` disc with a hairline rim, inside the 48dp target. Top-bar back and actions, and buttons on media."
+    "doc": "A 40dp `ContrastColors.surface` disc with a hairline rim. Top-bar back and actions, and buttons on media."
    }
   ]
  },
  "ContrastButton": {
   "kind": "class",
   "file": "buttons.dart",
-  "doc": "A labelled action button.\n\nUse for: actions that change something or move the user forward.\nDon't use for: navigation to another page inside text (use a tertiary\nbutton or a link), toggles (use `ContrastSwitch`), or icon-only actions\n(use `ContrastIconButton`).\n\nAnatomy: a pill (`ContrastShape.pill`) holding an optional leading\n`icon`, the `label` (sentence case, a verb) and an optional\n`trailingIcon`. States: enabled, hovered, focused (2dp ring following\nthe pill, 2dp gap), pressed (ink layer), disabled\n(`ContrastColors.actionDisabled`) and `loading` (spinner replaces the\nicon; taps ignored; announced).\n\nTokens: `ContrastColors.action`, `ContrastColors.onAction`,\n`ContrastRadius.control`, `ContrastSize.controlMd`,\n`ContrastStroke.strong` (destructive), `ContrastTypography.labelLarge`.",
+  "doc": "A labelled action button.\n\nUse for: actions that change something or move the user forward.\nDon't use for: navigation to another page inside text (use a tertiary\nbutton or a link), toggles (use `ContrastSwitch`), or icon-only actions\n(use `ContrastIconButton`).\n\nAnatomy: a pill (`ContrastShape.pill`) holding an optional leading\n`icon`, the `label` (sentence case, a verb) and an optional\n`trailingIcon`. The primary is 56dp with a 16 bold label; the others are\n48dp with a 14 label. States: enabled, focused (2dp ring following the\npill, 2dp gap), pressed (ink layer, and the pill rounds off to 16dp\ncorners), disabled (`ContrastColors.actionDisabled`) and `loading` (a\nspinner replaces the label at the same width; taps ignored; announced).\nNothing changes on hover.\n\nTokens: `ContrastColors.action`, `ContrastColors.onAction`,\n`ContrastRadius.control`, `ContrastRadius.pressed`,\n`ContrastSize.controlLg`, `ContrastSize.controlMd`,\n`ContrastStroke.strong` (destructive), `ContrastTypography.labelLarge`.",
   "summary": "A labelled action button.",
   "useFor": "actions that change something or move the user forward.",
   "dontUseFor": "navigation to another page inside text (use a tertiary button or a link), toggles (use `ContrastSwitch`), or icon-only actions (use `ContrastIconButton`).",
-  "anatomy": "a pill (`ContrastShape.pill`) holding an optional leading `icon`, the `label` (sentence case, a verb) and an optional `trailingIcon`.",
-  "states": "enabled, hovered, focused (2dp ring following the pill, 2dp gap), pressed (ink layer), disabled (`ContrastColors.actionDisabled`) and `loading` (spinner replaces the icon; taps ignored; announced).",
-  "tokens": "`ContrastColors.action`, `ContrastColors.onAction`, `ContrastRadius.control`, `ContrastSize.controlMd`, `ContrastStroke.strong` (destructive), `ContrastTypography.labelLarge`.",
+  "anatomy": "a pill (`ContrastShape.pill`) holding an optional leading `icon`, the `label` (sentence case, a verb) and an optional `trailingIcon`. The primary is 56dp with a 16 bold label; the others are 48dp with a 14 label.",
+  "states": "enabled, focused (2dp ring following the pill, 2dp gap), pressed (ink layer, and the pill rounds off to 16dp corners), disabled (`ContrastColors.actionDisabled`) and `loading` (a spinner replaces the label at the same width; taps ignored; announced). Nothing changes on hover.",
+  "tokens": "`ContrastColors.action`, `ContrastColors.onAction`, `ContrastRadius.control`, `ContrastRadius.pressed`, `ContrastSize.controlLg`, `ContrastSize.controlMd`, `ContrastStroke.strong` (destructive), `ContrastTypography.labelLarge`.",
   "constructors": [
    {
     "name": "ContrastButton",
@@ -100,10 +108,9 @@
      },
      {
       "name": "size",
-      "type": "ContrastButtonSize",
+      "type": "ContrastButtonSize?",
       "required": false,
-      "default": "ContrastButtonSize.medium",
-      "doc": "The size."
+      "doc": "The size. Null picks the variant's own: large for the primary, medium for the rest."
      },
      {
       "name": "icon",
@@ -122,7 +129,7 @@
       "type": "bool",
       "required": false,
       "default": "false",
-      "doc": "Shows a spinner and ignores taps while work is in progress."
+      "doc": "Shows a spinner in place of the label and ignores taps while work is in progress. The width does not change."
      },
      {
       "name": "expand",
@@ -151,12 +158,13 @@
  "ContrastIconButton": {
   "kind": "class",
   "file": "buttons.dart",
-  "doc": "An icon-only action with a required `semanticLabel` (shown as a tooltip).\n\nUse for: well-known actions where an icon is unambiguous (close, back,\nsearch, more, share, favourite). Don't use for: actions whose icon needs\nexplaining — use a `ContrastButton` with a label instead.\n\nStates: enabled, hovered, focused (ring), pressed, disabled and, for\ntoggles, `selected` (filled icon plus selected semantics).\n\nTokens: `ContrastSize.minTouch`, `ContrastSize.iconMd`,\n`ContrastColors.textPrimary`, `ContrastColors.action`.",
+  "doc": "An icon-only action with a required `semanticLabel` (shown as a tooltip).\n\nUse for: well-known actions where an icon is unambiguous (close, back,\nsearch, more, share, favourite). Don't use for: actions whose icon needs\nexplaining — use a `ContrastButton` with a label instead.\n\nAnatomy: a 40dp disc in a 48dp target, and an optional `badge` count on\nthe disc's rim. States: enabled, focused (a ring hugging the disc),\npressed, disabled and, for toggles, `selected` (filled icon plus selected\nsemantics).\n\nTokens: `ContrastSize.iconButton`, `ContrastSize.minTouch`,\n`ContrastSize.iconMd`, `ContrastColors.textPrimary`,\n`ContrastColors.action`, `ContrastElevation.onImage`.",
   "summary": "An icon-only action with a required `semanticLabel` (shown as a tooltip).",
   "useFor": "well-known actions where an icon is unambiguous (close, back, search, more, share, favourite).",
   "dontUseFor": "actions whose icon needs explaining — use a `ContrastButton` with a label instead.",
-  "states": "enabled, hovered, focused (ring), pressed, disabled and, for toggles, `selected` (filled icon plus selected semantics).",
-  "tokens": "`ContrastSize.minTouch`, `ContrastSize.iconMd`, `ContrastColors.textPrimary`, `ContrastColors.action`.",
+  "anatomy": "a 40dp disc in a 48dp target, and an optional `badge` count on the disc's rim.",
+  "states": "enabled, focused (a ring hugging the disc), pressed, disabled and, for toggles, `selected` (filled icon plus selected semantics).",
+  "tokens": "`ContrastSize.iconButton`, `ContrastSize.minTouch`, `ContrastSize.iconMd`, `ContrastColors.textPrimary`, `ContrastColors.action`, `ContrastElevation.onImage`.",
   "constructors": [
    {
     "name": "ContrastIconButton",
@@ -200,6 +208,26 @@
       "doc": "The glyph while `selected` (e.g. a filled heart)."
      },
      {
+      "name": "badge",
+      "type": "int?",
+      "required": false,
+      "doc": "A count on the disc's rim (active filters, items in a basket). Hidden at null and 0; capped at 9+. Say it in `semanticLabel` too."
+     },
+     {
+      "name": "onImage",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "Lifts the disc one step, so it holds on any photo."
+     },
+     {
+      "name": "compact",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "A 36dp disc with a 20dp glyph, for tight rows. The target stays 48dp."
+     },
+     {
       "name": "focusNode",
       "type": "FocusNode?",
       "required": false,
@@ -210,16 +238,68 @@
   ],
   "statics": []
  },
+ "ContrastFavoriteButton": {
+  "kind": "class",
+  "file": "buttons.dart",
+  "doc": "Save to favourites: a toggle whose heart fills when it is on.\n\nUse for: saving a product, place or article. Don't use for: any other\ntoggle — use `ContrastSwitch` or a `ContrastChip`.\n\nStates: off (outlined heart), on (solid heart, selected semantics),\nfocused, pressed. On a photo it is a white disc lifted one step.\n\nTokens: `ContrastSize.iconButton`, `ContrastMotion.fast`.",
+  "summary": "Save to favourites: a toggle whose heart fills when it is on.",
+  "useFor": "saving a product, place or article.",
+  "dontUseFor": "any other toggle — use `ContrastSwitch` or a `ContrastChip`.",
+  "states": "off (outlined heart), on (solid heart, selected semantics), focused, pressed. On a photo it is a white disc lifted one step.",
+  "tokens": "`ContrastSize.iconButton`, `ContrastMotion.fast`.",
+  "constructors": [
+   {
+    "name": "ContrastFavoriteButton",
+    "doc": "A favourite toggle.",
+    "params": [
+     {
+      "name": "selected",
+      "type": "bool",
+      "required": true,
+      "doc": "Whether it is saved."
+     },
+     {
+      "name": "onChanged",
+      "type": "ValueChanged<bool>?",
+      "required": true,
+      "doc": "Called with the new value. Null disables it."
+     },
+     {
+      "name": "onImage",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "Whether it sits on a photo."
+     },
+     {
+      "name": "addLabel",
+      "type": "String",
+      "required": false,
+      "default": "'Add to favourites'",
+      "doc": "What screen readers and the tooltip say while it is off."
+     },
+     {
+      "name": "removeLabel",
+      "type": "String",
+      "required": false,
+      "default": "'Remove from favourites'",
+      "doc": "What screen readers and the tooltip say while it is on."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
  "ContrastPageDots": {
   "kind": "class",
   "file": "carousel.dart",
-  "doc": "Carousel position: one dot per page; the current page is an elongated\n`ContrastColors.selected` pill, the others small\n`ContrastColors.borderStrong` dots.\n\nUse for: the position in a `ContrastCarousel` or a paged onboarding.\nDon't use for: steps in a flow (use `ContrastStepIndicator`).\n\nWith `onTap`, each dot jumps to its page through a 24 × 48dp target\n(the dot stays small and the dots stay close), and screen readers get\none adjustable control (\"Slide, 2 of 5\") that moves with increase /\ndecrease.\n\nTokens: `ContrastSize.pageDot`, `ContrastSize.pageDotActive`,\n`ContrastRadius.control`, `ContrastMotion.normal`.",
+  "doc": "Carousel position: one dot per page; the current page is an elongated\n`ContrastColors.selected` pill, the others small\n`ContrastColors.borderStrong` dots.\n\nUse for: the position in a `ContrastCarousel` or a paged onboarding.\nDon't use for: steps in a flow (use `ContrastStepIndicator`).\n\nWith `onTap`, each dot jumps to its page through a 24dp-tall target (the\nWCAG 2.2 minimum), so the dots sit close to the slides; swiping stays the\nmain way to move. Screen readers get one adjustable control (\"Slide, 2 of 5\") that moves with increase /\ndecrease.\n\nTokens: `ContrastSize.pageDot`, `ContrastSize.pageDotActive`,\n`ContrastSize.dot`, `ContrastSize.dotTarget`, `ContrastRadius.control`,\n`ContrastMotion.normal`.",
   "summary": "Carousel position: one dot per page; the current page is an elongated `ContrastColors.selected` pill, the others small `ContrastColors.borderStrong` dots.",
   "useFor": "the position in a `ContrastCarousel` or a paged onboarding.",
   "dontUseFor": "steps in a flow (use `ContrastStepIndicator`).",
-  "tokens": "`ContrastSize.pageDot`, `ContrastSize.pageDotActive`, `ContrastRadius.control`, `ContrastMotion.normal`.",
+  "tokens": "`ContrastSize.pageDot`, `ContrastSize.pageDotActive`, `ContrastSize.dot`, `ContrastSize.dotTarget`, `ContrastRadius.control`, `ContrastMotion.normal`.",
   "notes": [
-   "With `onTap`, each dot jumps to its page through a 24 × 48dp target (the dot stays small and the dots stay close), and screen readers get one adjustable control (\"Slide, 2 of 5\") that moves with increase / decrease."
+   "With `onTap`, each dot jumps to its page through a 24dp-tall target (the WCAG 2.2 minimum), so the dots sit close to the slides; swiping stays the main way to move. Screen readers get one adjustable control (\"Slide, 2 of 5\") that moves with increase / decrease."
   ],
   "constructors": [
    {
@@ -250,6 +330,13 @@
       "required": false,
       "default": "'Slide'",
       "doc": "The word announced before each position (\"Slide 2 of 5\")."
+     },
+     {
+      "name": "onPhoto",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "White dots, for a photo behind them."
      }
     ]
    }
@@ -259,13 +346,13 @@
  "ContrastCarousel": {
   "kind": "class",
   "file": "carousel.dart",
-  "doc": "The hero slider: one full-width rounded media slide at a time, with\n`ContrastPageDots` below.\n\nIt loops forwards on its own every `interval`; a touch (swipe, press or\ndot tap) pauses it for `pauseAfterTouch`; it never moves under reduce\nmotion or while its route or tab is hidden (`TickerMode` off). Swipe\nwith a finger or a mouse, or tap a dot. Each slide is announced as\n\"Slide n of m\".\n\nUse for: a few promotional or editorial slides at the top of a home or\ncatalogue. Don't use for: content people must read in full (motion\nhides it), or more than ~6 slides (use a list).\n\nTokens: `ContrastSize.carousel`, `ContrastRadius.media`,\n`ContrastMotion.carouselInterval`, `ContrastMotion.carouselResume`,\n`ContrastMotion.slow`, `ContrastSpace.md`.",
+  "doc": "The hero slider: one full-width rounded media slide at a time, with\n`ContrastPageDots` below.\n\nIt never moves on its own: nothing on a screen animates while it is idle.\nSwipe with a finger or a mouse, or tap a dot; it loops in both\ndirections. Each slide is announced as \"Slide n of m\".\n\nUse for: a few promotional or editorial slides at the top of a home or\ncatalogue. Don't use for: content people must read in full (motion\nhides it), or more than ~6 slides (use a list).\n\nTokens: `ContrastSize.carousel`, `ContrastRadius.media`,\n`ContrastMotion.normal`.",
   "summary": "The hero slider: one full-width rounded media slide at a time, with `ContrastPageDots` below.",
   "useFor": "a few promotional or editorial slides at the top of a home or catalogue.",
   "dontUseFor": "content people must read in full (motion hides it), or more than ~6 slides (use a list).",
-  "tokens": "`ContrastSize.carousel`, `ContrastRadius.media`, `ContrastMotion.carouselInterval`, `ContrastMotion.carouselResume`, `ContrastMotion.slow`, `ContrastSpace.md`.",
+  "tokens": "`ContrastSize.carousel`, `ContrastRadius.media`, `ContrastMotion.normal`.",
   "notes": [
-   "It loops forwards on its own every `interval`; a touch (swipe, press or dot tap) pauses it for `pauseAfterTouch`; it never moves under reduce motion or while its route or tab is hidden (`TickerMode` off). Swipe with a finger or a mouse, or tap a dot. Each slide is announced as \"Slide n of m\"."
+   "It never moves on its own: nothing on a screen animates while it is idle. Swipe with a finger or a mouse, or tap a dot; it loops in both directions. Each slide is announced as \"Slide n of m\"."
   ],
   "constructors": [
    {
@@ -292,27 +379,6 @@
       "doc": "The slide height."
      },
      {
-      "name": "interval",
-      "type": "Duration",
-      "required": false,
-      "default": "ContrastMotion.carouselInterval",
-      "doc": "How long each slide stays before advancing."
-     },
-     {
-      "name": "pauseAfterTouch",
-      "type": "Duration",
-      "required": false,
-      "default": "ContrastMotion.carouselResume",
-      "doc": "How long the carousel stays still after a touch."
-     },
-     {
-      "name": "autoplay",
-      "type": "bool",
-      "required": false,
-      "default": "true",
-      "doc": "Whether it advances on its own."
-     },
-     {
       "name": "semanticLabel",
       "type": "String",
       "required": false,
@@ -333,8 +399,8 @@
  "ContrastCarouselState": {
   "kind": "class",
   "file": "carousel.dart",
-  "doc": "The state of a `ContrastCarousel`; exposes `index` and `advance` for\ntests and custom controls.",
-  "summary": "The state of a `ContrastCarousel`; exposes `index` and `advance` for tests and custom controls.",
+  "doc": "The state of a `ContrastCarousel`; exposes `index` for tests and custom\ncontrols.",
+  "summary": "The state of a `ContrastCarousel`; exposes `index` for tests and custom controls.",
   "constructors": [],
   "statics": []
  },
@@ -349,22 +415,22 @@
    },
    {
     "name": "filled",
-    "doc": "`ContrastColors.surfaceMuted` with no outline. Quiet grouping inside a page that already has outlined cards."
+    "doc": "`ContrastColors.surfaceMuted` with no outline. Quiet grouping on a white sheet or inside another card; on the canvas it would vanish."
    }
   ]
  },
  "ContrastCard": {
   "kind": "class",
   "file": "containers.dart",
-  "doc": "A container that groups related content, optionally tappable.\n\nUse for: one item in a collection (product, order, article) or a group\nof related facts. Don't use for: page layout (use spacing), or a single\naction (use a button).\n\nAnatomy: an optional `media` block clipped to the top corners, then the\n`child` with 16dp `padding`, on a `ContrastColors.surface` rounded\nrectangle (`ContrastRadius.card`) with a hairline rim. No shadow: on the\ngrey canvas a white card separates by surface and rim alone.\n\nStates: idle, hovered/pressed (ink ripple clipped to the radius, when\n`onTap`), focused (ring following the card radius), `selected` (2dp\n`ContrastColors.borderSelected` rim drawn over the content, so the\nlayout never shifts, plus selected semantics), disabled (no `onTap`).\n\nThe `ContrastCardVariant.filled` variant marks its subtree with a\n`ContrastSurfaceScope`, so fields inside flip to a white fill.\n\nTokens: `ContrastRadius.card`, `ContrastStroke.hairline` /\n`ContrastStroke.strong`, `ContrastSpace.lg` padding,\n`ContrastElevation.flat`.",
+  "doc": "A container that groups related content, optionally tappable.\n\nUse for: one item in a collection (product, order, article) or a group\nof related facts. Don't use for: page layout (use spacing), or a single\naction (use a button).\n\nAnatomy: an optional `media` block clipped to the top corners, then the\n`child` with 16dp `padding`, on a `ContrastColors.surface` rounded\nrectangle (`ContrastRadius.card`) with a hairline rim. No shadow: on the\ngrey canvas a white card separates by surface and rim alone.\n\nStates: idle, pressed (ink ripple clipped to the radius, when\n`onTap`), focused (ring following the card radius), `selected` (1.5dp\n`ContrastColors.borderSelected` rim drawn over the content, so the\nlayout never shifts, plus selected semantics), disabled (no `onTap`).\n\nThe card marks its subtree with a `ContrastSurfaceScope`, so fields and\nsecondary buttons inside take the fill that shows on it.\n\nTokens: `ContrastRadius.card`, `ContrastStroke.hairline` /\n`ContrastStroke.selected`, `ContrastSpace.lg` padding,\n`ContrastElevation.flat`.",
   "summary": "A container that groups related content, optionally tappable.",
   "useFor": "one item in a collection (product, order, article) or a group of related facts.",
   "dontUseFor": "page layout (use spacing), or a single action (use a button).",
   "anatomy": "an optional `media` block clipped to the top corners, then the `child` with 16dp `padding`, on a `ContrastColors.surface` rounded rectangle (`ContrastRadius.card`) with a hairline rim. No shadow: on the grey canvas a white card separates by surface and rim alone.",
-  "states": "idle, hovered/pressed (ink ripple clipped to the radius, when `onTap`), focused (ring following the card radius), `selected` (2dp `ContrastColors.borderSelected` rim drawn over the content, so the layout never shifts, plus selected semantics), disabled (no `onTap`).",
-  "tokens": "`ContrastRadius.card`, `ContrastStroke.hairline` / `ContrastStroke.strong`, `ContrastSpace.lg` padding, `ContrastElevation.flat`.",
+  "states": "idle, pressed (ink ripple clipped to the radius, when `onTap`), focused (ring following the card radius), `selected` (1.5dp `ContrastColors.borderSelected` rim drawn over the content, so the layout never shifts, plus selected semantics), disabled (no `onTap`).",
+  "tokens": "`ContrastRadius.card`, `ContrastStroke.hairline` / `ContrastStroke.selected`, `ContrastSpace.lg` padding, `ContrastElevation.flat`.",
   "notes": [
-   "The `ContrastCardVariant.filled` variant marks its subtree with a `ContrastSurfaceScope`, so fields inside flip to a white fill."
+   "The card marks its subtree with a `ContrastSurfaceScope`, so fields and secondary buttons inside take the fill that shows on it."
   ],
   "constructors": [
    {
@@ -395,7 +461,7 @@
       "type": "bool",
       "required": false,
       "default": "false",
-      "doc": "Draws the 2dp selected rim."
+      "doc": "Draws the 1.5dp selected rim. The card stays white."
      },
      {
       "name": "padding",
@@ -424,13 +490,13 @@
  "ContrastListTile": {
   "kind": "class",
   "file": "containers.dart",
-  "doc": "A row in a list: leading visual, title, subtitle, trailing control.\n\nUse for: lists of items, settings, navigation menus, search results.\nDon't use for: rich, multi-action content (use a `ContrastCard`).\n\nAnatomy: `leading` icon or avatar, `title` (one idea), `subtitle`\n(supporting detail), `trailing` (value, switch, or a chevron when\n`showChevron` and it opens something). States: idle, pressed, focused,\n`selected` (bold title, check mark, muted fill), disabled.\n\nTokens: `ContrastSize.controlMd` min height, `ContrastSpace.lg` insets,\n`ContrastTypography.bodyLarge` (title), `ContrastTypography.bodyMedium`\n(subtitle).",
+  "doc": "A row in a list: leading visual, title, subtitle, trailing control.\n\nUse for: lists of items, settings, navigation menus, search results.\nDon't use for: rich, multi-action content (use a `ContrastCard`).\n\nAnatomy: `leading` icon or avatar, `title` (one idea), `subtitle`\n(supporting detail), `trailing` (value, switch, or a chevron when\n`showChevron` and it opens something). States: idle, pressed, focused,\n`selected` (bold title, check mark, pale fill), disabled. A `leadingIcon`\nsits in a `ContrastIconBubble`.\n\nTokens: `ContrastSize.listOneLine` min height, `ContrastSpace.lg` insets,\n`ContrastTypography.labelLarge` (title), `ContrastTypography.bodySmall`\n(subtitle).",
   "summary": "A row in a list: leading visual, title, subtitle, trailing control.",
   "useFor": "lists of items, settings, navigation menus, search results.",
   "dontUseFor": "rich, multi-action content (use a `ContrastCard`).",
   "anatomy": "`leading` icon or avatar, `title` (one idea), `subtitle` (supporting detail), `trailing` (value, switch, or a chevron when `showChevron` and it opens something).",
-  "states": "idle, pressed, focused, `selected` (bold title, check mark, muted fill), disabled.",
-  "tokens": "`ContrastSize.controlMd` min height, `ContrastSpace.lg` insets, `ContrastTypography.bodyLarge` (title), `ContrastTypography.bodyMedium` (subtitle).",
+  "states": "idle, pressed, focused, `selected` (bold title, check mark, pale fill), disabled. A `leadingIcon` sits in a `ContrastIconBubble`.",
+  "tokens": "`ContrastSize.listOneLine` min height, `ContrastSpace.lg` insets, `ContrastTypography.labelLarge` (title), `ContrastTypography.bodySmall` (subtitle).",
   "constructors": [
    {
     "name": "ContrastListTile",
@@ -539,11 +605,11 @@
  "ContrastSectionHeader": {
   "kind": "class",
   "file": "containers.dart",
-  "doc": "A section header: a title, optional supporting line and trailing action.\nWith an action, the whole header is a 48dp row that opens it (\"See\nall\").\n\nUse for: titling groups of content on a page or in a list. Don't use\nfor: page titles (use `ContrastTopBar`).\n\nTokens: `ContrastTypography.titleMedium`, `ContrastTypography.bodyMedium`,\n`ContrastSpace.lg`.",
+  "doc": "A section header: a title, optional supporting line and trailing action.\nWith an action, the whole header is a 48dp row that opens it (\"See\nall\").\n\nUse for: titling groups of content on a page or in a list. Don't use\nfor: page titles (use `ContrastTopBar`).\n\nTokens: `ContrastTypography.titleLarge`, `ContrastTypography.bodyMedium`,\n`ContrastSpace.lg`.",
   "summary": "A section header: a title, optional supporting line and trailing action. With an action, the whole header is a 48dp row that opens it (\"See all\").",
   "useFor": "titling groups of content on a page or in a list.",
   "dontUseFor": "page titles (use `ContrastTopBar`).",
-  "tokens": "`ContrastTypography.titleMedium`, `ContrastTypography.bodyMedium`, `ContrastSpace.lg`.",
+  "tokens": "`ContrastTypography.titleLarge`, `ContrastTypography.bodyMedium`, `ContrastSpace.lg`.",
   "constructors": [
    {
     "name": "ContrastSectionHeader",
@@ -578,14 +644,116 @@
   ],
   "statics": []
  },
+ "ContrastIconBubble": {
+  "kind": "class",
+  "file": "containers.dart",
+  "doc": "An icon in a neutral circle, for the start of a row or notice.\n\nUse for: naming the kind of a row at a glance. Don't use for: people (use\n`ContrastAvatar`) or actions (use `ContrastIconButton`).\n\nTokens: `ContrastColors.surfaceMuted`, `ContrastSize.iconButton`,\n`ContrastSize.iconSm`.",
+  "summary": "An icon in a neutral circle, for the start of a row or notice.",
+  "useFor": "naming the kind of a row at a glance.",
+  "dontUseFor": "people (use `ContrastAvatar`) or actions (use `ContrastIconButton`).",
+  "tokens": "`ContrastColors.surfaceMuted`, `ContrastSize.iconButton`, `ContrastSize.iconSm`.",
+  "constructors": [
+   {
+    "name": "ContrastIconBubble",
+    "doc": "A bubble around `icon`.",
+    "params": [
+     {
+      "name": "icon",
+      "type": "ContrastIconData",
+      "required": true,
+      "doc": "The glyph."
+     },
+     {
+      "name": "size",
+      "type": "double",
+      "required": false,
+      "default": "ContrastSize.iconButton",
+      "doc": "The circle's diameter."
+     },
+     {
+      "name": "iconSize",
+      "type": "double",
+      "required": false,
+      "default": "ContrastSize.iconSm",
+      "doc": "The glyph's size."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastAccordion": {
+  "kind": "class",
+  "file": "containers.dart",
+  "doc": "A section that opens in place.\n\nUse for: details most people skip (delivery terms, a day's programme, an\nFAQ). Don't use for: content everyone needs (show it) or navigation (use\na `ContrastListTile` with a chevron).\n\nAnatomy: a card whose header is one 48dp button with `title`, an optional\n`summary` and `trailing`, and a chevron that turns. States: closed, open\n(announced as expanded), focused, pressed. Nested inside a card, set\n`flat` to drop its own border and padding.\n\nTokens: `ContrastRadius.card`, `ContrastTypography.titleMedium`,\n`ContrastMotion.normal`, `ContrastMotion.fast`.",
+  "summary": "A section that opens in place.",
+  "useFor": "details most people skip (delivery terms, a day's programme, an FAQ).",
+  "dontUseFor": "content everyone needs (show it) or navigation (use a `ContrastListTile` with a chevron).",
+  "anatomy": "a card whose header is one 48dp button with `title`, an optional `summary` and `trailing`, and a chevron that turns.",
+  "states": "closed, open (announced as expanded), focused, pressed. Nested inside a card, set `flat` to drop its own border and padding.",
+  "tokens": "`ContrastRadius.card`, `ContrastTypography.titleMedium`, `ContrastMotion.normal`, `ContrastMotion.fast`.",
+  "constructors": [
+   {
+    "name": "ContrastAccordion",
+    "doc": "A section titled `title` that reveals `child`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The header."
+     },
+     {
+      "name": "child",
+      "type": "Widget",
+      "required": true,
+      "doc": "What it reveals."
+     },
+     {
+      "name": "summary",
+      "type": "String?",
+      "required": false,
+      "doc": "A line under the title that says what is inside."
+     },
+     {
+      "name": "trailing",
+      "type": "Widget?",
+      "required": false,
+      "doc": "A widget before the chevron: a count, a tag."
+     },
+     {
+      "name": "initiallyOpen",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "Whether it starts open."
+     },
+     {
+      "name": "flat",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "No card of its own, for sections inside a card."
+     },
+     {
+      "name": "onChanged",
+      "type": "ValueChanged<bool>?",
+      "required": false,
+      "doc": "Called when it opens or closes."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
  "ContrastPrice": {
   "kind": "class",
   "file": "content.dart",
-  "doc": "A price, with an optional struck-through original and a unit.\n\nUse for: prices on cards, rows and the checkout footer. Format amounts\nwith `ContrastFormat.currency` (bidi-isolated) before passing them.\nDon't use for: totals in a receipt (use `ContrastTicketLines`).\n\nA discount is shown by the struck original and a \"Was …\" reading for\nscreen readers — never by colour.\n\nTokens: `ContrastTypography.titleMedium`, `ContrastTypography.bodySmall`.",
+  "doc": "A price, with an optional struck-through original and a unit.\n\nUse for: prices on cards, rows and the checkout footer. Format amounts\nwith `ContrastFormat.currency` (bidi-isolated) before passing them.\nDon't use for: totals in a receipt (use `ContrastTicketLines`).\n\nA discount is shown by the struck original and a \"Was …\" reading for\nscreen readers — never by colour.\n\nTokens: `ContrastTypography.labelLarge`, `ContrastTypography.titleLarge`\n(`large`), `ContrastTypography.bodySmall`.",
   "summary": "A price, with an optional struck-through original and a unit.",
   "useFor": "prices on cards, rows and the checkout footer. Format amounts with `ContrastFormat.currency` (bidi-isolated) before passing them.",
   "dontUseFor": "totals in a receipt (use `ContrastTicketLines`).",
-  "tokens": "`ContrastTypography.titleMedium`, `ContrastTypography.bodySmall`.",
+  "tokens": "`ContrastTypography.labelLarge`, `ContrastTypography.titleLarge` (`large`), `ContrastTypography.bodySmall`.",
   "notes": [
    "A discount is shown by the struck original and a \"Was …\" reading for screen readers — never by colour."
   ],
@@ -613,6 +781,12 @@
       "doc": "After the amount (\"/ month\", \"per person\")."
      },
      {
+      "name": "from",
+      "type": "String?",
+      "required": false,
+      "doc": "A word before the amount when it is the lowest of several (\"from\")."
+     },
+     {
       "name": "large",
       "type": "bool",
       "required": false,
@@ -627,9 +801,9 @@
  "ContrastActionFooter": {
   "kind": "class",
   "file": "content.dart",
-  "doc": "The sticky checkout footer: the total (label over price) on the start\nside and the primary pill on the end, with an optional secondary text\naction; a hairline on top and the bottom safe area below.\n\nUse for: the one action that completes a screen (Pay, Book, Continue)\nwith its total. Put it in `Scaffold(bottomNavigationBar:)`. Don't use\nwith a `ContrastBottomNav` on the same screen.\n\nTokens: `ContrastColors.surface`, `ContrastColors.borderSubtle`,\n`ContrastSize.controlLg`, `ContrastSpace.lg`.",
-  "summary": "The sticky checkout footer: the total (label over price) on the start side and the primary pill on the end, with an optional secondary text action; a hairline on top and the bottom safe area below.",
-  "useFor": "the one action that completes a screen (Pay, Book, Continue) with its total. Put it in `Scaffold(bottomNavigationBar:)`. Don't use with a `ContrastBottomNav` on the same screen.",
+  "doc": "The sticky checkout footer: the total on one line (label, then the price),\na full-width primary button under it and an optional text action; a\nhairline on top and the bottom safe area below.\n\nUse for: the one action that completes a screen (Pay, Book, Continue)\nwith its total. Put it in `Scaffold(bottomNavigationBar:)`. Don't use\nwith a `ContrastBottomNav` on the same screen. On a product or detail\npage, use the floating `ContrastActionBar` instead.\n\nTokens: `ContrastColors.surface`, `ContrastColors.borderSubtle`,\n`ContrastSize.controlLg`, `ContrastSpace.lg`.",
+  "summary": "The sticky checkout footer: the total on one line (label, then the price), a full-width primary button under it and an optional text action; a hairline on top and the bottom safe area below.",
+  "useFor": "the one action that completes a screen (Pay, Book, Continue) with its total. Put it in `Scaffold(bottomNavigationBar:)`. Don't use with a `ContrastBottomNav` on the same screen. On a product or detail page, use the floating `ContrastActionBar` instead.",
   "tokens": "`ContrastColors.surface`, `ContrastColors.borderSubtle`, `ContrastSize.controlLg`, `ContrastSpace.lg`.",
   "constructors": [
    {
@@ -693,27 +867,30 @@
  "ContrastInfoRow": {
   "kind": "class",
   "file": "content.dart",
-  "doc": "One fact as a row: an optional icon, the label on the start side and\nthe value on the end; the value may wrap under the label at large text.\n\nUse for: details on a confirmation, an order, a profile. Don't use for:\nnavigation rows (use `ContrastListTile`).\n\nTokens: `ContrastTypography.bodyMedium`, `ContrastSize.minTouch`.",
-  "summary": "One fact as a row: an optional icon, the label on the start side and the value on the end; the value may wrap under the label at large text.",
-  "useFor": "details on a confirmation, an order, a profile.",
-  "dontUseFor": "navigation rows (use `ContrastListTile`).",
-  "tokens": "`ContrastTypography.bodyMedium`, `ContrastSize.minTouch`.",
+  "doc": "One fact about a thing: an icon, a small label and the value under it.\n\nUse for: details on a confirmation, an order, a profile (when, where,\nwho). Don't use for: amounts in a summary (use `ContrastSummaryRow`) or\nplain navigation rows (use `ContrastListTile`).\n\nWith `onTap` the row opens something and ends in a chevron; `card` puts\nit on its own white surface.\n\nTokens: `ContrastTypography.bodySmall` (label),\n`ContrastTypography.labelLarge` (value), `ContrastSize.iconMd`,\n`ContrastRadius.container`.",
+  "summary": "One fact about a thing: an icon, a small label and the value under it.",
+  "useFor": "details on a confirmation, an order, a profile (when, where, who).",
+  "dontUseFor": "amounts in a summary (use `ContrastSummaryRow`) or plain navigation rows (use `ContrastListTile`).",
+  "tokens": "`ContrastTypography.bodySmall` (label), `ContrastTypography.labelLarge` (value), `ContrastSize.iconMd`, `ContrastRadius.container`.",
+  "notes": [
+   "With `onTap` the row opens something and ends in a chevron; `card` puts it on its own white surface."
+  ],
   "constructors": [
    {
     "name": "ContrastInfoRow",
-    "doc": "A row: `label` — `value`.",
+    "doc": "A row: `label` over `value`.",
     "params": [
      {
       "name": "label",
       "type": "String",
       "required": true,
-      "doc": "What the value is."
+      "doc": "What the fact is."
      },
      {
       "name": "value",
       "type": "String",
       "required": true,
-      "doc": "The value."
+      "doc": "The fact."
      },
      {
       "name": "icon",
@@ -722,11 +899,63 @@
       "doc": "An optional leading icon."
      },
      {
-      "name": "emphasize",
+      "name": "onTap",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Opens the thing it names (a map, a calendar)."
+     },
+     {
+      "name": "card",
       "type": "bool",
       "required": false,
       "default": "false",
-      "doc": "Bold value (a total, a status)."
+      "doc": "Draws the row on its own white surface."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastSummaryRow": {
+  "kind": "class",
+  "file": "content.dart",
+  "doc": "One line of a summary: a label on the start side, its value on the end.\n\nUse for: prices in a basket or receipt, key–value details. Don't use for:\nfacts with an icon (use `ContrastInfoRow`).\n\nLong values wrap within 60% of the row; short ones stay at the edge. The\ntotal is `emphasized`.\n\nTokens: `ContrastTypography.bodyMedium`, `ContrastTypography.titleMedium`\n(total), `ContrastSpace.xs`.",
+  "summary": "One line of a summary: a label on the start side, its value on the end.",
+  "useFor": "prices in a basket or receipt, key–value details.",
+  "dontUseFor": "facts with an icon (use `ContrastInfoRow`).",
+  "tokens": "`ContrastTypography.bodyMedium`, `ContrastTypography.titleMedium` (total), `ContrastSpace.xs`.",
+  "notes": [
+   "Long values wrap within 60% of the row; short ones stay at the edge. The total is `emphasized`."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastSummaryRow",
+    "doc": "A line reading `label` … `value`.",
+    "params": [
+     {
+      "name": "label",
+      "type": "String",
+      "required": true,
+      "doc": "What the line is."
+     },
+     {
+      "name": "value",
+      "type": "String",
+      "required": true,
+      "doc": "Its value, already formatted."
+     },
+     {
+      "name": "caption",
+      "type": "String?",
+      "required": false,
+      "doc": "A small line under the label."
+     },
+     {
+      "name": "emphasized",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "The total: a heavier label and a larger, bold value."
      }
     ]
    }
@@ -736,11 +965,12 @@
  "ContrastKeyValueCard": {
   "kind": "class",
   "file": "content.dart",
-  "doc": "A card of key–value rows with an optional title, separated by\nhairlines.\n\nUse for: order details, account facts, specifications. Don't use for:\ncomparisons across records (use `ContrastTable`).\n\nTokens: `ContrastRadius.card`, `ContrastColors.borderSubtle`,\n`ContrastTypography.titleSmall`.",
-  "summary": "A card of key–value rows with an optional title, separated by hairlines.",
-  "useFor": "order details, account facts, specifications.",
+  "doc": "A card of key–value rows with an optional title and an Edit action.\n\nUse for: order details, account facts, the review step of a flow. Don't\nuse for: comparisons across records (use `ContrastTable`).\n\nAnatomy: a 48dp title row with an optional Edit, one\n`ContrastSummaryRow` per fact, and an optional `footer` under a hairline.\n\nTokens: `ContrastRadius.card`, `ContrastTypography.titleMedium`,\n`ContrastTypography.bodyMedium`, `ContrastSpace.lg`.",
+  "summary": "A card of key–value rows with an optional title and an Edit action.",
+  "useFor": "order details, account facts, the review step of a flow.",
   "dontUseFor": "comparisons across records (use `ContrastTable`).",
-  "tokens": "`ContrastRadius.card`, `ContrastColors.borderSubtle`, `ContrastTypography.titleSmall`.",
+  "anatomy": "a 48dp title row with an optional Edit, one `ContrastSummaryRow` per fact, and an optional `footer` under a hairline.",
+  "tokens": "`ContrastRadius.card`, `ContrastTypography.titleMedium`, `ContrastTypography.bodyMedium`, `ContrastSpace.lg`.",
   "constructors": [
    {
     "name": "ContrastKeyValueCard",
@@ -750,13 +980,32 @@
       "name": "rows",
       "type": "List<(String label, String value)>",
       "required": true,
-      "doc": "The (label, value) rows."
+      "doc": "The facts, in order, as `(label, value)`."
      },
      {
       "name": "title",
       "type": "String?",
       "required": false,
-      "doc": "An optional title."
+      "doc": "An optional card title."
+     },
+     {
+      "name": "onEdit",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Goes back to change these facts."
+     },
+     {
+      "name": "editLabel",
+      "type": "String",
+      "required": false,
+      "default": "'Edit'",
+      "doc": "The label of the edit action."
+     },
+     {
+      "name": "footer",
+      "type": "Widget?",
+      "required": false,
+      "doc": "A widget under a hairline: the total, a note."
      }
     ]
    }
@@ -786,7 +1035,7 @@
       "name": "max",
       "type": "int",
       "required": false,
-      "default": "4",
+      "default": "3",
       "doc": "How many show before \"+n\"."
      },
      {
@@ -804,11 +1053,14 @@
  "ContrastResultHeader": {
   "kind": "class",
   "file": "content.dart",
-  "doc": "A result header: a status icon in a solid circle, a title and a line,\nat the top of a confirmation or result screen (\"Payment complete\").\n\nUse for: the outcome of a task (success, info, warning, error) at the\ntop of a page. Don't use for: inline messages (use `ContrastNotice`) or\nempty lists (use `ContrastEmptyState`).\n\nTokens: `ContrastColors.surfaceInverse`, `ContrastSize.avatarLg`,\n`ContrastTypography.headlineSmall`.",
+  "doc": "A result header: a status icon in a solid circle, a title and a line,\nat the top of a confirmation or result screen (\"Payment complete\").\n\nUse for: the outcome of a task (success, info, warning, error) at the\ntop of a page. Don't use for: inline messages (use `ContrastNotice`) or\nempty lists (use `ContrastEmptyState`).\n\nThe mark settles into place once (still under reduce motion).\n\nTokens: `ContrastColors.surfaceInverse`, `ContrastSize.statusMark`,\n`ContrastSize.iconMark`, `ContrastTypography.headlineMedium`.",
   "summary": "A result header: a status icon in a solid circle, a title and a line, at the top of a confirmation or result screen (\"Payment complete\").",
   "useFor": "the outcome of a task (success, info, warning, error) at the top of a page.",
   "dontUseFor": "inline messages (use `ContrastNotice`) or empty lists (use `ContrastEmptyState`).",
-  "tokens": "`ContrastColors.surfaceInverse`, `ContrastSize.avatarLg`, `ContrastTypography.headlineSmall`.",
+  "tokens": "`ContrastColors.surfaceInverse`, `ContrastSize.statusMark`, `ContrastSize.iconMark`, `ContrastTypography.headlineMedium`.",
+  "notes": [
+   "The mark settles into place once (still under reduce motion)."
+  ],
   "constructors": [
    {
     "name": "ContrastResultHeader",
@@ -825,6 +1077,12 @@
       "type": "String?",
       "required": false,
       "doc": "What it means or what comes next."
+     },
+     {
+      "name": "reference",
+      "type": "(String label, String value)?",
+      "required": false,
+      "doc": "A number to keep, as `(label, value)`: (\"Order number\", \"#1042\")."
      },
      {
       "name": "status",
@@ -881,11 +1139,11 @@
  "ContrastTimeline": {
   "kind": "class",
   "file": "content.dart",
-  "doc": "A vertical timeline: dots joined by a line, each with a time, a title\nand a detail. Done stops are solid, upcoming stops are rings — never\ncolour alone, and the state is spoken.\n\nUse for: order tracking, an agenda, an itinerary, history. Don't use\nfor: steps the user moves through (use `ContrastStepIndicator`).\n\nTokens: `ContrastColors.selected`, `ContrastColors.borderStrong`,\n`ContrastStroke.strong`, `ContrastSize.pageDot`.",
+  "doc": "A vertical timeline: dots joined by a line, each with a time, a title\nand a detail. Done stops are solid, upcoming stops are rings — never\ncolour alone, and the state is spoken.\n\nUse for: order tracking, an agenda, an itinerary, history. Don't use\nfor: steps the user moves through (use `ContrastStepIndicator`).\n\nTokens: `ContrastColors.selected`, `ContrastColors.borderStrong`,\n`ContrastStroke.strong`, `ContrastTypography.labelLarge`.",
   "summary": "A vertical timeline: dots joined by a line, each with a time, a title and a detail. Done stops are solid, upcoming stops are rings — never colour alone, and the state is spoken.",
   "useFor": "order tracking, an agenda, an itinerary, history.",
   "dontUseFor": "steps the user moves through (use `ContrastStepIndicator`).",
-  "tokens": "`ContrastColors.selected`, `ContrastColors.borderStrong`, `ContrastStroke.strong`, `ContrastSize.pageDot`.",
+  "tokens": "`ContrastColors.selected`, `ContrastColors.borderStrong`, `ContrastStroke.strong`, `ContrastTypography.labelLarge`.",
   "constructors": [
    {
     "name": "ContrastTimeline",
@@ -896,6 +1154,303 @@
       "type": "List<ContrastTimelineItem>",
       "required": true,
       "doc": "The stops, in order."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastFact": {
+  "kind": "class",
+  "file": "content.dart",
+  "doc": "One fact in a `ContrastFactsGrid`.",
+  "summary": "One fact in a `ContrastFactsGrid`.",
+  "constructors": [
+   {
+    "name": "ContrastFact",
+    "doc": "A fact: `value` named by `label`.",
+    "params": [
+     {
+      "name": "icon",
+      "type": "ContrastIconData",
+      "required": true,
+      "doc": "Names the fact at a glance."
+     },
+     {
+      "name": "value",
+      "type": "String",
+      "required": true,
+      "doc": "The fact (\"3 h\")."
+     },
+     {
+      "name": "label",
+      "type": "String",
+      "required": true,
+      "doc": "What it measures (\"Duration\")."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastFactsGrid": {
+  "kind": "class",
+  "file": "content.dart",
+  "doc": "Key facts as equal tiles, three to a row.\n\nUse for: the three or six things people check first on a detail page\n(duration, size, distance). Don't use for: long values (use\n`ContrastInfoRow`) or prices (use `ContrastSummaryRow`).\n\nEach tile is an icon over its value and label on a neutral fill; every\nrow takes one height, also when a value wraps.\n\nTokens: `ContrastColors.surfaceMuted`, `ContrastRadius.container`,\n`ContrastTypography.labelLarge`, `ContrastTypography.bodySmall`.",
+  "summary": "Key facts as equal tiles, three to a row.",
+  "useFor": "the three or six things people check first on a detail page (duration, size, distance).",
+  "dontUseFor": "long values (use `ContrastInfoRow`) or prices (use `ContrastSummaryRow`).",
+  "tokens": "`ContrastColors.surfaceMuted`, `ContrastRadius.container`, `ContrastTypography.labelLarge`, `ContrastTypography.bodySmall`.",
+  "notes": [
+   "Each tile is an icon over its value and label on a neutral fill; every row takes one height, also when a value wraps."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastFactsGrid",
+    "doc": "A grid of `facts`.",
+    "params": [
+     {
+      "name": "facts",
+      "type": "List<ContrastFact>",
+      "required": true,
+      "doc": "The facts, in order."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastMeterRow": {
+  "kind": "class",
+  "file": "content.dart",
+  "doc": "A share of a whole: a label, a bar and its reading.\n\nUse for: the split of ratings, a fit or match score, usage. Don't use\nfor: progress of a task (use `ContrastProgressBar`) or a level out of a\nfew named steps (use `ContrastLevelMeter`).\n\nTokens: `ContrastSize.meterTrack`, `ContrastColors.selected`,\n`ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`.",
+  "summary": "A share of a whole: a label, a bar and its reading.",
+  "useFor": "the split of ratings, a fit or match score, usage.",
+  "dontUseFor": "progress of a task (use `ContrastProgressBar`) or a level out of a few named steps (use `ContrastLevelMeter`).",
+  "tokens": "`ContrastSize.meterTrack`, `ContrastColors.selected`, `ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`.",
+  "constructors": [
+   {
+    "name": "ContrastMeterRow",
+    "doc": "A bar filled to `value`.",
+    "params": [
+     {
+      "name": "label",
+      "type": "String",
+      "required": true,
+      "doc": "What is measured."
+     },
+     {
+      "name": "value",
+      "type": "double",
+      "required": true,
+      "doc": "The share, 0 to 1."
+     },
+     {
+      "name": "reading",
+      "type": "String?",
+      "required": false,
+      "doc": "The reading after the bar; the percentage by default."
+     },
+     {
+      "name": "showReading",
+      "type": "bool",
+      "required": false,
+      "default": "true",
+      "doc": "Whether the reading is drawn. Screen readers always hear it."
+     },
+     {
+      "name": "labelWidth",
+      "type": "double?",
+      "required": false,
+      "doc": "A fixed label width, so a stack of meters lines up."
+     },
+     {
+      "name": "semanticLabel",
+      "type": "String?",
+      "required": false,
+      "doc": "What screen readers hear in place of `label`."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastLevelMeter": {
+  "kind": "class",
+  "file": "content.dart",
+  "doc": "A level out of a few named steps: difficulty, spice, firmness.\n\nUse for: a scale people know by name (\"Easy\" to \"Hard\"). Don't use for:\npercentages (use `ContrastMeterRow`) or steps in a flow (use\n`ContrastStepIndicator`).\n\nThe level is written out, so it is never carried by the bars alone.\n\nTokens: `ContrastSize.meterTrack`, `ContrastColors.selected`,\n`ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`.",
+  "summary": "A level out of a few named steps: difficulty, spice, firmness.",
+  "useFor": "a scale people know by name (\"Easy\" to \"Hard\").",
+  "dontUseFor": "percentages (use `ContrastMeterRow`) or steps in a flow (use `ContrastStepIndicator`).",
+  "tokens": "`ContrastSize.meterTrack`, `ContrastColors.selected`, `ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`.",
+  "notes": [
+   "The level is written out, so it is never carried by the bars alone."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastLevelMeter",
+    "doc": "`label` at `level` (from 1) of `levels`.",
+    "params": [
+     {
+      "name": "label",
+      "type": "String",
+      "required": true,
+      "doc": "What is rated."
+     },
+     {
+      "name": "level",
+      "type": "int",
+      "required": true,
+      "doc": "The level, from 1 to the number of `levels`."
+     },
+     {
+      "name": "levels",
+      "type": "List<String>",
+      "required": true,
+      "doc": "The names, lowest first."
+     },
+     {
+      "name": "note",
+      "type": "String?",
+      "required": false,
+      "doc": "One line that explains the level."
+     },
+     {
+      "name": "icon",
+      "type": "ContrastIconData?",
+      "required": false,
+      "doc": "An optional leading icon."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastInclusionList": {
+  "kind": "class",
+  "file": "content.dart",
+  "doc": "What is included and what is not, as ticked and crossed lines.\n\nUse for: what a price or plan covers. Don't use for: tasks (use\n`ContrastChecklistItem`) or comparing plans side by side (use\n`ContrastTable`).\n\nThe mark, the ink and the spoken word all say which is which.\n\nTokens: `ContrastColors.surfaceInverse`, `ContrastColors.surfaceMuted`,\n`ContrastSize.iconSm`, `ContrastSize.iconXxs`,\n`ContrastTypography.bodyMedium`.",
+  "summary": "What is included and what is not, as ticked and crossed lines.",
+  "useFor": "what a price or plan covers.",
+  "dontUseFor": "tasks (use `ContrastChecklistItem`) or comparing plans side by side (use `ContrastTable`).",
+  "tokens": "`ContrastColors.surfaceInverse`, `ContrastColors.surfaceMuted`, `ContrastSize.iconSm`, `ContrastSize.iconXxs`, `ContrastTypography.bodyMedium`.",
+  "notes": [
+   "The mark, the ink and the spoken word all say which is which."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastInclusionList",
+    "doc": "Ticks `included` and crosses `excluded`.",
+    "params": [
+     {
+      "name": "included",
+      "type": "List<String>",
+      "required": true,
+      "doc": "What is covered."
+     },
+     {
+      "name": "excluded",
+      "type": "List<String>",
+      "required": false,
+      "default": "const []",
+      "doc": "What is not."
+     },
+     {
+      "name": "title",
+      "type": "String",
+      "required": false,
+      "default": "'Included'",
+      "doc": "The heading over `included`."
+     },
+     {
+      "name": "excludedTitle",
+      "type": "String",
+      "required": false,
+      "default": "'Not included'",
+      "doc": "The heading over `excluded`."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastCartLine": {
+  "kind": "class",
+  "file": "content.dart",
+  "doc": "One line of a basket: a thumbnail, the product, its price and a stepper.\n\nUse for: the basket and the order review. Don't use for: browsing (use a\n`ContrastCard` or `ContrastListTile`).\n\nThe minus at one is a bin: that tap collapses the line for 200ms, taking\nno more taps, then calls `onRemove`; there is no separate delete button.\n\nTokens: `ContrastSize.thumbLg`, `ContrastRadius.container`,\n`ContrastTypography.labelLarge`, `ContrastMotion.quick`.",
+  "summary": "One line of a basket: a thumbnail, the product, its price and a stepper.",
+  "useFor": "the basket and the order review.",
+  "dontUseFor": "browsing (use a `ContrastCard` or `ContrastListTile`).",
+  "tokens": "`ContrastSize.thumbLg`, `ContrastRadius.container`, `ContrastTypography.labelLarge`, `ContrastMotion.quick`.",
+  "notes": [
+   "The minus at one is a bin: that tap collapses the line for 200ms, taking no more taps, then calls `onRemove`; there is no separate delete button."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastCartLine",
+    "doc": "A basket line for `title`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The product."
+     },
+     {
+      "name": "price",
+      "type": "String",
+      "required": true,
+      "doc": "The line's price for this `quantity`, already formatted."
+     },
+     {
+      "name": "quantity",
+      "type": "int",
+      "required": true,
+      "doc": "How many."
+     },
+     {
+      "name": "onQuantity",
+      "type": "ValueChanged<int>",
+      "required": true,
+      "doc": "Called with the new quantity (never 0)."
+     },
+     {
+      "name": "onRemove",
+      "type": "VoidCallback",
+      "required": true,
+      "doc": "Called once the line has collapsed."
+     },
+     {
+      "name": "image",
+      "type": "ImageProvider?",
+      "required": false,
+      "doc": "The product photo."
+     },
+     {
+      "name": "icon",
+      "type": "ContrastIconData",
+      "required": false,
+      "default": "ContrastIcons.image",
+      "doc": "The glyph shown without an `image`."
+     },
+     {
+      "name": "variant",
+      "type": "String?",
+      "required": false,
+      "doc": "The chosen option (\"Large, black\")."
+     },
+     {
+      "name": "original",
+      "type": "String?",
+      "required": false,
+      "doc": "The struck price before a discount."
+     },
+     {
+      "name": "maxQuantity",
+      "type": "int",
+      "required": false,
+      "default": "9",
+      "doc": "The most one line allows."
      }
     ]
    }
@@ -973,12 +1528,12 @@
  "ContrastTable": {
   "kind": "class",
   "file": "data.dart",
-  "doc": "A data table with a sunken header, hairline rows and optional\nselection. Scrolls horizontally when wider than the screen.\n\nUse for: comparing structured records across several attributes\n(orders, transactions, specs). Don't use for: simple lists on phones\n(use `ContrastListTile`) or layouts.\n\nStates: idle, row hovered/pressed, row selected (checkbox + muted\nfill), sorted column (arrow + bold header).\n\nTokens: `ContrastColors.surfaceSunken` (header),\n`ContrastTypography.labelSmall` (header), `ContrastTypography.bodyMedium`\n(cells), `ContrastSize.controlMd` rows.",
-  "summary": "A data table with a sunken header, hairline rows and optional selection. Scrolls horizontally when wider than the screen.",
+  "doc": "A data table with a neutral header, hairline rows and optional\nselection. Scrolls horizontally when wider than the screen.\n\nUse for: comparing structured records across several attributes\n(orders, transactions, specs). Don't use for: simple lists on phones\n(use `ContrastListTile`) or layouts.\n\nStates: idle, row pressed, row selected (checkbox + pale fill), sorted\ncolumn (arrow).\n\nTokens: `ContrastColors.surfaceSunken` (header),\n`ContrastTypography.labelLarge` (header), `ContrastTypography.bodyMedium`\n(cells), `ContrastSize.controlMd` rows.",
+  "summary": "A data table with a neutral header, hairline rows and optional selection. Scrolls horizontally when wider than the screen.",
   "useFor": "comparing structured records across several attributes (orders, transactions, specs).",
   "dontUseFor": "simple lists on phones (use `ContrastListTile`) or layouts.",
-  "states": "idle, row hovered/pressed, row selected (checkbox + muted fill), sorted column (arrow + bold header).",
-  "tokens": "`ContrastColors.surfaceSunken` (header), `ContrastTypography.labelSmall` (header), `ContrastTypography.bodyMedium` (cells), `ContrastSize.controlMd` rows.",
+  "states": "idle, row pressed, row selected (checkbox + pale fill), sorted column (arrow).",
+  "tokens": "`ContrastColors.surfaceSunken` (header), `ContrastTypography.labelLarge` (header), `ContrastTypography.bodyMedium` (cells), `ContrastSize.controlMd` rows.",
   "constructors": [
    {
     "name": "ContrastTable",
@@ -1135,6 +1690,12 @@
   ],
   "statics": []
  },
+ "_SheetForm": {
+  "kind": "enum",
+  "file": "feedback.dart",
+  "doc": "",
+  "values": []
+ },
  "ContrastEmptyKind": {
   "kind": "enum",
   "file": "feedback.dart",
@@ -1161,12 +1722,12 @@
  "ContrastNotice": {
   "kind": "class",
   "file": "feedback.dart",
-  "doc": "An inline notice (banner) about the page or a section.\n\nUse for: persistent messages tied to content — a form-level error, an\noffline notice, a policy change, a success summary that should stay.\nDon't use for: transient confirmation (use `ContrastToast`) or decisions\nthat block progress (use `ContrastDialog`).\n\nAnatomy: status icon, optional bold `title`, `message`, optional action\nand dismiss button. Status without colour: info and success draw a\nhairline outline; warning a 2dp outline; error a 2dp outline plus a\nsolid 4dp leading bar and a bold title. Errors are announced politely\nas a live region.\n\nTokens: `ContrastRadius.container`, `ContrastStroke.hairline`,\n`ContrastStroke.strong`, `ContrastStroke.bar`, `ContrastSpace.lg`.",
+  "doc": "An inline notice (banner) about the page or a section.\n\nUse for: persistent messages tied to content — a form-level error, an\noffline notice, a policy change, a success summary that should stay.\nDon't use for: transient confirmation (use `ContrastToast`) or decisions\nthat block progress (use `ContrastDialog`).\n\nAnatomy: a 20dp status icon, optional `title`, `message`, optional action\nand dismiss button. Status without colour: info and success draw a\nhairline outline; warning a 2dp outline; error a 2dp outline plus a\nsolid 4dp leading bar and a bold title. Errors are announced politely\nas a live region.\n\nTokens: `ContrastRadius.container`, `ContrastStroke.hairline`,\n`ContrastStroke.strong`, `ContrastStroke.bar`, `ContrastSpace.md`.",
   "summary": "An inline notice (banner) about the page or a section.",
   "useFor": "persistent messages tied to content — a form-level error, an offline notice, a policy change, a success summary that should stay.",
   "dontUseFor": "transient confirmation (use `ContrastToast`) or decisions that block progress (use `ContrastDialog`).",
-  "anatomy": "status icon, optional bold `title`, `message`, optional action and dismiss button. Status without colour: info and success draw a hairline outline; warning a 2dp outline; error a 2dp outline plus a solid 4dp leading bar and a bold title. Errors are announced politely as a live region.",
-  "tokens": "`ContrastRadius.container`, `ContrastStroke.hairline`, `ContrastStroke.strong`, `ContrastStroke.bar`, `ContrastSpace.lg`.",
+  "anatomy": "a 20dp status icon, optional `title`, `message`, optional action and dismiss button. Status without colour: info and success draw a hairline outline; warning a 2dp outline; error a 2dp outline plus a solid 4dp leading bar and a bold title. Errors are announced politely as a live region.",
+  "tokens": "`ContrastRadius.container`, `ContrastStroke.hairline`, `ContrastStroke.strong`, `ContrastStroke.bar`, `ContrastSpace.md`.",
   "constructors": [
    {
     "name": "ContrastNotice",
@@ -1217,11 +1778,11 @@
  "ContrastToast": {
   "kind": "class",
   "file": "feedback.dart",
-  "doc": "Transient feedback at the bottom of the screen (a SnackBar).\n\nUse for: confirming an action the user just took (\"Saved\", \"Item\nremoved — Undo\"). Don't use for: errors that need action (use\n`ContrastNotice` or a field error) or anything the user must read\n(toasts vanish).\n\nAnatomy: inverse surface, status icon, one line of text, optional single\naction (typically Undo). Shape: `ContrastRadius.toast` — exactly a pill\nat one line, a rounded rectangle (not a blob) when the message wraps at\nlarge text sizes. Duration 4s, 10s with an action; never for critical\ninformation.\n\nTokens: `ContrastColors.surfaceInverse`, `ContrastRadius.toast`,\n`ContrastElevation.floating`.",
+  "doc": "Transient feedback at the bottom of the screen (a SnackBar).\n\nUse for: confirming an action the user just took (\"Saved\", \"Item\nremoved — Undo\"). Don't use for: errors that need action (use\n`ContrastNotice` or a field error) or anything the user must read\n(toasts vanish).\n\nAnatomy: inverse surface, status icon, one line of text, optional single\naction (typically Undo). Small corners (`ContrastRadius.toast`): it is a\nmessage, not a control. At most 600dp wide and centred on large screens.\nIt stays 3s, 5s with an action, so never put anything there that people\nmust act on.\n\nTokens: `ContrastColors.surfaceInverse`, `ContrastRadius.toast`,\n`ContrastElevation.floating`.",
   "summary": "Transient feedback at the bottom of the screen (a SnackBar).",
   "useFor": "confirming an action the user just took (\"Saved\", \"Item removed — Undo\").",
   "dontUseFor": "errors that need action (use `ContrastNotice` or a field error) or anything the user must read (toasts vanish).",
-  "anatomy": "inverse surface, status icon, one line of text, optional single action (typically Undo). Shape: `ContrastRadius.toast` — exactly a pill at one line, a rounded rectangle (not a blob) when the message wraps at large text sizes. Duration 4s, 10s with an action; never for critical information.",
+  "anatomy": "inverse surface, status icon, one line of text, optional single action (typically Undo). Small corners (`ContrastRadius.toast`): it is a message, not a control. At most 600dp wide and centred on large screens. It stays 3s, 5s with an action, so never put anything there that people must act on.",
   "tokens": "`ContrastColors.surfaceInverse`, `ContrastRadius.toast`, `ContrastElevation.floating`.",
   "constructors": [],
   "statics": [
@@ -1400,23 +1961,29 @@
  "ContrastBottomSheet": {
   "kind": "class",
   "file": "feedback.dart",
-  "doc": "A panel that slides up from the bottom for a focused sub-task.\n\nUse for: short sub-tasks and choices in context (filters, sort, share,\npick an option, a short form). Don't use for: critical decisions (use\n`ContrastDialog`) or long flows (use a page).\n\nAnatomy: 28dp top corners (`ContrastRadius.sheet`), a pill drag handle,\na header with the title on the start side and a close button on the end\nside, content that hugs its height up to `maxHeightFactor` of the screen\nand scrolls inside beyond that, and optional sticky `actions` above a\nhairline. Dismiss by drag, scrim tap, close, Escape or back. Respects\nthe keyboard inset and the bottom safe area.\n\nTokens: `ContrastRadius.sheet`, `ContrastColors.surface` (or\n`ContrastColors.canvas` with `canvas: true`), `ContrastColors.scrim`,\n`ContrastSpace.lg`.",
+  "doc": "A panel that slides up from the bottom for a focused sub-task.\n\nUse for: short sub-tasks and choices in context (filters, sort, share,\npick an option, a short form). Don't use for: critical decisions (use\n`ContrastDialog`) or long flows (use a page).\n\nAnatomy: 28dp top corners (`ContrastRadius.sheet`), a pill drag handle,\na header with the title on the start side and a close button on the end\nside (or any `ContrastSheetHeader` form), content that hugs its height up\nto `maxHeightFactor` of the screen and scrolls inside beyond that, and\noptional sticky actions. Dismiss by drag, scrim tap, close, Escape or\nback. Respects the keyboard inset and the bottom safe area.\n\nTokens: `ContrastRadius.sheet`, `ContrastColors.surface` (or\n`ContrastColors.canvas` with `canvas: true`), `ContrastColors.scrim`,\n`ContrastSpace.lg`.",
   "summary": "A panel that slides up from the bottom for a focused sub-task.",
   "useFor": "short sub-tasks and choices in context (filters, sort, share, pick an option, a short form).",
   "dontUseFor": "critical decisions (use `ContrastDialog`) or long flows (use a page).",
-  "anatomy": "28dp top corners (`ContrastRadius.sheet`), a pill drag handle, a header with the title on the start side and a close button on the end side, content that hugs its height up to `maxHeightFactor` of the screen and scrolls inside beyond that, and optional sticky `actions` above a hairline. Dismiss by drag, scrim tap, close, Escape or back. Respects the keyboard inset and the bottom safe area.",
+  "anatomy": "28dp top corners (`ContrastRadius.sheet`), a pill drag handle, a header with the title on the start side and a close button on the end side (or any `ContrastSheetHeader` form), content that hugs its height up to `maxHeightFactor` of the screen and scrolls inside beyond that, and optional sticky actions. Dismiss by drag, scrim tap, close, Escape or back. Respects the keyboard inset and the bottom safe area.",
   "tokens": "`ContrastRadius.sheet`, `ContrastColors.surface` (or `ContrastColors.canvas` with `canvas: true`), `ContrastColors.scrim`, `ContrastSpace.lg`.",
   "constructors": [],
   "statics": [
    {
     "name": "ContrastBottomSheet.show",
     "returns": "Future<T?>",
-    "doc": "Shows a modal sheet; resolves with the value it is popped with. `canvas` draws the sheet in the grey canvas colour so white rows and cards read on it (fields inside flip to a white fill).",
+    "doc": "Shows a modal sheet; resolves with the value it is popped with. Give a `title`, or a `header` of another form, never both. `canvas` draws the sheet in the grey canvas colour so white rows and cards read on it.",
     "params": [
      {
       "name": "title",
-      "type": "String",
-      "required": true,
+      "type": "String?",
+      "required": false,
+      "doc": ""
+     },
+     {
+      "name": "header",
+      "type": "ContrastSheetHeader?",
+      "required": false,
       "doc": ""
      },
      {
@@ -1452,7 +2019,163 @@
    {
     "name": "ContrastSheetHandle",
     "doc": "A drag handle.",
-    "params": []
+    "params": [
+     {
+      "name": "onPhoto",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "White, for a photo behind it."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastSheetHeader": {
+  "kind": "class",
+  "file": "feedback.dart",
+  "doc": "The top of a sheet: one component, one form per kind of content.\n\nUse for: the head of a `ContrastBottomSheet` or `ContrastSheet` when a\ntitle alone is not enough. Don't use for: pages (use `ContrastTopBar`).\n\n* **Plain** (the default constructor) — title, an optional line, back, a\n  text action, and a pinned widget under it such as a search field;\n* **`ContrastSheetHeader.lead`** — an avatar or thumbnail beside the\n  title, for a sheet about one person or thing;\n* **`ContrastSheetHeader.centered`** — an icon in a circle over a centred\n  title, for a message or a permission;\n* **`ContrastSheetHeader.photo`** — a full-bleed photo, edge to edge, with\n  the title under it.\n\nEvery form has the drag handle and, when the sheet can be dismissed, a\nclose button on the end side.\n\nTokens: `ContrastTypography.titleLarge`, `ContrastSize.sheetPhoto`,\n`ContrastSize.thumbSm`, `ContrastSize.thumbLg`.",
+  "summary": "The top of a sheet: one component, one form per kind of content.",
+  "useFor": "the head of a `ContrastBottomSheet` or `ContrastSheet` when a title alone is not enough.",
+  "dontUseFor": "pages (use `ContrastTopBar`).",
+  "tokens": "`ContrastTypography.titleLarge`, `ContrastSize.sheetPhoto`, `ContrastSize.thumbSm`, `ContrastSize.thumbLg`.",
+  "notes": [
+   "* **Plain** (the default constructor) — title, an optional line, back, a\n  text action, and a pinned widget under it such as a search field;\n* **`ContrastSheetHeader.lead`** — an avatar or thumbnail beside the\n  title, for a sheet about one person or thing;\n* **`ContrastSheetHeader.centered`** — an icon in a circle over a centred\n  title, for a message or a permission;\n* **`ContrastSheetHeader.photo`** — a full-bleed photo, edge to edge, with\n  the title under it.",
+   "Every form has the drag handle and, when the sheet can be dismissed, a close button on the end side."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastSheetHeader",
+    "doc": "A title, with optional back, action and pinned `bottom`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The title."
+     },
+     {
+      "name": "subtitle",
+      "type": "String?",
+      "required": false,
+      "doc": "A line under the title, when it carries a fact."
+     },
+     {
+      "name": "onBack",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Plain form: shows a back button before the title."
+     },
+     {
+      "name": "actionLabel",
+      "type": "String?",
+      "required": false,
+      "doc": "Plain form: a text action before the close button (\"Clear all\")."
+     },
+     {
+      "name": "onAction",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Called by the text action."
+     },
+     {
+      "name": "bottom",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Plain form: pinned under the title (a search field, a control)."
+     }
+    ]
+   },
+   {
+    "name": "ContrastSheetHeader.lead",
+    "doc": "A 56dp `leading` avatar or thumbnail beside the title.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The title."
+     },
+     {
+      "name": "leading",
+      "type": "Widget",
+      "required": true,
+      "doc": "Lead form: the avatar or thumbnail."
+     },
+     {
+      "name": "subtitle",
+      "type": "String?",
+      "required": false,
+      "doc": "A line under the title, when it carries a fact."
+     },
+     {
+      "name": "detail",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Lead and photo forms: one more fact (a rating, a price)."
+     }
+    ]
+   },
+   {
+    "name": "ContrastSheetHeader.centered",
+    "doc": "An `icon` in a circle over a centred title.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The title."
+     },
+     {
+      "name": "icon",
+      "type": "ContrastIconData",
+      "required": true,
+      "doc": "Centred form: the glyph."
+     },
+     {
+      "name": "subtitle",
+      "type": "String?",
+      "required": false,
+      "doc": "A line under the title, when it carries a fact."
+     }
+    ]
+   },
+   {
+    "name": "ContrastSheetHeader.photo",
+    "doc": "A full-bleed `image` with the title under it.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The title."
+     },
+     {
+      "name": "image",
+      "type": "ImageProvider",
+      "required": true,
+      "doc": "Photo form: the photo."
+     },
+     {
+      "name": "imageLabel",
+      "type": "String?",
+      "required": false,
+      "doc": "What the photo shows, for screen readers. Null hides it from them."
+     },
+     {
+      "name": "subtitle",
+      "type": "String?",
+      "required": false,
+      "doc": "A line under the title, when it carries a fact."
+     },
+     {
+      "name": "detail",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Lead and photo forms: one more fact (a rating, a price)."
+     }
+    ]
    }
   ],
   "statics": []
@@ -1465,13 +2188,19 @@
   "constructors": [
    {
     "name": "ContrastSheet",
-    "doc": "A sheet body.",
+    "doc": "A sheet body. Give a `title` or a `header`, not both.",
     "params": [
      {
       "name": "title",
-      "type": "String",
-      "required": true,
-      "doc": "The title."
+      "type": "String?",
+      "required": false,
+      "doc": "The title of a plain header."
+     },
+     {
+      "name": "header",
+      "type": "ContrastSheetHeader?",
+      "required": false,
+      "doc": "A header of another form."
      },
      {
       "name": "child",
@@ -1571,11 +2300,11 @@
  "ContrastSkeleton": {
   "kind": "class",
   "file": "feedback.dart",
-  "doc": "A placeholder shape shown while content loads. It pulses gently and\nstays still when reduce-motion is on.\n\nUse for: first loads of known layouts (lists, cards, profiles). Don't\nuse for: actions (use `ContrastSpinner` in the button) or loads under\n~300ms (show nothing).\n\nTokens: `ContrastColors.skeleton`, `ContrastRadius.sm`,\n`ContrastMotion.loop`.",
-  "summary": "A placeholder shape shown while content loads. It pulses gently and stays still when reduce-motion is on.",
+  "doc": "A placeholder shape shown while content loads: one flat tone. It does not\npulse or shimmer, so a loading screen paints once and rests.\n\nUse for: first loads of known layouts (lists, cards, profiles). Don't\nuse for: actions (use `ContrastSpinner` in the button) or loads under\n~300ms (show nothing).\n\nTokens: `ContrastColors.skeleton`, `ContrastRadius.lg`.",
+  "summary": "A placeholder shape shown while content loads: one flat tone. It does not pulse or shimmer, so a loading screen paints once and rests.",
   "useFor": "first loads of known layouts (lists, cards, profiles).",
   "dontUseFor": "actions (use `ContrastSpinner` in the button) or loads under ~300ms (show nothing).",
-  "tokens": "`ContrastColors.skeleton`, `ContrastRadius.sm`, `ContrastMotion.loop`.",
+  "tokens": "`ContrastColors.skeleton`, `ContrastRadius.lg`.",
   "constructors": [
    {
     "name": "ContrastSkeleton",
@@ -1598,7 +2327,7 @@
       "name": "radius",
       "type": "double",
       "required": false,
-      "default": "ContrastRadius.sm",
+      "default": "ContrastRadius.lg",
       "doc": "The corner radius."
      }
     ]
@@ -1622,12 +2351,12 @@
  "ContrastEmptyState": {
   "kind": "class",
   "file": "feedback.dart",
-  "doc": "A centred message for empty, error, offline and no-results screens.\n\nUse for: a list or page with nothing to show. Don't use for: errors in\npart of a page (use `ContrastNotice`).\n\nAnatomy: 48dp icon, `title` (what is going on), `message` (why and what\nto do), one primary action (\"Add item\", \"Retry\", \"Clear filters\").\n\nTokens: `ContrastSize.iconXl`, `ContrastTypography.titleLarge`,\n`ContrastTypography.bodyMedium`, `ContrastSpace.xxxl`.",
-  "summary": "A centred message for empty, error, offline and no-results screens.",
+  "doc": "A card for empty, error, offline and no-results screens.\n\nUse for: a list or page with nothing to show. Don't use for: errors in\npart of a page (use `ContrastNotice`).\n\nAnatomy: a white card at its own height (it never stretches to fill the\npage) with an icon in a 64dp circle, `title` (what is going on), `message`\n(why and what to do) and one full-width primary action (\"Add item\", \"Retry\", \"Clear filters\").\n\nTokens: `ContrastSize.emptyMark`, `ContrastSize.iconFeature`,\n`ContrastRadius.card`, `ContrastTypography.titleMedium`,\n`ContrastTypography.bodyMedium`.",
+  "summary": "A card for empty, error, offline and no-results screens.",
   "useFor": "a list or page with nothing to show.",
   "dontUseFor": "errors in part of a page (use `ContrastNotice`).",
-  "anatomy": "48dp icon, `title` (what is going on), `message` (why and what to do), one primary action (\"Add item\", \"Retry\", \"Clear filters\").",
-  "tokens": "`ContrastSize.iconXl`, `ContrastTypography.titleLarge`, `ContrastTypography.bodyMedium`, `ContrastSpace.xxxl`.",
+  "anatomy": "a white card at its own height (it never stretches to fill the page) with an icon in a 64dp circle, `title` (what is going on), `message` (why and what to do) and one full-width primary action (\"Add item\", \"Retry\", \"Clear filters\").",
+  "tokens": "`ContrastSize.emptyMark`, `ContrastSize.iconFeature`, `ContrastRadius.card`, `ContrastTypography.titleMedium`, `ContrastTypography.bodyMedium`.",
   "constructors": [
    {
     "name": "ContrastEmptyState",
@@ -1678,13 +2407,13 @@
  "ContrastTooltip": {
   "kind": "class",
   "file": "feedback.dart",
-  "doc": "A short label that explains an icon or control on long-press/hover.\n\nUse for: naming icon-only controls (already built into\n`ContrastIconButton`) and abbreviations. Don't use for: essential\ninformation or instructions (they are hidden on touch devices).\n\nShape: `ContrastRadius.tooltip` — a pill at one line, a rounded\nrectangle when it wraps.\n\nTokens: `ContrastColors.surfaceInverse`, `ContrastRadius.tooltip`,\n`ContrastTypography.bodySmall`.",
+  "doc": "A short label that explains an icon or control on long-press/hover.\n\nUse for: naming icon-only controls (already built into\n`ContrastIconButton`) and abbreviations. Don't use for: essential\ninformation or instructions (they are hidden on touch devices).\n\nSmall corners (`ContrastRadius.tooltip`), at least 24dp tall; it waits\n800ms, so a resting pointer does not pop it over the content.\n\nTokens: `ContrastColors.surfaceInverse`, `ContrastRadius.tooltip`,\n`ContrastTypography.bodySmall`.",
   "summary": "A short label that explains an icon or control on long-press/hover.",
   "useFor": "naming icon-only controls (already built into `ContrastIconButton`) and abbreviations.",
   "dontUseFor": "essential information or instructions (they are hidden on touch devices).",
   "tokens": "`ContrastColors.surfaceInverse`, `ContrastRadius.tooltip`, `ContrastTypography.bodySmall`.",
   "notes": [
-   "Shape: `ContrastRadius.tooltip` — a pill at one line, a rounded rectangle when it wraps."
+   "Small corners (`ContrastRadius.tooltip`), at least 24dp tall; it waits 800ms, so a resting pointer does not pop it over the content."
   ],
   "constructors": [
    {
@@ -1732,15 +2461,15 @@
  "ContrastTextField": {
   "kind": "class",
   "file": "inputs.dart",
-  "doc": "A labelled single- or multi-line text input.\n\nUse for: free text, numbers, email, passwords. Don't use for: picking\nfrom a known list (use `ContrastRadioGroup`, `ContrastChip` or a menu),\ndates (use `ContrastDateField`) or search (use `ContrastSearchField`).\n\nAnatomy: `label` above the field (always visible, never a placeholder\nsubstitute), optional \"(optional)\" marker, a 56dp filled field with\n16dp side padding, optional `prefixIcon` and suffix, then `helper` or\n`error` below.\nStates: idle (neutral fill, no stroke), focused (2dp\n`ContrastColors.borderSelected` ring), error (1dp\n`ContrastColors.status` stroke + alert icon + bold message; 2dp while\nfocused), disabled (disabled label and text), read-only.\n\nThe fill is `ContrastColors.surfaceMuted` on the canvas and on white\nsurfaces, and flips to `ContrastColors.surface` inside a\n`ContrastSurfaceScope` (filled cards, canvas sheets).\n\nTokens: `ContrastRadius.field`, `ContrastStroke.hairline` /\n`ContrastStroke.strong`, `ContrastSize.controlLg`,\n`ContrastTypography.bodyLarge`, `ContrastTypography.titleSmall`.",
+  "doc": "A labelled single- or multi-line text input.\n\nUse for: free text, numbers, email, passwords. Don't use for: picking\nfrom a known list (use `ContrastRadioGroup`, `ContrastChip` or a menu),\ndates (use `ContrastDateField`) or search (use `ContrastSearchField`).\n\nAnatomy: a 56dp field with the `label` inside it, which floats onto the\ntop edge on focus or once there is a value (so it is always visible), an\noptional \"(optional)\" marker,\n16dp side padding, optional `prefixIcon` and suffix, then `helper` or\n`error` below.\nStates: empty (the label reads like a placeholder), filled or focused\n(the label floats onto the top edge and stays readable), focused (2dp\n`ContrastColors.borderSelected` ring), error (1dp\n`ContrastColors.status` stroke + alert icon + bold message; 2dp while\nfocused), disabled (disabled label and text), read-only.\n\nOn the grey canvas the field is white with a hairline; on a card, sheet or\ndialog it takes the neutral fill with no stroke. `ContrastSurfaceScope`\ndecides, so you never pass a flag.\n\nTokens: `ContrastRadius.field`, `ContrastStroke.hairline` /\n`ContrastStroke.strong`, `ContrastSize.controlLg`,\n`ContrastTypography.bodyLarge`, `ContrastTypography.bodySmall`.",
   "summary": "A labelled single- or multi-line text input.",
   "useFor": "free text, numbers, email, passwords.",
   "dontUseFor": "picking from a known list (use `ContrastRadioGroup`, `ContrastChip` or a menu), dates (use `ContrastDateField`) or search (use `ContrastSearchField`).",
-  "anatomy": "`label` above the field (always visible, never a placeholder substitute), optional \"(optional)\" marker, a 56dp filled field with 16dp side padding, optional `prefixIcon` and suffix, then `helper` or `error` below.",
-  "states": "idle (neutral fill, no stroke), focused (2dp `ContrastColors.borderSelected` ring), error (1dp `ContrastColors.status` stroke + alert icon + bold message; 2dp while focused), disabled (disabled label and text), read-only.",
-  "tokens": "`ContrastRadius.field`, `ContrastStroke.hairline` / `ContrastStroke.strong`, `ContrastSize.controlLg`, `ContrastTypography.bodyLarge`, `ContrastTypography.titleSmall`.",
+  "anatomy": "a 56dp field with the `label` inside it, which floats onto the top edge on focus or once there is a value (so it is always visible), an optional \"(optional)\" marker, 16dp side padding, optional `prefixIcon` and suffix, then `helper` or `error` below.",
+  "states": "empty (the label reads like a placeholder), filled or focused (the label floats onto the top edge and stays readable), focused (2dp `ContrastColors.borderSelected` ring), error (1dp `ContrastColors.status` stroke + alert icon + bold message; 2dp while focused), disabled (disabled label and text), read-only.",
+  "tokens": "`ContrastRadius.field`, `ContrastStroke.hairline` / `ContrastStroke.strong`, `ContrastSize.controlLg`, `ContrastTypography.bodyLarge`, `ContrastTypography.bodySmall`.",
   "notes": [
-   "The fill is `ContrastColors.surfaceMuted` on the canvas and on white surfaces, and flips to `ContrastColors.surface` inside a `ContrastSurfaceScope` (filled cards, canvas sheets)."
+   "On the grey canvas the field is white with a hairline; on a card, sheet or dialog it takes the neutral fill with no stroke. `ContrastSurfaceScope` decides, so you never pass a flag."
   ],
   "constructors": [
    {
@@ -1849,6 +2578,26 @@
       "doc": "The keyboard action button."
      },
      {
+      "name": "textDirection",
+      "type": "TextDirection?",
+      "required": false,
+      "doc": "Forces a direction for the value: left-to-right for codes, emails and phone numbers in a right-to-left app."
+     },
+     {
+      "name": "textCapitalization",
+      "type": "TextCapitalization",
+      "required": false,
+      "default": "TextCapitalization.none",
+      "doc": "How the keyboard capitalises (characters for codes)."
+     },
+     {
+      "name": "autocorrect",
+      "type": "bool",
+      "required": false,
+      "default": "true",
+      "doc": "Whether the keyboard autocorrects; off for codes and names."
+     },
+     {
       "name": "autofillHints",
       "type": "Iterable<String>?",
       "required": false,
@@ -1892,12 +2641,12 @@
  "ContrastSearchField": {
   "kind": "class",
   "file": "inputs.dart",
-  "doc": "A search input: the pill form of the filled field — a leading\nmagnifier, the hint, and a clear button once there is text.\n\nUse for: filtering a list or searching a catalogue. Don't use for:\nstructured data entry (use `ContrastTextField`).\n\nStates: empty (hint), typing (clear button; clearing keeps focus and\nthe keyboard), focused (2dp ring following the pill), disabled. Results\nupdate as the user types or on submit — say which in the `hint`\ncontext, never both silently.\n\nTokens: `ContrastColors.surfaceMuted` (flips to\n`ContrastColors.surface` in a `ContrastSurfaceScope`),\n`ContrastRadius.control`, `ContrastSize.controlLg`,\n`ContrastIcons.search`.",
-  "summary": "A search input: the pill form of the filled field — a leading magnifier, the hint, and a clear button once there is text.",
+  "doc": "A search input: a white pill with a hairline — a leading magnifier, the\nhint, and a clear button once there is text.\n\nUse for: filtering a list or searching a catalogue. Don't use for:\nstructured data entry (use `ContrastTextField`).\n\nStates: empty (hint), typing (clear button; clearing keeps focus and\nthe keyboard), focused (2dp ring following the pill), disabled. Results\nupdate as the user types or on submit — say which in the `hint`\ncontext, never both silently.\n\nTokens: `ContrastColors.surface`, `ContrastColors.borderSubtle`,\n`ContrastRadius.control`, `ContrastSize.controlLg`,\n`ContrastIcons.search`.",
+  "summary": "A search input: a white pill with a hairline — a leading magnifier, the hint, and a clear button once there is text.",
   "useFor": "filtering a list or searching a catalogue.",
   "dontUseFor": "structured data entry (use `ContrastTextField`).",
   "states": "empty (hint), typing (clear button; clearing keeps focus and the keyboard), focused (2dp ring following the pill), disabled. Results update as the user types or on submit — say which in the `hint` context, never both silently.",
-  "tokens": "`ContrastColors.surfaceMuted` (flips to `ContrastColors.surface` in a `ContrastSurfaceScope`), `ContrastRadius.control`, `ContrastSize.controlLg`, `ContrastIcons.search`.",
+  "tokens": "`ContrastColors.surface`, `ContrastColors.borderSubtle`, `ContrastRadius.control`, `ContrastSize.controlLg`, `ContrastIcons.search`.",
   "constructors": [
    {
     "name": "ContrastSearchField",
@@ -1959,6 +2708,82 @@
   ],
   "statics": []
  },
+ "ContrastPromoCodeField": {
+  "kind": "class",
+  "file": "inputs.dart",
+  "doc": "A promo code: a field beside an Apply button, or the applied code.\n\nUse for: one discount or gift code at checkout. Don't use for: search or\nany other short text (use `ContrastTextField`).\n\nStates: empty (Apply is disabled), typed, refused (`error` under the\nfield), applied (`applied` with its `appliedSummary` and a remove button,\ndrawn like a choice: the pale fill and the 1.5dp outline, announced).\nCodes read left to right in every language.\n\nTokens: `ContrastSize.controlLg`, `ContrastRadius.field`,\n`ContrastColors.surfaceSelected`, `ContrastStroke.selected`.",
+  "summary": "A promo code: a field beside an Apply button, or the applied code.",
+  "useFor": "one discount or gift code at checkout.",
+  "dontUseFor": "search or any other short text (use `ContrastTextField`).",
+  "states": "empty (Apply is disabled), typed, refused (`error` under the field), applied (`applied` with its `appliedSummary` and a remove button, drawn like a choice: the pale fill and the 1.5dp outline, announced). Codes read left to right in every language.",
+  "tokens": "`ContrastSize.controlLg`, `ContrastRadius.field`, `ContrastColors.surfaceSelected`, `ContrastStroke.selected`.",
+  "constructors": [
+   {
+    "name": "ContrastPromoCodeField",
+    "doc": "A promo code field.",
+    "params": [
+     {
+      "name": "onApply",
+      "type": "ValueChanged<String>",
+      "required": true,
+      "doc": "Called with the trimmed code."
+     },
+     {
+      "name": "applied",
+      "type": "String?",
+      "required": false,
+      "doc": "The code in force, or null to show the field."
+     },
+     {
+      "name": "appliedSummary",
+      "type": "String?",
+      "required": false,
+      "doc": "What the code gives (\"15% off\")."
+     },
+     {
+      "name": "onRemove",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Removes the applied code."
+     },
+     {
+      "name": "error",
+      "type": "String?",
+      "required": false,
+      "doc": "Why the last code was refused."
+     },
+     {
+      "name": "onChanged",
+      "type": "ValueChanged<String>?",
+      "required": false,
+      "doc": "Called as the user types (to clear `error`)."
+     },
+     {
+      "name": "label",
+      "type": "String",
+      "required": false,
+      "default": "'Promo code'",
+      "doc": "The field's label."
+     },
+     {
+      "name": "applyLabel",
+      "type": "String",
+      "required": false,
+      "default": "'Apply'",
+      "doc": "The button's label."
+     },
+     {
+      "name": "removeLabel",
+      "type": "String",
+      "required": false,
+      "default": "'Remove code'",
+      "doc": "Names the remove button."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
  "ContrastTagVariant": {
   "kind": "enum",
   "file": "labels.dart",
@@ -1966,11 +2791,11 @@
   "values": [
    {
     "name": "neutral",
-    "doc": "Muted fill. Neutral metadata (\"Draft\", \"Free shipping\")."
+    "doc": "White with a hairline, so it holds on the canvas and on a sheet alike. Neutral metadata (\"Draft\", \"Free shipping\")."
    },
    {
     "name": "outline",
-    "doc": "Hairline outline. Secondary metadata on busy surfaces."
+    "doc": "White with an ink outline. A label that must not be missed."
    },
    {
     "name": "strong",
@@ -1981,11 +2806,11 @@
  "ContrastBadge": {
   "kind": "class",
   "file": "labels.dart",
-  "doc": "A count or dot on an icon or avatar: \"something new here\".\n\nUse for: unread counts, cart quantity, a new-item dot on a nav icon.\nDon't use for: status of an item (use `ContrastTag`) or long text.\n\nAnatomy: a solid `ContrastColors.selected` pill with `count` (capped at\n`max` as \"99+\"), or an 8dp dot when `count` is null. Screen readers\nhear `semanticLabel` (e.g. \"3 unread messages\").\n\nTokens: `ContrastSize.badge`, `ContrastSize.badgeDot`,\n`ContrastTypography.labelSmall`.",
+  "doc": "A count or dot on an icon or avatar: \"something new here\".\n\nUse for: unread counts, cart quantity, a new-item dot on a nav icon.\nDon't use for: status of an item (use `ContrastTag`) or long text.\n\nAnatomy: a solid `ContrastColors.selected` pill with `count` (capped at\n`max` as \"99+\"), or a 6dp dot when `count` is null. Screen readers\nhear `semanticLabel` (e.g. \"3 unread messages\").\n\nTokens: `ContrastSize.badge`, `ContrastSize.badgeDot`,\n`ContrastTypography.labelSmall`.",
   "summary": "A count or dot on an icon or avatar: \"something new here\".",
   "useFor": "unread counts, cart quantity, a new-item dot on a nav icon.",
   "dontUseFor": "status of an item (use `ContrastTag`) or long text.",
-  "anatomy": "a solid `ContrastColors.selected` pill with `count` (capped at `max` as \"99+\"), or an 8dp dot when `count` is null. Screen readers hear `semanticLabel` (e.g. \"3 unread messages\").",
+  "anatomy": "a solid `ContrastColors.selected` pill with `count` (capped at `max` as \"99+\"), or a 6dp dot when `count` is null. Screen readers hear `semanticLabel` (e.g. \"3 unread messages\").",
   "tokens": "`ContrastSize.badge`, `ContrastSize.badgeDot`, `ContrastTypography.labelSmall`.",
   "constructors": [
    {
@@ -2032,12 +2857,12 @@
  "ContrastTag": {
   "kind": "class",
   "file": "labels.dart",
-  "doc": "A small static label for metadata or status.\n\nUse for: categories, item state (\"Shipped\", \"Overdue\"), attributes.\nDon't use for: actions or filters (use `ContrastChip`) or counts (use\n`ContrastBadge`).\n\nWith a `status`, the tag leads with the status icon, and an error tag\ndraws a 2dp outline — status is never colour.\n\nAnatomy: a pill (`ContrastRadius.control`) with an optional icon and a\none-line label.\n\nTokens: `ContrastRadius.control`, `ContrastTypography.labelSmall`,\n`ContrastSpace.sm` padding.",
+  "doc": "A small static label for metadata or status.\n\nUse for: categories, item state (\"Shipped\", \"Overdue\"), attributes.\nDon't use for: actions or filters (use `ContrastChip`) or counts (use\n`ContrastBadge`).\n\nWith a `status`, the tag leads with the status icon, and an error tag\ndraws a 2dp outline — status is never colour.\n\nAnatomy: a pill (`ContrastRadius.control`), at least 24dp tall, with an\noptional icon or live `dot` and a one-line label.\n\nTokens: `ContrastRadius.control`, `ContrastTypography.labelMedium`,\n`ContrastSize.tag`, `ContrastSpace.md` padding.",
   "summary": "A small static label for metadata or status.",
   "useFor": "categories, item state (\"Shipped\", \"Overdue\"), attributes.",
   "dontUseFor": "actions or filters (use `ContrastChip`) or counts (use `ContrastBadge`).",
-  "anatomy": "a pill (`ContrastRadius.control`) with an optional icon and a one-line label.",
-  "tokens": "`ContrastRadius.control`, `ContrastTypography.labelSmall`, `ContrastSpace.sm` padding.",
+  "anatomy": "a pill (`ContrastRadius.control`), at least 24dp tall, with an optional icon or live `dot` and a one-line label.",
+  "tokens": "`ContrastRadius.control`, `ContrastTypography.labelMedium`, `ContrastSize.tag`, `ContrastSpace.md` padding.",
   "notes": [
    "With a `status`, the tag leads with the status icon, and an error tag draws a 2dp outline — status is never colour."
   ],
@@ -2070,6 +2895,13 @@
       "type": "ContrastIconData?",
       "required": false,
       "doc": "Optional custom icon (ignored when `status` is set)."
+     },
+     {
+      "name": "dot",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "A small dot before the label: happening now."
      }
     ]
    }
@@ -2150,10 +2982,10 @@
  "ContrastChatBubble": {
   "kind": "class",
   "file": "messaging.dart",
-  "doc": "One message in a thread. Mine sit at the end on the inverse fill (white\non black); others sit at the start on the surface, with the author's\nname and avatar in group threads. The corner toward the speaker is\ntight, like a tail; it mirrors in RTL.\n\nUse for: one message in a conversation. Don't use for: system notes\n(use a centred `Text` in secondary ink) or comments (use a list).\n\nTokens: `ContrastColors.surfaceInverse`, `ContrastColors.surface`,\n`ContrastRadius.xl`, `ContrastTypography.bodyMedium`,\n`ContrastTypography.labelSmall`.",
+  "doc": "One message in a thread. Mine sit at the end on the inverse fill (white\non black); others sit at the start on the surface, with the author's\nname and avatar in group threads. The corner toward the speaker is\ntight, like a tail; it mirrors in RTL.\n\nUse for: one message in a conversation. Don't use for: system notes\n(use `ContrastChatNote`) or comments (use a list).\n\nTokens: `ContrastColors.surfaceInverse`, `ContrastColors.surface`,\n`ContrastRadius.xl`, `ContrastTypography.bodyMedium`,\n`ContrastTypography.labelSmall`.",
   "summary": "One message in a thread. Mine sit at the end on the inverse fill (white on black); others sit at the start on the surface, with the author's name and avatar in group threads. The corner toward the speaker is tight, like a tail; it mirrors in RTL.",
   "useFor": "one message in a conversation.",
-  "dontUseFor": "system notes (use a centred `Text` in secondary ink) or comments (use a list).",
+  "dontUseFor": "system notes (use `ContrastChatNote`) or comments (use a list).",
   "tokens": "`ContrastColors.surfaceInverse`, `ContrastColors.surface`, `ContrastRadius.xl`, `ContrastTypography.bodyMedium`, `ContrastTypography.labelSmall`.",
   "constructors": [
    {
@@ -2186,6 +3018,24 @@
       "doc": "The author, shown above the first bubble of someone else's run."
      },
      {
+      "name": "role",
+      "type": "String?",
+      "required": false,
+      "doc": "The author's role (\"Seller\"), after the name."
+     },
+     {
+      "name": "avatar",
+      "type": "ImageProvider?",
+      "required": false,
+      "doc": "The author's photo; initials without one."
+     },
+     {
+      "name": "attachment",
+      "type": "Widget?",
+      "required": false,
+      "doc": "A picture or card above the text."
+     },
+     {
       "name": "status",
       "type": "ContrastMessageStatus?",
       "required": false,
@@ -2206,9 +3056,9 @@
  "ContrastTypingIndicator": {
   "kind": "class",
   "file": "messaging.dart",
-  "doc": "\"Someone is typing\": three dots pulsing in a bubble, still under reduce\nmotion, with an optional label announced as a live region.\n\nTokens: `ContrastColors.surface`, `ContrastSize.pageDot`,\n`ContrastMotion.loop`.",
+  "doc": "\"Someone is typing\": three dots pulsing in a bubble, still under reduce\nmotion, with an optional label announced as a live region.\n\nTokens: `ContrastColors.surface`, `ContrastSize.dot`,\n`ContrastOpacity.pulseRest`,\n`ContrastMotion.loop`.",
   "summary": "\"Someone is typing\": three dots pulsing in a bubble, still under reduce motion, with an optional label announced as a live region.",
-  "tokens": "`ContrastColors.surface`, `ContrastSize.pageDot`, `ContrastMotion.loop`.",
+  "tokens": "`ContrastColors.surface`, `ContrastSize.dot`, `ContrastOpacity.pulseRest`, `ContrastMotion.loop`.",
   "constructors": [
    {
     "name": "ContrastTypingIndicator",
@@ -2228,11 +3078,14 @@
  "ContrastChatComposer": {
   "kind": "class",
   "file": "messaging.dart",
-  "doc": "The message composer: an optional attach button, a filled pill field\nthat grows to `maxLines`, and a solid circular send button that is\nenabled only when there is text. Send mirrors in RTL.\n\nUse for: the bottom of a conversation. Don't use for: forms (use\n`ContrastTextField`) or search (use `ContrastSearchField`).\n\nTokens: `ContrastColors.surfaceMuted`, `ContrastRadius.xxxl`,\n`ContrastSize.controlLg`, `ContrastIcons.send`.",
-  "summary": "The message composer: an optional attach button, a filled pill field that grows to `maxLines`, and a solid circular send button that is enabled only when there is text. Send mirrors in RTL.",
+  "doc": "The message composer: one white rounded body, 28dp at its corners, with an\noptional attach button inside its start, a field that grows to `maxLines`\nand a round send button inside its end, solid once there is text. Send\nmirrors in RTL. While a reply is being written, Stop takes its place.\n\nSet `docked` to put it at the foot of a thread: a frosted strip the\nmessages scroll under, with the safe area below.\n\nUse for: the bottom of a conversation. Don't use for: forms (use\n`ContrastTextField`) or search (use `ContrastSearchField`).\n\nTokens: `ContrastColors.surface`, `ContrastRadius.xxxl`,\n`ContrastSize.iconButton`, `ContrastOpacity.frosted`,\n`ContrastIcons.send`.",
+  "summary": "The message composer: one white rounded body, 28dp at its corners, with an optional attach button inside its start, a field that grows to `maxLines` and a round send button inside its end, solid once there is text. Send mirrors in RTL. While a reply is being written, Stop takes its place.",
   "useFor": "the bottom of a conversation.",
   "dontUseFor": "forms (use `ContrastTextField`) or search (use `ContrastSearchField`).",
-  "tokens": "`ContrastColors.surfaceMuted`, `ContrastRadius.xxxl`, `ContrastSize.controlLg`, `ContrastIcons.send`.",
+  "tokens": "`ContrastColors.surface`, `ContrastRadius.xxxl`, `ContrastSize.iconButton`, `ContrastOpacity.frosted`, `ContrastIcons.send`.",
+  "notes": [
+   "Set `docked` to put it at the foot of a thread: a frosted strip the messages scroll under, with the safe area below."
+  ],
   "constructors": [
    {
     "name": "ContrastChatComposer",
@@ -2267,8 +3120,171 @@
       "name": "maxLines",
       "type": "int",
       "required": false,
-      "default": "5",
+      "default": "4",
       "doc": "How tall the field grows before it scrolls."
+     },
+     {
+      "name": "onStop",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Stops a reply that is being written. While set, it replaces send."
+     },
+     {
+      "name": "docked",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "Draws the frosted strip around the composer."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastChatNote": {
+  "kind": "class",
+  "file": "messaging.dart",
+  "doc": "A centred note in a thread: a date, \"Alex joined\", a system message.\n\nUse for: what happened in a conversation that nobody said. Don't use for:\nmessages (use `ContrastChatBubble`) or warnings (use `ContrastNotice`).\n\nTokens: `ContrastColors.surface`, `ContrastColors.borderSubtle`,\n`ContrastTypography.bodySmall`, `ContrastRadius.control`.",
+  "summary": "A centred note in a thread: a date, \"Alex joined\", a system message.",
+  "useFor": "what happened in a conversation that nobody said.",
+  "dontUseFor": "messages (use `ContrastChatBubble`) or warnings (use `ContrastNotice`).",
+  "tokens": "`ContrastColors.surface`, `ContrastColors.borderSubtle`, `ContrastTypography.bodySmall`, `ContrastRadius.control`.",
+  "constructors": [
+   {
+    "name": "ContrastChatNote",
+    "doc": "A note reading `text`.",
+    "params": [
+     {
+      "name": "text",
+      "type": "String",
+      "required": true,
+      "doc": "The note, in a few words."
+     },
+     {
+      "name": "icon",
+      "type": "ContrastIconData?",
+      "required": false,
+      "doc": "An optional leading icon."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastQuickReplies": {
+  "kind": "class",
+  "file": "messaging.dart",
+  "doc": "Ready answers above the composer: one tap sends one.\n\nUse for: 2–6 short replies the user is likely to type. Don't use for:\nfilters (use `ContrastChip`) or navigation.\n\nAnatomy: white 48dp pills with a hairline in one row that scrolls\nsideways, or in wrapping rows with `wrap`.\n\nTokens: `ContrastSize.minTouch`, `ContrastColors.borderSubtle`,\n`ContrastTypography.labelLarge`, `ContrastSpace.sm`.",
+  "summary": "Ready answers above the composer: one tap sends one.",
+  "useFor": "2–6 short replies the user is likely to type.",
+  "dontUseFor": "filters (use `ContrastChip`) or navigation.",
+  "anatomy": "white 48dp pills with a hairline in one row that scrolls sideways, or in wrapping rows with `wrap`.",
+  "tokens": "`ContrastSize.minTouch`, `ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`, `ContrastSpace.sm`.",
+  "constructors": [
+   {
+    "name": "ContrastQuickReplies",
+    "doc": "One pill per option.",
+    "params": [
+     {
+      "name": "options",
+      "type": "List<String>",
+      "required": true,
+      "doc": "The replies, most likely first."
+     },
+     {
+      "name": "onSelected",
+      "type": "ValueChanged<String>",
+      "required": true,
+      "doc": "Called with the tapped reply."
+     },
+     {
+      "name": "wrap",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "Wraps into rows instead of scrolling."
+     },
+     {
+      "name": "padding",
+      "type": "EdgeInsets",
+      "required": false,
+      "default": "const EdgeInsets.symmetric(horizontal: ContrastSpace.lg)",
+      "doc": "The space at the sides; the row scrolls under it."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastConversationTile": {
+  "kind": "class",
+  "file": "messaging.dart",
+  "doc": "A conversation in an inbox: who, the last message, when, and how many are\nunread.\n\nUse for: a list of threads. Don't use for: other lists (use\n`ContrastListTile`).\n\nStates: read (quiet preview), `unread` (ink preview and time, a solid\ncount), `muted` (a bell), focused, pressed.\n\nTokens: `ContrastSize.avatarLg`, `ContrastTypography.labelLarge`,\n`ContrastTypography.bodySmall`, `ContrastSpace.md`.",
+  "summary": "A conversation in an inbox: who, the last message, when, and how many are unread.",
+  "useFor": "a list of threads.",
+  "dontUseFor": "other lists (use `ContrastListTile`).",
+  "states": "read (quiet preview), `unread` (ink preview and time, a solid count), `muted` (a bell), focused, pressed.",
+  "tokens": "`ContrastSize.avatarLg`, `ContrastTypography.labelLarge`, `ContrastTypography.bodySmall`, `ContrastSpace.md`.",
+  "constructors": [
+   {
+    "name": "ContrastConversationTile",
+    "doc": "A thread with `title`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The person or group."
+     },
+     {
+      "name": "preview",
+      "type": "String",
+      "required": true,
+      "doc": "The last message, on one line."
+     },
+     {
+      "name": "time",
+      "type": "String",
+      "required": true,
+      "doc": "When it arrived, already formatted."
+     },
+     {
+      "name": "onTap",
+      "type": "VoidCallback",
+      "required": true,
+      "doc": "Opens the thread."
+     },
+     {
+      "name": "image",
+      "type": "ImageProvider?",
+      "required": false,
+      "doc": "A photo; initials without one."
+     },
+     {
+      "name": "icon",
+      "type": "ContrastIconData?",
+      "required": false,
+      "doc": "A glyph in place of a person (a channel, an order)."
+     },
+     {
+      "name": "unread",
+      "type": "int",
+      "required": false,
+      "default": "0",
+      "doc": "How many messages are unread."
+     },
+     {
+      "name": "tag",
+      "type": "String?",
+      "required": false,
+      "doc": "A short label before the preview (\"Order\")."
+     },
+     {
+      "name": "muted",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "Whether its notifications are off."
      }
     ]
    }
@@ -2286,20 +3302,38 @@
    },
    {
     "name": "docked",
-    "doc": "A full-width bar docked to the bottom edge with a hairline on top. For dense, tool-like apps, or screens whose content must never run under the navigation (full-bleed maps, editors with bottom toolbars)."
+    "doc": "A full-width ink bar docked to the bottom edge, every label shown. For dense, tool-like apps, or screens whose content must never run under the navigation (full-bleed maps, editors with bottom toolbars)."
+   }
+  ]
+ },
+ "ContrastActionBarStyle": {
+  "kind": "enum",
+  "file": "navigation.dart",
+  "doc": "How `ContrastActionBar` shows its action.",
+  "values": [
+   {
+    "name": "arrow",
+    "doc": "A round white button with a forward arrow; the label is its name."
+   },
+   {
+    "name": "label",
+    "doc": "A white pill with the label on it."
+   },
+   {
+    "name": "full",
+    "doc": "The whole bar is the button: one centred label, no price."
    }
   ]
  },
  "ContrastTabBar": {
   "kind": "class",
   "file": "navigation.dart",
-  "doc": "A row of tabs that switch between sibling views of the same content.\n\nUse for: 2–6 peer views on one page (Overview / Reviews / Specs). Don't\nuse for: top-level app sections (use `ContrastBottomNav` or\n`ContrastNavigationRail`) or a mode switch inside a card (use\n`ContrastSegmentedControl`).\n\nAnatomy: labels on the page background; a solid `ContrastColors.selected`\npill slides behind the selected label (no underline, no track — a track\nwould read as a segmented control and clips awkwardly when tabs\nscroll). States: unselected (`ContrastColors.textSecondary`, medium\nweight), selected (`ContrastColors.onSelected` on the pill, bold),\nfocused, pressed (pill-shaped ink). Needs a `TabController` (or a\n`DefaultTabController` above).\n\nTokens: `ContrastRadius.control`, `ContrastColors.selected`,\n`ContrastTypography.labelLarge`, `ContrastSize.controlMd`.",
+  "doc": "A row of tabs that switch between sibling views of the same content.\n\nUse for: 2–6 peer views on one page (Overview / Reviews / Specs). Don't\nuse for: top-level app sections (use `ContrastBottomNav` or\n`ContrastNavigationRail`) or a mode switch inside a card (use\n`ContrastSegmentedControl`).\n\nAnatomy: labels on the page background; a 32dp pill, drawn like a chosen\nchip (`ContrastColors.surfaceSelected` with a 1.5dp ink outline), slides\nbehind the selected label (no underline, no track — a track would read as\na segmented control and clips awkwardly when tabs scroll). Labels keep\ntheir weight either way. Needs a `TabController` (or a\n`DefaultTabController` above).\n\nTokens: `ContrastRadius.control`, `ContrastColors.surfaceSelected`,\n`ContrastStroke.selected`, `ContrastTypography.labelLarge`,\n`ContrastSize.chip`.",
   "summary": "A row of tabs that switch between sibling views of the same content.",
   "useFor": "2–6 peer views on one page (Overview / Reviews / Specs).",
   "dontUseFor": "top-level app sections (use `ContrastBottomNav` or `ContrastNavigationRail`) or a mode switch inside a card (use `ContrastSegmentedControl`).",
-  "anatomy": "labels on the page background; a solid `ContrastColors.selected` pill slides behind the selected label (no underline, no track — a track would read as a segmented control and clips awkwardly when tabs scroll).",
-  "states": "unselected (`ContrastColors.textSecondary`, medium weight), selected (`ContrastColors.onSelected` on the pill, bold), focused, pressed (pill-shaped ink). Needs a `TabController` (or a `DefaultTabController` above).",
-  "tokens": "`ContrastRadius.control`, `ContrastColors.selected`, `ContrastTypography.labelLarge`, `ContrastSize.controlMd`.",
+  "anatomy": "labels on the page background; a 32dp pill, drawn like a chosen chip (`ContrastColors.surfaceSelected` with a 1.5dp ink outline), slides behind the selected label (no underline, no track — a track would read as a segmented control and clips awkwardly when tabs scroll). Labels keep their weight either way. Needs a `TabController` (or a `DefaultTabController` above).",
+  "tokens": "`ContrastRadius.control`, `ContrastColors.surfaceSelected`, `ContrastStroke.selected`, `ContrastTypography.labelLarge`, `ContrastSize.chip`.",
   "constructors": [
    {
     "name": "ContrastTabBar",
@@ -2338,14 +3372,14 @@
  "ContrastTopBar": {
   "kind": "class",
   "file": "navigation.dart",
-  "doc": "The top app bar. Two forms:\n\n* **Title** (the default constructor) — back on the start edge (mirrors\n  in RTL), the `title` on the start side, up to two actions on the end\n  edge.\n* **Home** (`ContrastTopBar.home`) — search on the start edge, the\n  product mark or name centred, menu on the end edge.\n\nUse for: the top of every page. Don't use for: in-content headings (use\n`ContrastSectionHeader`). For a header that frosts when content scrolls\nunder it, use `ContrastSliverHeader`.\n\nAnatomy: a 64dp bar; back and actions are 40dp\n`ContrastIconButtonVariant.surface` discs in 48dp targets, aligned so\nthe disc edge sits on the 16dp content edge; the title is title-large\nemphasized, one line with an ellipsis. The bar runs under the status\nbar in the canvas colour; an optional `bottom` (tabs) sits under it.\n\nTokens: `ContrastSize.topBar`, `ContrastSize.iconButton`,\n`ContrastSize.minTouch`, `ContrastTypography.titleLarge`,\n`ContrastColors.canvas`.",
+  "doc": "The top app bar. Two forms:\n\n* **Title** (the default constructor) — back on the start edge (mirrors\n  in RTL), the `title` on the start side, up to two actions on the end\n  edge.\n* **Home** (`ContrastTopBar.home`) — menu on the start edge, the product\n  mark or name centred, search on the end edge.\n\nUse for: the top of every page. Don't use for: in-content headings (use\n`ContrastSectionHeader`). For a header that frosts when content scrolls\nunder it, use `ContrastSliverHeader`.\n\nAnatomy: a 64dp bar; back and actions are 40dp\n`ContrastIconButtonVariant.surface` discs in 48dp targets, aligned so\nthe disc edge sits on the 16dp content edge; the title is title-large\nemphasized, one line with an ellipsis. The bar runs under the status\nbar in the canvas colour; an optional `bottom` (tabs) sits under it.\n\nTokens: `ContrastSize.topBar`, `ContrastSize.iconButton`,\n`ContrastSize.minTouch`, `ContrastTypography.titleLarge`,\n`ContrastColors.canvas`.",
   "summary": "The top app bar. Two forms:",
   "useFor": "the top of every page.",
   "dontUseFor": "in-content headings (use `ContrastSectionHeader`). For a header that frosts when content scrolls under it, use `ContrastSliverHeader`.",
   "anatomy": "a 64dp bar; back and actions are 40dp `ContrastIconButtonVariant.surface` discs in 48dp targets, aligned so the disc edge sits on the 16dp content edge; the title is title-large emphasized, one line with an ellipsis. The bar runs under the status bar in the canvas colour; an optional `bottom` (tabs) sits under it.",
   "tokens": "`ContrastSize.topBar`, `ContrastSize.iconButton`, `ContrastSize.minTouch`, `ContrastTypography.titleLarge`, `ContrastColors.canvas`.",
   "notes": [
-   "* **Title** (the default constructor) — back on the start edge (mirrors\n  in RTL), the `title` on the start side, up to two actions on the end\n  edge.\n* **Home** (`ContrastTopBar.home`) — search on the start edge, the\n  product mark or name centred, menu on the end edge."
+   "* **Title** (the default constructor) — back on the start edge (mirrors\n  in RTL), the `title` on the start side, up to two actions on the end\n  edge.\n* **Home** (`ContrastTopBar.home`) — menu on the start edge, the product\n  mark or name centred, search on the end edge."
   ],
   "constructors": [
    {
@@ -2400,7 +3434,7 @@
    },
    {
     "name": "ContrastTopBar.home",
-    "doc": "The home form: search · centred `mark` (or `title`) · menu.",
+    "doc": "The home form: menu (and `beside`) · centred `mark` (or `title`) · search.",
     "params": [
      {
       "name": "onSearch",
@@ -2427,6 +3461,12 @@
       "doc": "The page title (title form), or the product name when no `mark` is given (home form)."
      },
      {
+      "name": "beside",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Home form: one more button next to the menu."
+     },
+     {
       "name": "bottom",
       "type": "PreferredSizeWidget?",
       "required": false,
@@ -2446,11 +3486,11 @@
  "ContrastSliverHeader": {
   "kind": "class",
   "file": "navigation.dart",
-  "doc": "A pinned header for a `CustomScrollView` that is solid at rest and turns\nfrosted — the canvas at 90% over a blur, with a hairline under it —\nonce content scrolls under it. With `revealTitle`, the title appears\nonly then (use it when the page starts with its own large heading).\n\nUse for: long scrolling pages whose header should stay reachable. Don't\nuse for: short pages (use `ContrastTopBar` in a `Scaffold`).\n\nPut it first in `slivers`; it includes the status bar inset.\n\nTokens: `ContrastSize.topBar`, `ContrastColors.canvas`,\n`ContrastColors.borderSubtle`, `ContrastMotion.normal`.",
-  "summary": "A pinned header for a `CustomScrollView` that is solid at rest and turns frosted — the canvas at 90% over a blur, with a hairline under it — once content scrolls under it. With `revealTitle`, the title appears only then (use it when the page starts with its own large heading).",
+  "doc": "A pinned header for a `CustomScrollView` that is solid at rest and turns\nfrosted — the canvas at 85% over a blur — once content scrolls under it. With `revealTitle`, the title appears\nonly then (use it when the page starts with its own large heading).\n\nUse for: long scrolling pages whose header should stay reachable. Don't\nuse for: short pages (use `ContrastTopBar` in a `Scaffold`).\n\nPut it first in `slivers`; it includes the status bar inset.\n\nTokens: `ContrastSize.topBar`, `ContrastColors.canvas`,\n`ContrastOpacity.frosted`, `ContrastMotion.normal`.",
+  "summary": "A pinned header for a `CustomScrollView` that is solid at rest and turns frosted — the canvas at 85% over a blur — once content scrolls under it. With `revealTitle`, the title appears only then (use it when the page starts with its own large heading).",
   "useFor": "long scrolling pages whose header should stay reachable.",
   "dontUseFor": "short pages (use `ContrastTopBar` in a `Scaffold`).",
-  "tokens": "`ContrastSize.topBar`, `ContrastColors.canvas`, `ContrastColors.borderSubtle`, `ContrastMotion.normal`.",
+  "tokens": "`ContrastSize.topBar`, `ContrastColors.canvas`, `ContrastOpacity.frosted`, `ContrastMotion.normal`.",
   "notes": [
    "Put it first in `slivers`; it includes the status bar inset."
   ],
@@ -2544,31 +3584,31 @@
  "ContrastBottomNav": {
   "kind": "class",
   "file": "navigation.dart",
-  "doc": "The bottom navigation for 3–5 top-level sections on phones.\n\nUse for: switching between top-level app sections. Don't use for: steps\nin a flow, filters or actions. Switch to `ContrastNavigationRail` at\n`ContrastSize.railBreakpoint` and wider.\n\n`ContrastNavStyle.island` (default): a 64dp pill of\n`ContrastColors.surface` floating 16dp from the screen edges and above\nthe bottom safe area, with the floating shadow (light) or outline\n(dark) — the one place a shadow is allowed. Put it in\n`Scaffold(bottomNavigationBar:)` with `extendBody: true`: the scaffold\nthen adds the island's height to the body's bottom padding, so lists\nscroll under it and their last item still clears it.\n`ContrastNavStyle.docked`: a 72dp bar with a hairline on top.\n\nStates: unselected (secondary label), selected (white icon on a solid\nblack pill, bold label), focused (ring), pressed, badge. Every\ndestination is at least 48 × 48dp. Labels scale with text size up to\n1.5× and stay on one line.\n\nTokens: `ContrastSize.navIsland`, `ContrastSize.bottomNav`,\n`ContrastColors.selected`, `ContrastRadius.control`,\n`ContrastElevation.floatingShadow`, `ContrastTypography.labelMedium`.",
+  "doc": "The bottom navigation for 3–5 top-level sections on phones.\n\nUse for: switching between top-level app sections. Don't use for: steps\nin a flow, filters or actions. Switch to `ContrastNavigationRail` at\n`ContrastSize.railBreakpoint` and wider.\n\n`ContrastNavStyle.island` (default): a 72dp frosted ink pill that floats\nabove the bottom safe area and hugs its tabs, centred. The current tab is\na white pill with its icon over a bold label; it slides to the next tab\n(instant under reduce motion). The other tabs show their icon only, and\nalways say their name to screen readers and on long press. Put it in\n`Scaffold(bottomNavigationBar:)` with `extendBody: true`: the scaffold\nthen adds the island's height to the body's bottom padding, so lists\nscroll under it and their last item still clears it.\n`ContrastNavStyle.docked`: an 80dp ink bar with the same white pill and\nevery label shown.\n\nStates: resting, current, focused (ring), pressed, badge (a ringed count,\n\"9+\" above 9, read after the label). Every destination is at least\n48 × 48dp. The label scales with the text size as far as the pill allows.\n\nTokens: `ContrastSize.navIsland`, `ContrastSize.navIslandInset`,\n`ContrastSize.navIslandTab`, `ContrastSize.bottomNav`,\n`ContrastColors.surfaceInverse`, `ContrastColors.onSurfaceInverse`,\n`ContrastOpacity.frosted`, `ContrastTypography.labelMedium`,\n`ContrastMotion.slow`.",
   "summary": "The bottom navigation for 3–5 top-level sections on phones.",
   "useFor": "switching between top-level app sections.",
   "dontUseFor": "steps in a flow, filters or actions. Switch to `ContrastNavigationRail` at `ContrastSize.railBreakpoint` and wider.",
-  "states": "unselected (secondary label), selected (white icon on a solid black pill, bold label), focused (ring), pressed, badge. Every destination is at least 48 × 48dp. Labels scale with text size up to 1.5× and stay on one line.",
-  "tokens": "`ContrastSize.navIsland`, `ContrastSize.bottomNav`, `ContrastColors.selected`, `ContrastRadius.control`, `ContrastElevation.floatingShadow`, `ContrastTypography.labelMedium`.",
+  "states": "resting, current, focused (ring), pressed, badge (a ringed count, \"9+\" above 9, read after the label). Every destination is at least 48 × 48dp. The label scales with the text size as far as the pill allows.",
+  "tokens": "`ContrastSize.navIsland`, `ContrastSize.navIslandInset`, `ContrastSize.navIslandTab`, `ContrastSize.bottomNav`, `ContrastColors.surfaceInverse`, `ContrastColors.onSurfaceInverse`, `ContrastOpacity.frosted`, `ContrastTypography.labelMedium`, `ContrastMotion.slow`.",
   "notes": [
-   "`ContrastNavStyle.island` (default): a 64dp pill of `ContrastColors.surface` floating 16dp from the screen edges and above the bottom safe area, with the floating shadow (light) or outline (dark) — the one place a shadow is allowed. Put it in `Scaffold(bottomNavigationBar:)` with `extendBody: true`: the scaffold then adds the island's height to the body's bottom padding, so lists scroll under it and their last item still clears it. `ContrastNavStyle.docked`: a 72dp bar with a hairline on top."
+   "`ContrastNavStyle.island` (default): a 72dp frosted ink pill that floats above the bottom safe area and hugs its tabs, centred. The current tab is a white pill with its icon over a bold label; it slides to the next tab (instant under reduce motion). The other tabs show their icon only, and always say their name to screen readers and on long press. Put it in `Scaffold(bottomNavigationBar:)` with `extendBody: true`: the scaffold then adds the island's height to the body's bottom padding, so lists scroll under it and their last item still clears it. `ContrastNavStyle.docked`: an 80dp ink bar with the same white pill and every label shown."
   ],
   "constructors": [
    {
     "name": "ContrastBottomNav",
-    "doc": "A bottom navigation over `destinations`.",
+    "doc": "Navigation over `destinations` with `selectedIndex` active.",
     "params": [
      {
       "name": "destinations",
       "type": "List<ContrastDestination>",
       "required": true,
-      "doc": "The 3–5 destinations."
+      "doc": "The sections (3–5)."
      },
      {
       "name": "selectedIndex",
       "type": "int",
       "required": true,
-      "doc": "The selected index."
+      "doc": "The active section."
      },
      {
       "name": "onSelected",
@@ -2581,7 +3621,7 @@
       "type": "ContrastNavStyle",
       "required": false,
       "default": "ContrastNavStyle.island",
-      "doc": "Island (default) or docked."
+      "doc": "The shape: the floating island (default) or the docked bar."
      }
     ]
    }
@@ -2590,7 +3630,7 @@
    {
     "name": "ContrastBottomNav.islandExtent",
     "returns": "double",
-    "doc": "The space the island takes above the bottom edge in `context`: its height, its 16dp lift and the bottom safe area. Use it as bottom padding for content that is not scrolled by a `Scaffold` body.",
+    "doc": "How much space the island takes at the bottom of the screen, safe area included. `Scaffold(extendBody: true)` reports it for you; use this only for content outside a scaffold body (a floating button, a sheet over a map).",
     "params": []
    }
   ]
@@ -2765,12 +3805,12 @@
  "ContrastStepIndicator": {
   "kind": "class",
   "file": "navigation.dart",
-  "doc": "Progress through a multi-step flow: pill segments plus\n\"Step x of y · Name\".\n\nUse for: linear flows of 3–6 steps (checkout, onboarding, sign-up).\nDon't use for: loading progress (use `ContrastProgressBar`) or\nnavigation between sections (use `ContrastTabBar`).\n\nAnatomy: one pill segment per step — done and current are solid\n`ContrastColors.selected`, upcoming are `ContrastColors.borderSubtle`;\nthe current step's name is written out, so position is never conveyed\nby fill alone.\n\nTokens: `ContrastStroke.bar`, `ContrastRadius.control`,\n`ContrastColors.selected`, `ContrastTypography.labelMedium`.",
-  "summary": "Progress through a multi-step flow: pill segments plus \"Step x of y · Name\".",
+  "doc": "Progress through a multi-step flow: \"Step x of y · Name\" over a row of\nsegments.\n\nUse for: linear flows of 3–6 steps (checkout, onboarding, sign-up).\nDon't use for: loading progress (use `ContrastProgressBar`) or\nnavigation between sections (use `ContrastTabBar`).\n\nAnatomy: one 4dp segment per step — done and current are solid\n`ContrastColors.selected`, upcoming are `ContrastColors.borderSubtle`;\nthe current step's name is written out, so position is never conveyed\nby fill alone.\n\nTokens: `ContrastSize.progressTrack`, `ContrastRadius.sm`,\n`ContrastColors.selected`, `ContrastTypography.labelMedium`.",
+  "summary": "Progress through a multi-step flow: \"Step x of y · Name\" over a row of segments.",
   "useFor": "linear flows of 3–6 steps (checkout, onboarding, sign-up).",
   "dontUseFor": "loading progress (use `ContrastProgressBar`) or navigation between sections (use `ContrastTabBar`).",
-  "anatomy": "one pill segment per step — done and current are solid `ContrastColors.selected`, upcoming are `ContrastColors.borderSubtle`; the current step's name is written out, so position is never conveyed by fill alone.",
-  "tokens": "`ContrastStroke.bar`, `ContrastRadius.control`, `ContrastColors.selected`, `ContrastTypography.labelMedium`.",
+  "anatomy": "one 4dp segment per step — done and current are solid `ContrastColors.selected`, upcoming are `ContrastColors.borderSubtle`; the current step's name is written out, so position is never conveyed by fill alone.",
+  "tokens": "`ContrastSize.progressTrack`, `ContrastRadius.sm`, `ContrastColors.selected`, `ContrastTypography.labelMedium`.",
   "constructors": [
    {
     "name": "ContrastStepIndicator",
@@ -2793,11 +3833,111 @@
   ],
   "statics": []
  },
+ "ContrastActionBar": {
+  "kind": "class",
+  "file": "navigation.dart",
+  "doc": "A floating ink pill with a price and the one action of a detail page.\n\nUse for: buying or booking from a product or detail page, and the last\nstep of a checkout (`ContrastActionBarStyle.full`). Don't use for: pages\nwith a navigation island (one floating bar per screen) or a form with a\nsecond action (use `ContrastActionFooter`).\n\nAnatomy: a 64dp frosted pill, 16dp from the edges and above the safe\narea: the `price` bold with its `unit` and a struck `original`, then the\naction. The whole bar takes the tap, not only the button at its end. With\na `quantity`, a stepper takes the action's place and only the stepper\nresponds. States: enabled, disabled (null `onAction`), `loading`,\n`quiet` (outlined, for undoing what the bar did), focused, pressed. The\nprice shrinks rather than overflows at large text sizes.\n\nPut it in `Scaffold(bottomNavigationBar:)` with `extendBody: true`, or\nuse `ContrastListPage` and `ContrastDetailPage`, which place it.\n\nTokens: `ContrastSize.actionBar`, `ContrastSize.barPill`,\n`ContrastColors.surfaceInverse`, `ContrastColors.onSurfaceInverse`,\n`ContrastOpacity.frosted`, `ContrastTypography.titleLarge`.",
+  "summary": "A floating ink pill with a price and the one action of a detail page.",
+  "useFor": "buying or booking from a product or detail page, and the last step of a checkout (`ContrastActionBarStyle.full`).",
+  "dontUseFor": "pages with a navigation island (one floating bar per screen) or a form with a second action (use `ContrastActionFooter`).",
+  "anatomy": "a 64dp frosted pill, 16dp from the edges and above the safe area: the `price` bold with its `unit` and a struck `original`, then the action. The whole bar takes the tap, not only the button at its end. With a `quantity`, a stepper takes the action's place and only the stepper responds.",
+  "states": "enabled, disabled (null `onAction`), `loading`, `quiet` (outlined, for undoing what the bar did), focused, pressed. The price shrinks rather than overflows at large text sizes.",
+  "tokens": "`ContrastSize.actionBar`, `ContrastSize.barPill`, `ContrastColors.surfaceInverse`, `ContrastColors.onSurfaceInverse`, `ContrastOpacity.frosted`, `ContrastTypography.titleLarge`.",
+  "notes": [
+   "Put it in `Scaffold(bottomNavigationBar:)` with `extendBody: true`, or use `ContrastListPage` and `ContrastDetailPage`, which place it."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastActionBar",
+    "doc": "A bar that runs `onAction`.",
+    "params": [
+     {
+      "name": "actionLabel",
+      "type": "String",
+      "required": true,
+      "doc": "The action, as a verb: shown on a pill or the full bar, and always read by screen readers."
+     },
+     {
+      "name": "onAction",
+      "type": "VoidCallback?",
+      "required": true,
+      "doc": "Runs the action. Null disables it."
+     },
+     {
+      "name": "price",
+      "type": "String?",
+      "required": false,
+      "doc": "The price, already formatted."
+     },
+     {
+      "name": "unit",
+      "type": "String?",
+      "required": false,
+      "doc": "What the price is for (\"/ night\")."
+     },
+     {
+      "name": "original",
+      "type": "String?",
+      "required": false,
+      "doc": "The struck price before a discount."
+     },
+     {
+      "name": "style",
+      "type": "ContrastActionBarStyle",
+      "required": false,
+      "default": "ContrastActionBarStyle.arrow",
+      "doc": "How the action is shown."
+     },
+     {
+      "name": "loading",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "Shows a spinner and ignores taps."
+     },
+     {
+      "name": "quiet",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "The outlined form, for undoing what the bar did (Remove)."
+     },
+     {
+      "name": "quantity",
+      "type": "int?",
+      "required": false,
+      "doc": "How many are in the basket; shows a stepper instead of the action."
+     },
+     {
+      "name": "onQuantity",
+      "type": "ValueChanged<int>?",
+      "required": false,
+      "doc": "Called with the new quantity; 0 removes it."
+     },
+     {
+      "name": "maxQuantity",
+      "type": "int",
+      "required": false,
+      "default": "9",
+      "doc": "The most the stepper allows."
+     }
+    ]
+   }
+  ],
+  "statics": [
+   {
+    "name": "ContrastActionBar.extent",
+    "returns": "double",
+    "doc": "How much the bar covers at the bottom of the page, safe area included.",
+    "params": []
+   }
+  ]
+ },
  "ContrastStars": {
   "kind": "class",
   "file": "reviews.dart",
-  "doc": "Five read-only stars for one score: solid ink up to the score, solid\ngrey after it (no outlines — an outline star reads as a favourite to\ntap). Fractions round down: 4.6 shows four stars.\n\nUse for: the stars of one review or an average. Don't use for: input\n(use `ContrastRatingInput`).\n\nTokens: `ContrastColors.textPrimary`, `ContrastColors.borderStrong`,\n`ContrastSize.iconXs`.",
-  "summary": "Five read-only stars for one score: solid ink up to the score, solid grey after it (no outlines — an outline star reads as a favourite to tap). Fractions round down: 4.6 shows four stars.",
+  "doc": "Five read-only stars for one score: solid ink up to the score, solid\ngrey after it (no outlines — an outline star reads as a favourite to\ntap). Fractions round to the nearest half: 4.6 shows four and a half.\n\nUse for: the stars of one review or an average. Don't use for: input\n(use `ContrastRatingInput`).\n\nTokens: `ContrastColors.textPrimary`, `ContrastColors.borderStrong`,\n`ContrastSize.iconXs`.",
+  "summary": "Five read-only stars for one score: solid ink up to the score, solid grey after it (no outlines — an outline star reads as a favourite to tap). Fractions round to the nearest half: 4.6 shows four and a half.",
   "useFor": "the stars of one review or an average.",
   "dontUseFor": "input (use `ContrastRatingInput`).",
   "tokens": "`ContrastColors.textPrimary`, `ContrastColors.borderStrong`, `ContrastSize.iconXs`.",
@@ -2827,11 +3967,11 @@
  "ContrastRating": {
   "kind": "class",
   "file": "reviews.dart",
-  "doc": "The small rating meta for cards and rows: a solid star, the average and\nthe review count (\"★ 4.6 (1,204)\").\n\nUse for: a rating beside a title or price. Don't use for: the stars of\none review (use `ContrastStars`).\n\nTokens: `ContrastSize.iconXs`, `ContrastTypography.bodyMedium`,\n`ContrastTypography.bodySmall`.",
+  "doc": "The small rating meta for cards and rows: a solid star, the average and\nthe review count (\"★ 4.6 (1,204)\").\n\nUse for: a rating beside a title or price. Don't use for: the stars of\none review (use `ContrastStars`).\n\nTokens: `ContrastSize.iconSm`, `ContrastTypography.bodyMedium`,\n`ContrastTypography.bodySmall`.",
   "summary": "The small rating meta for cards and rows: a solid star, the average and the review count (\"★ 4.6 (1,204)\").",
   "useFor": "a rating beside a title or price.",
   "dontUseFor": "the stars of one review (use `ContrastStars`).",
-  "tokens": "`ContrastSize.iconXs`, `ContrastTypography.bodyMedium`, `ContrastTypography.bodySmall`.",
+  "tokens": "`ContrastSize.iconSm`, `ContrastTypography.bodyMedium`, `ContrastTypography.bodySmall`.",
   "constructors": [
    {
     "name": "ContrastRating",
@@ -2857,11 +3997,11 @@
  "ContrastRatingSummary": {
   "kind": "class",
   "file": "reviews.dart",
-  "doc": "A rating summary card: the average large, its stars, the counted number\nof reviews and, optionally, the share of reviews per star as pill bars.\n\nUse for: the top of a reviews section or sheet. Don't use for: a rating\nbeside an item (use `ContrastRating`).\n\nTokens: `ContrastColors.surface`, `ContrastRadius.card`,\n`ContrastTypography.headlineMedium`, `ContrastSize.progressTrack`,\n`ContrastRadius.control`.",
+  "doc": "A rating summary card: the average large, its stars, the counted number\nof reviews and, optionally, the share of reviews per star as pill bars.\n\nUse for: the top of a reviews section or sheet. Don't use for: a rating\nbeside an item (use `ContrastRating`).\n\nTokens: `ContrastColors.surface`, `ContrastRadius.card`,\n`ContrastTypography.headlineMedium`; the bars are `ContrastMeterRow`s.",
   "summary": "A rating summary card: the average large, its stars, the counted number of reviews and, optionally, the share of reviews per star as pill bars.",
   "useFor": "the top of a reviews section or sheet.",
   "dontUseFor": "a rating beside an item (use `ContrastRating`).",
-  "tokens": "`ContrastColors.surface`, `ContrastRadius.card`, `ContrastTypography.headlineMedium`, `ContrastSize.progressTrack`, `ContrastRadius.control`.",
+  "tokens": "`ContrastColors.surface`, `ContrastRadius.card`, `ContrastTypography.headlineMedium`; the bars are `ContrastMeterRow`s.",
   "constructors": [
    {
     "name": "ContrastRatingSummary",
@@ -2893,11 +4033,11 @@
  "ContrastReviewCard": {
   "kind": "class",
   "file": "reviews.dart",
-  "doc": "One review: avatar, name, stars and date, then the text — two lines with\na \"More\" link that appears only when the text is longer than that.\n\nUse for: a customer review in a list, a sheet or a rail. Don't use for:\nshort quotes or testimonials (use a `ContrastCard` with text).\n\nTokens: `ContrastRadius.card`, `ContrastTypography.titleSmall`,\n`ContrastTypography.bodyMedium`, `ContrastSize.avatarSm`.",
+  "doc": "One review: avatar, name, stars and date, then the text — two lines with\na \"More\" link that appears only when the text is longer than that.\n\nUse for: a customer review in a list, a sheet or a rail. Don't use for:\nshort quotes or testimonials (use a `ContrastCard` with text).\n\nTokens: `ContrastRadius.card`, `ContrastTypography.titleMedium`,\n`ContrastTypography.bodyMedium`, `ContrastSize.avatarSm`.",
   "summary": "One review: avatar, name, stars and date, then the text — two lines with a \"More\" link that appears only when the text is longer than that.",
   "useFor": "a customer review in a list, a sheet or a rail.",
   "dontUseFor": "short quotes or testimonials (use a `ContrastCard` with text).",
-  "tokens": "`ContrastRadius.card`, `ContrastTypography.titleSmall`, `ContrastTypography.bodyMedium`, `ContrastSize.avatarSm`.",
+  "tokens": "`ContrastRadius.card`, `ContrastTypography.titleMedium`, `ContrastTypography.bodyMedium`, `ContrastSize.avatarSm`.",
   "constructors": [
    {
     "name": "ContrastReviewCard",
@@ -2962,11 +4102,11 @@
  "ContrastRatingInput": {
   "kind": "class",
   "file": "reviews.dart",
-  "doc": "Five tappable solid stars with a visible, spoken label for the chosen\nscore: ink up to the choice, grey after it. Each star has a 48dp target.\n\nUse for: rating an order, a product, a person. Don't use for: showing a\nrating (use `ContrastStars`).\n\nTokens: `ContrastSize.iconLg`, `ContrastSize.minTouch`,\n`ContrastColors.textPrimary`, `ContrastColors.borderStrong`,\n`ContrastTypography.labelLarge`.",
+  "doc": "Five tappable solid stars with a visible, spoken label for the chosen\nscore: ink up to the choice, grey after it. Each star has a 48dp target.\n\nUse for: rating an order, a product, a person. Don't use for: showing a\nrating (use `ContrastStars`).\n\nTokens: `ContrastSize.iconButton`, `ContrastSize.minTouch`,\n`ContrastColors.textPrimary`, `ContrastColors.borderStrong`,\n`ContrastTypography.labelLarge`.",
   "summary": "Five tappable solid stars with a visible, spoken label for the chosen score: ink up to the choice, grey after it. Each star has a 48dp target.",
   "useFor": "rating an order, a product, a person.",
   "dontUseFor": "showing a rating (use `ContrastStars`).",
-  "tokens": "`ContrastSize.iconLg`, `ContrastSize.minTouch`, `ContrastColors.textPrimary`, `ContrastColors.borderStrong`, `ContrastTypography.labelLarge`.",
+  "tokens": "`ContrastSize.iconButton`, `ContrastSize.minTouch`, `ContrastColors.textPrimary`, `ContrastColors.borderStrong`, `ContrastTypography.labelLarge`.",
   "constructors": [
    {
     "name": "ContrastRatingInput",
@@ -3025,12 +4165,12 @@
  "ContrastCheckbox": {
   "kind": "class",
   "file": "selection.dart",
-  "doc": "A labelled checkbox; the whole row is the tap target.\n\nUse for: independent yes/no choices, multi-select lists, agreeing to\nterms. Don't use for: settings that apply immediately (use\n`ContrastSwitch`) or one-of-many (use `ContrastRadioGroup`).\n\nStates: unchecked (2dp `ContrastColors.borderStrong` box), checked\n(solid `ContrastColors.selected` box, check mark), indeterminate (dash,\nwith `tristate`), disabled, focused, and `error` (2dp border + message).\n\nTokens: `ContrastSize.selectionBox`, `ContrastRadius.sm`,\n`ContrastStroke.strong`, `ContrastColors.selected`.",
+  "doc": "A labelled checkbox; the whole row is the tap target.\n\nUse for: independent yes/no choices, multi-select lists, agreeing to\nterms. Don't use for: settings that apply immediately (use\n`ContrastSwitch`) or one-of-many (use `ContrastRadioGroup`).\n\nStates: unchecked (2dp `ContrastColors.borderStrong` box), checked (an\nink outline and tick on `ContrastColors.surfaceSelected`, never a solid\nsquare), indeterminate (dash, with `tristate`), disabled, focused, and\n`error` (2dp border + message).\n\nTokens: `ContrastRadius.xs`, `ContrastStroke.strong`,\n`ContrastColors.borderSelected`, `ContrastColors.surfaceSelected`.",
   "summary": "A labelled checkbox; the whole row is the tap target.",
   "useFor": "independent yes/no choices, multi-select lists, agreeing to terms.",
   "dontUseFor": "settings that apply immediately (use `ContrastSwitch`) or one-of-many (use `ContrastRadioGroup`).",
-  "states": "unchecked (2dp `ContrastColors.borderStrong` box), checked (solid `ContrastColors.selected` box, check mark), indeterminate (dash, with `tristate`), disabled, focused, and `error` (2dp border + message).",
-  "tokens": "`ContrastSize.selectionBox`, `ContrastRadius.sm`, `ContrastStroke.strong`, `ContrastColors.selected`.",
+  "states": "unchecked (2dp `ContrastColors.borderStrong` box), checked (an ink outline and tick on `ContrastColors.surfaceSelected`, never a solid square), indeterminate (dash, with `tristate`), disabled, focused, and `error` (2dp border + message).",
+  "tokens": "`ContrastRadius.xs`, `ContrastStroke.strong`, `ContrastColors.borderSelected`, `ContrastColors.surfaceSelected`.",
   "constructors": [
    {
     "name": "ContrastCheckbox",
@@ -3104,13 +4244,13 @@
       "name": "description",
       "type": "String?",
       "required": false,
-      "doc": "Optional supporting text (radio groups only)."
+      "doc": "Optional supporting text (radio groups and option tiles)."
      },
      {
       "name": "icon",
       "type": "ContrastIconData?",
       "required": false,
-      "doc": "Optional icon (segmented controls only)."
+      "doc": "Optional icon (segmented controls and option tiles)."
      },
      {
       "name": "enabled",
@@ -3205,6 +4345,12 @@
       "type": "String?",
       "required": false,
       "doc": "Optional supporting text."
+     },
+     {
+      "name": "icon",
+      "type": "ContrastIconData?",
+      "required": false,
+      "doc": "Optional leading icon."
      }
     ]
    }
@@ -3214,13 +4360,13 @@
  "ContrastChip": {
   "kind": "class",
   "file": "selection.dart",
-  "doc": "A compact chip for filters, choices and entered values.\n\nUse for: filters above a list, compact single choice, entered tokens.\nDon't use for: primary actions (use `ContrastButton`) or static labels\n(use `ContrastTag`).\n\nStates: unselected (hairline outline), selected (solid\n`ContrastColors.selected` fill, white label, check mark), disabled,\nfocused, pressed.\n\nAnatomy: a pill (`ContrastShape.pill`) with an optional icon and the\nlabel; input chips end in a remove button.\n\nTokens: `ContrastRadius.control`, `ContrastColors.selected`,\n`ContrastTypography.labelMedium`, `ContrastSize.minTouch` (hit area).",
+  "doc": "A compact chip for filters, choices and entered values.\n\nUse for: filters above a list, compact single choice, entered tokens.\nDon't use for: primary actions (use `ContrastButton`), a search to run\n(use `ContrastSuggestionChip`) or static labels (use `ContrastTag`).\n\nStates: unselected (white, hairline), selected\n(`ContrastColors.surfaceSelected` with a 1.5dp ink outline and a check),\ndisabled, focused (a ring hugging the pill), pressed. Choosing a chip\nnever changes its width, so a row of chips never jumps.\n\nAnatomy: a 32dp pill (`ContrastShape.pill`) in a 48dp target, with an\noptional 18dp icon that becomes a check; input chips end in a remove\nbutton. Lay several out in a `ContrastChipGroup`.\n\nTokens: `ContrastSize.chip`, `ContrastRadius.control`,\n`ContrastColors.surfaceSelected`, `ContrastStroke.selected`,\n`ContrastTypography.labelLarge`, `ContrastSize.minTouch` (hit area).",
   "summary": "A compact chip for filters, choices and entered values.",
   "useFor": "filters above a list, compact single choice, entered tokens.",
-  "dontUseFor": "primary actions (use `ContrastButton`) or static labels (use `ContrastTag`).",
-  "anatomy": "a pill (`ContrastShape.pill`) with an optional icon and the label; input chips end in a remove button.",
-  "states": "unselected (hairline outline), selected (solid `ContrastColors.selected` fill, white label, check mark), disabled, focused, pressed.",
-  "tokens": "`ContrastRadius.control`, `ContrastColors.selected`, `ContrastTypography.labelMedium`, `ContrastSize.minTouch` (hit area).",
+  "dontUseFor": "primary actions (use `ContrastButton`), a search to run (use `ContrastSuggestionChip`) or static labels (use `ContrastTag`).",
+  "anatomy": "a 32dp pill (`ContrastShape.pill`) in a 48dp target, with an optional 18dp icon that becomes a check; input chips end in a remove button. Lay several out in a `ContrastChipGroup`.",
+  "states": "unselected (white, hairline), selected (`ContrastColors.surfaceSelected` with a 1.5dp ink outline and a check), disabled, focused (a ring hugging the pill), pressed. Choosing a chip never changes its width, so a row of chips never jumps.",
+  "tokens": "`ContrastSize.chip`, `ContrastRadius.control`, `ContrastColors.surfaceSelected`, `ContrastStroke.selected`, `ContrastTypography.labelLarge`, `ContrastSize.minTouch` (hit area).",
   "constructors": [
    {
     "name": "ContrastChip",
@@ -3250,7 +4396,7 @@
       "name": "onSelected",
       "type": "ValueChanged<bool>?",
       "required": false,
-      "doc": "Called with the new state (filter/choice). Null disables the chip."
+      "doc": "Called with the new state (filter/choice). Null disables the chip. A chosen choice chip stays chosen when tapped again."
      },
      {
       "name": "onDeleted",
@@ -3262,7 +4408,114 @@
       "name": "icon",
       "type": "ContrastIconData?",
       "required": false,
-      "doc": "An optional leading icon (unselected state)."
+      "doc": "An optional leading icon; a check takes its place while selected."
+     },
+     {
+      "name": "elevated",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "Lifts the chip one step with no outline, for chips over a map or photo."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastSuggestionChip": {
+  "kind": "class",
+  "file": "selection.dart",
+  "doc": "A tappable suggestion: a search to run instead of typing it.\n\nUse for: recent and popular searches, suggested prompts. Don't use for:\nfilters (use `ContrastChip`), product options (use `ContrastOptionChip`)\nor actions that change data (use `ContrastButton`). It is never selected.\n\nAnatomy: a white 32dp pill with a hairline in a 48dp target and an\noptional 18dp icon: a clock for recent, a magnifier for popular.\n\nTokens: `ContrastSize.chip`, `ContrastSize.iconControl`,\n`ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`.",
+  "summary": "A tappable suggestion: a search to run instead of typing it.",
+  "useFor": "recent and popular searches, suggested prompts.",
+  "dontUseFor": "filters (use `ContrastChip`), product options (use `ContrastOptionChip`) or actions that change data (use `ContrastButton`). It is never selected.",
+  "anatomy": "a white 32dp pill with a hairline in a 48dp target and an optional 18dp icon: a clock for recent, a magnifier for popular.",
+  "tokens": "`ContrastSize.chip`, `ContrastSize.iconControl`, `ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`.",
+  "constructors": [
+   {
+    "name": "ContrastSuggestionChip",
+    "doc": "A suggestion reading `label`.",
+    "params": [
+     {
+      "name": "label",
+      "type": "String",
+      "required": true,
+      "doc": "The suggestion."
+     },
+     {
+      "name": "onPressed",
+      "type": "VoidCallback",
+      "required": true,
+      "doc": "Runs it."
+     },
+     {
+      "name": "icon",
+      "type": "ContrastIconData?",
+      "required": false,
+      "doc": "What kind of suggestion it is."
+     }
+    ]
+   },
+   {
+    "name": "ContrastSuggestionChip.recent",
+    "doc": "A recent search: a clock before the term.",
+    "params": [
+     {
+      "name": "label",
+      "type": "String",
+      "required": true,
+      "doc": "The suggestion."
+     },
+     {
+      "name": "onPressed",
+      "type": "VoidCallback",
+      "required": true,
+      "doc": "Runs it."
+     }
+    ]
+   },
+   {
+    "name": "ContrastSuggestionChip.popular",
+    "doc": "A popular search: a magnifier before the term.",
+    "params": [
+     {
+      "name": "label",
+      "type": "String",
+      "required": true,
+      "doc": "The suggestion."
+     },
+     {
+      "name": "onPressed",
+      "type": "VoidCallback",
+      "required": true,
+      "doc": "Runs it."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastChipGroup": {
+  "kind": "class",
+  "file": "selection.dart",
+  "doc": "Chips in wrapping rows, 8dp apart across and down.\n\nUse for: laying out `ContrastChip`s and `ContrastSuggestionChip`s that\nwrap. Don't use for: one row that scrolls sideways (use a horizontal\nlist).\n\nEach chip keeps its 48dp target, which reaches 8dp above and below the\npill; the run spacing takes that back, so rows don't sit 24dp apart.\n\nTokens: `ContrastSpace.sm`, `ContrastSize.minTouch`, `ContrastSize.chip`.",
+  "summary": "Chips in wrapping rows, 8dp apart across and down.",
+  "useFor": "laying out `ContrastChip`s and `ContrastSuggestionChip`s that wrap.",
+  "dontUseFor": "one row that scrolls sideways (use a horizontal list).",
+  "tokens": "`ContrastSpace.sm`, `ContrastSize.minTouch`, `ContrastSize.chip`.",
+  "notes": [
+   "Each chip keeps its 48dp target, which reaches 8dp above and below the pill; the run spacing takes that back, so rows don't sit 24dp apart."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastChipGroup",
+    "doc": "Lays out `children` in rows.",
+    "params": [
+     {
+      "name": "children",
+      "type": "List<Widget>",
+      "required": true,
+      "doc": "The chips, in order."
      }
     ]
    }
@@ -3272,13 +4525,13 @@
  "ContrastSegmentedControl": {
   "kind": "class",
   "file": "selection.dart",
-  "doc": "A pill track of 2–4 segments; exactly one is selected.\n\nUse for: switching a view or mode in place (List / Map, Day / Week /\nMonth, Upcoming / Past). Don't use for: navigation between pages (use\n`ContrastBottomNav`) or form answers (use `ContrastRadioGroup`).\n\nAnatomy: a 48dp `ContrastColors.surface` pill track with a hairline rim\n(it matches the white cards around it on the canvas and on sheets); the\nselected segment is a solid `ContrastColors.selected` pill inset 4dp,\nwhich slides to the chosen segment (instant under reduce motion).\nStates: unselected (`ContrastColors.textPrimary`, medium), selected\n(bold `ContrastColors.onSelected` label on the pill), disabled, focused\n(ring following the track), pressed (pill ink). Each segment's hit area\nspans the full 48dp height. Labels stay on one line and ellipsize.\n\nTokens: `ContrastColors.selected`, `ContrastColors.surface`,\n`ContrastColors.borderSubtle`, `ContrastRadius.control`,\n`ContrastTypography.labelLarge`, `ContrastSize.minTouch`,\n`ContrastMotion.normal`.",
+  "doc": "A pill track of 2–4 segments; exactly one is selected.\n\nUse for: switching a view or mode in place (List / Map, Day / Week /\nMonth, Upcoming / Past). Don't use for: navigation between pages (use\n`ContrastBottomNav`), more than 4 options (use chips) or form answers\n(use `ContrastRadioGroup`).\n\nAnatomy: a 40dp `ContrastColors.surface` track with a hairline, centred\nin a 48dp row; the selected segment is a 32dp pill, drawn like a chosen\nchip (`ContrastColors.surfaceSelected` with a 1.5dp ink outline), which\nslides to the chosen segment (instant under reduce motion). States:\nunselected, selected (the label keeps its weight), disabled, focused\n(ring following the segment), pressed. Each segment's hit area spans the\nfull 48dp height. Labels stay on one line and ellipsize.\n\nTokens: `ContrastColors.surfaceSelected`, `ContrastColors.borderSelected`,\n`ContrastStroke.selected`, `ContrastSize.controlSm`,\n`ContrastSize.chip`, `ContrastTypography.labelLarge`,\n`ContrastMotion.spring`.",
   "summary": "A pill track of 2–4 segments; exactly one is selected.",
   "useFor": "switching a view or mode in place (List / Map, Day / Week / Month, Upcoming / Past).",
-  "dontUseFor": "navigation between pages (use `ContrastBottomNav`) or form answers (use `ContrastRadioGroup`).",
-  "anatomy": "a 48dp `ContrastColors.surface` pill track with a hairline rim (it matches the white cards around it on the canvas and on sheets); the selected segment is a solid `ContrastColors.selected` pill inset 4dp, which slides to the chosen segment (instant under reduce motion).",
-  "states": "unselected (`ContrastColors.textPrimary`, medium), selected (bold `ContrastColors.onSelected` label on the pill), disabled, focused (ring following the track), pressed (pill ink). Each segment's hit area spans the full 48dp height. Labels stay on one line and ellipsize.",
-  "tokens": "`ContrastColors.selected`, `ContrastColors.surface`, `ContrastColors.borderSubtle`, `ContrastRadius.control`, `ContrastTypography.labelLarge`, `ContrastSize.minTouch`, `ContrastMotion.normal`.",
+  "dontUseFor": "navigation between pages (use `ContrastBottomNav`), more than 4 options (use chips) or form answers (use `ContrastRadioGroup`).",
+  "anatomy": "a 40dp `ContrastColors.surface` track with a hairline, centred in a 48dp row; the selected segment is a 32dp pill, drawn like a chosen chip (`ContrastColors.surfaceSelected` with a 1.5dp ink outline), which slides to the chosen segment (instant under reduce motion).",
+  "states": "unselected, selected (the label keeps its weight), disabled, focused (ring following the segment), pressed. Each segment's hit area spans the full 48dp height. Labels stay on one line and ellipsize.",
+  "tokens": "`ContrastColors.surfaceSelected`, `ContrastColors.borderSelected`, `ContrastStroke.selected`, `ContrastSize.controlSm`, `ContrastSize.chip`, `ContrastTypography.labelLarge`, `ContrastMotion.spring`.",
   "constructors": [
    {
     "name": "ContrastSegmentedControl",
@@ -3317,13 +4570,13 @@
  "ContrastQuantityStepper": {
   "kind": "class",
   "file": "selection.dart",
-  "doc": "A quantity stepper: minus, the value, plus.\n\nUse for: small integer quantities (items in a basket, guests, seats).\nDon't use for: large or precise numbers (use a numeric\n`ContrastTextField`) or continuous values (use `ContrastSlider`).\n\nAnatomy: one 48dp pill with a hairline rim holding minus, the value and\nplus (circular icon buttons). States: idle, at `min` (minus disabled),\nat `max` (plus disabled), disabled. Screen readers get an adjustable\nvalue with increase and decrease actions.\n\nTokens: `ContrastSize.minTouch`, `ContrastRadius.control`,\n`ContrastTypography.titleMedium` (tabular figures),\n`ContrastColors.borderStrong`.",
+  "doc": "A quantity stepper: minus, the value, plus.\n\nUse for: small integer quantities (items in a basket, guests, seats).\nDon't use for: large or precise numbers (use a numeric\n`ContrastTextField`) or continuous values (use `ContrastSlider`).\n\nAnatomy: two outlined 40dp discs (36dp when `compact`) in 48dp targets\naround the value. Minus is always on the left and plus on the right, in\nboth reading directions, like a number line. States: idle, at `min`\n(minus disabled), at `max` (plus disabled), disabled. With a `min` of 0\nthe minus at 1 is a bin: that tap removes the item. Screen readers get an\nadjustable value with increase and decrease actions.\n\nTokens: `ContrastSize.iconButton`, `ContrastSize.controlCompact`,\n`ContrastSize.stepperValue`, `ContrastTypography.titleMedium` (tabular\nfigures), `ContrastColors.borderStrong`.",
   "summary": "A quantity stepper: minus, the value, plus.",
   "useFor": "small integer quantities (items in a basket, guests, seats).",
   "dontUseFor": "large or precise numbers (use a numeric `ContrastTextField`) or continuous values (use `ContrastSlider`).",
-  "anatomy": "one 48dp pill with a hairline rim holding minus, the value and plus (circular icon buttons).",
-  "states": "idle, at `min` (minus disabled), at `max` (plus disabled), disabled. Screen readers get an adjustable value with increase and decrease actions.",
-  "tokens": "`ContrastSize.minTouch`, `ContrastRadius.control`, `ContrastTypography.titleMedium` (tabular figures), `ContrastColors.borderStrong`.",
+  "anatomy": "two outlined 40dp discs (36dp when `compact`) in 48dp targets around the value. Minus is always on the left and plus on the right, in both reading directions, like a number line.",
+  "states": "idle, at `min` (minus disabled), at `max` (plus disabled), disabled. With a `min` of 0 the minus at 1 is a bin: that tap removes the item. Screen readers get an adjustable value with increase and decrease actions.",
+  "tokens": "`ContrastSize.iconButton`, `ContrastSize.controlCompact`, `ContrastSize.stepperValue`, `ContrastTypography.titleMedium` (tabular figures), `ContrastColors.borderStrong`.",
   "constructors": [
    {
     "name": "ContrastQuantityStepper",
@@ -3352,7 +4605,7 @@
       "type": "int",
       "required": false,
       "default": "0",
-      "doc": "The lowest value."
+      "doc": "The lowest value. At 0, the last minus removes the item."
      },
      {
       "name": "max",
@@ -3367,6 +4620,13 @@
       "required": false,
       "default": "1",
       "doc": "The increment."
+     },
+     {
+      "name": "compact",
+      "type": "bool",
+      "required": false,
+      "default": "false",
+      "doc": "Smaller discs for tight rows such as `ContrastActionBar`."
      }
     ]
    }
@@ -3431,6 +4691,597 @@
       "type": "String Function(double value)?",
       "required": false,
       "doc": "Formats the value for display and screen readers."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastRangeSlider": {
+  "kind": "class",
+  "file": "selection.dart",
+  "doc": "A labelled range slider with its bounds written out in words.\n\nUse for: a price or number range in a filter. Don't use for: one value\n(use `ContrastSlider`) or a few fixed bands (use `ContrastChip`).\n\nAnatomy: `label` and \"20 to 80\" on one line, above a 4dp track with two\nround thumbs. Words, not a dash, so the range reads the same in RTL.\nStates: idle, dragging (value bubbles), disabled, focused.\n\nTokens: `ContrastColors.selected`, `ContrastColors.borderSubtle`,\n`ContrastSize.progressTrack`, `ContrastTypography.labelLarge`.",
+  "summary": "A labelled range slider with its bounds written out in words.",
+  "useFor": "a price or number range in a filter.",
+  "dontUseFor": "one value (use `ContrastSlider`) or a few fixed bands (use `ContrastChip`).",
+  "anatomy": "`label` and \"20 to 80\" on one line, above a 4dp track with two round thumbs. Words, not a dash, so the range reads the same in RTL.",
+  "states": "idle, dragging (value bubbles), disabled, focused.",
+  "tokens": "`ContrastColors.selected`, `ContrastColors.borderSubtle`, `ContrastSize.progressTrack`, `ContrastTypography.labelLarge`.",
+  "constructors": [
+   {
+    "name": "ContrastRangeSlider",
+    "doc": "A slider for `values` between `min` and `max`.",
+    "params": [
+     {
+      "name": "label",
+      "type": "String",
+      "required": true,
+      "doc": "The visible label."
+     },
+     {
+      "name": "values",
+      "type": "RangeValues",
+      "required": true,
+      "doc": "The chosen range."
+     },
+     {
+      "name": "onChanged",
+      "type": "ValueChanged<RangeValues>?",
+      "required": true,
+      "doc": "Called while dragging. Null disables the slider."
+     },
+     {
+      "name": "min",
+      "type": "double",
+      "required": true,
+      "doc": "The lowest value."
+     },
+     {
+      "name": "max",
+      "type": "double",
+      "required": true,
+      "doc": "The highest value."
+     },
+     {
+      "name": "divisions",
+      "type": "int?",
+      "required": false,
+      "doc": "Optional number of discrete steps."
+     },
+     {
+      "name": "format",
+      "type": "String Function(double value)?",
+      "required": false,
+      "doc": "Formats a bound for display and screen readers."
+     },
+     {
+      "name": "rangeLabel",
+      "type": "String Function(String start, String end)?",
+      "required": false,
+      "doc": "Writes the whole range; \"20 to 80\" by default. Pass your own to localise it."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastRadio": {
+  "kind": "class",
+  "file": "selection.dart",
+  "doc": "The radio mark: a 2dp ring, with an ink dot when chosen.\n\nUse for: the mark inside an option tile or card of your own. Don't use\nfor: a control by itself — use `ContrastOptionTile` or\n`ContrastRadioGroup`, which carry the tap and the semantics.\n\nTokens: `ContrastSize.selectionBox`, `ContrastStroke.strong`,\n`ContrastColors.borderStrong`, `ContrastColors.borderSelected`.",
+  "summary": "The radio mark: a 2dp ring, with an ink dot when chosen.",
+  "useFor": "the mark inside an option tile or card of your own.",
+  "dontUseFor": "a control by itself — use `ContrastOptionTile` or `ContrastRadioGroup`, which carry the tap and the semantics.",
+  "tokens": "`ContrastSize.selectionBox`, `ContrastStroke.strong`, `ContrastColors.borderStrong`, `ContrastColors.borderSelected`.",
+  "constructors": [
+   {
+    "name": "ContrastRadio",
+    "doc": "A radio mark.",
+    "params": [
+     {
+      "name": "selected",
+      "type": "bool",
+      "required": true,
+      "doc": "Whether it is chosen."
+     },
+     {
+      "name": "size",
+      "type": "double",
+      "required": false,
+      "default": "ContrastSize.selectionBox",
+      "doc": "The ring's diameter: 20 in a tile, 28 as a card's only mark."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastOptionTile": {
+  "kind": "class",
+  "file": "selection.dart",
+  "doc": "One simple option in a single choice: a row with a radio at its end.\n\nUse for: one of a few options (a delivery date, a payment method). Don't\nuse for: rich options with a picture (use `ContrastSelectCard`), a plain\nform question (use `ContrastRadioGroup`) or many short labels (use\n`ContrastChip`).\n\nAnatomy: an optional icon, `title` over `subtitle`, an optional\n`trailing` (a price) and the radio; at least 56dp tall. White either way:\nthe 1.5dp ink outline and the radio mark the choice. States: resting,\nselected, disabled (dimmed), focused, pressed.\n\nTokens: `ContrastRadius.container`, `ContrastStroke.selected`,\n`ContrastSize.listOneLine`, `ContrastTypography.labelLarge`,\n`ContrastOpacity.unavailable`.",
+  "summary": "One simple option in a single choice: a row with a radio at its end.",
+  "useFor": "one of a few options (a delivery date, a payment method).",
+  "dontUseFor": "rich options with a picture (use `ContrastSelectCard`), a plain form question (use `ContrastRadioGroup`) or many short labels (use `ContrastChip`).",
+  "anatomy": "an optional icon, `title` over `subtitle`, an optional `trailing` (a price) and the radio; at least 56dp tall. White either way: the 1.5dp ink outline and the radio mark the choice.",
+  "states": "resting, selected, disabled (dimmed), focused, pressed.",
+  "tokens": "`ContrastRadius.container`, `ContrastStroke.selected`, `ContrastSize.listOneLine`, `ContrastTypography.labelLarge`, `ContrastOpacity.unavailable`.",
+  "constructors": [
+   {
+    "name": "ContrastOptionTile",
+    "doc": "An option reading `title`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "What this option is."
+     },
+     {
+      "name": "selected",
+      "type": "bool",
+      "required": true,
+      "doc": "Whether it is the current choice."
+     },
+     {
+      "name": "onTap",
+      "type": "VoidCallback?",
+      "required": true,
+      "doc": "Chooses it. Null makes it unavailable."
+     },
+     {
+      "name": "subtitle",
+      "type": "String?",
+      "required": false,
+      "doc": "The supporting line."
+     },
+     {
+      "name": "icon",
+      "type": "ContrastIconData?",
+      "required": false,
+      "doc": "A leading glyph, for options that differ in kind."
+     },
+     {
+      "name": "trailing",
+      "type": "Widget?",
+      "required": false,
+      "doc": "A widget before the radio: a price, a tag."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastSelectCard": {
+  "kind": "class",
+  "file": "selection.dart",
+  "doc": "One rich option in a single choice: a radio, a picture, a title.\n\nUse for: choosing between things that need a picture and a line or two (a\nseller, a plan, an address). Don't use for: simple options (use\n`ContrastOptionTile`).\n\nAnatomy: a 28dp radio at the start, `leading` (an avatar or thumbnail),\n`title` over `subtitle` and an optional `tag`, and an optional info\nbutton at the end that opens the details. White either way: the 1.5dp\noutline and the radio mark the choice.\n\nTokens: `ContrastRadius.card`, `ContrastStroke.selected`,\n`ContrastTypography.titleMedium`, `ContrastTypography.bodySmall`.",
+  "summary": "One rich option in a single choice: a radio, a picture, a title.",
+  "useFor": "choosing between things that need a picture and a line or two (a seller, a plan, an address).",
+  "dontUseFor": "simple options (use `ContrastOptionTile`).",
+  "anatomy": "a 28dp radio at the start, `leading` (an avatar or thumbnail), `title` over `subtitle` and an optional `tag`, and an optional info button at the end that opens the details. White either way: the 1.5dp outline and the radio mark the choice.",
+  "tokens": "`ContrastRadius.card`, `ContrastStroke.selected`, `ContrastTypography.titleMedium`, `ContrastTypography.bodySmall`.",
+  "constructors": [
+   {
+    "name": "ContrastSelectCard",
+    "doc": "A rich option reading `title`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "What this option is."
+     },
+     {
+      "name": "selected",
+      "type": "bool",
+      "required": true,
+      "doc": "Whether it is the current choice."
+     },
+     {
+      "name": "onTap",
+      "type": "VoidCallback?",
+      "required": true,
+      "doc": "Chooses it."
+     },
+     {
+      "name": "leading",
+      "type": "Widget?",
+      "required": false,
+      "doc": "An avatar or thumbnail."
+     },
+     {
+      "name": "subtitle",
+      "type": "String?",
+      "required": false,
+      "doc": "The supporting line."
+     },
+     {
+      "name": "tag",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Usually a `ContrastTag`, under the subtitle."
+     },
+     {
+      "name": "onInfo",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Opens the full details."
+     },
+     {
+      "name": "infoLabel",
+      "type": "String",
+      "required": false,
+      "default": "'Details'",
+      "doc": "Names the info button."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastOptionChip": {
+  "kind": "class",
+  "file": "selection.dart",
+  "doc": "One option of a product: a size, a volume, a length.\n\nUse for: picking a variant on a product page. Don't use for: filters (use\n`ContrastChip`).\n\nAnatomy: a rounded box, at least 48dp square, with the `label` and an\noptional `detail` under it (its price). States: resting, selected (pale\nfill and a 1.5dp outline), sold out (`available` false: struck through,\nannounced, not tappable), focused, pressed.\n\nTokens: `ContrastRadius.container`, `ContrastColors.surfaceSelected`,\n`ContrastStroke.selected`, `ContrastSize.minTouch`.",
+  "summary": "One option of a product: a size, a volume, a length.",
+  "useFor": "picking a variant on a product page.",
+  "dontUseFor": "filters (use `ContrastChip`).",
+  "anatomy": "a rounded box, at least 48dp square, with the `label` and an optional `detail` under it (its price).",
+  "states": "resting, selected (pale fill and a 1.5dp outline), sold out (`available` false: struck through, announced, not tappable), focused, pressed.",
+  "tokens": "`ContrastRadius.container`, `ContrastColors.surfaceSelected`, `ContrastStroke.selected`, `ContrastSize.minTouch`.",
+  "constructors": [
+   {
+    "name": "ContrastOptionChip",
+    "doc": "An option reading `label`.",
+    "params": [
+     {
+      "name": "label",
+      "type": "String",
+      "required": true,
+      "doc": "The option."
+     },
+     {
+      "name": "selected",
+      "type": "bool",
+      "required": true,
+      "doc": "Whether it is the current choice."
+     },
+     {
+      "name": "onTap",
+      "type": "VoidCallback",
+      "required": true,
+      "doc": "Chooses it."
+     },
+     {
+      "name": "detail",
+      "type": "String?",
+      "required": false,
+      "doc": "A second line, such as the option's price."
+     },
+     {
+      "name": "available",
+      "type": "bool",
+      "required": false,
+      "default": "true",
+      "doc": "Whether it can be chosen."
+     },
+     {
+      "name": "soldOutLabel",
+      "type": "String",
+      "required": false,
+      "default": "'sold out'",
+      "doc": "What screen readers add when it is not `available`."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastAddOnCard": {
+  "kind": "class",
+  "file": "selection.dart",
+  "doc": "An optional paid extra at checkout: one checkbox card, off by default.\n\nUse for: an add-on on a payment page (gift wrap, insurance). Don't use\nfor: a choice between options (use `ContrastOptionTile`) or a free\nsetting (use `ContrastSwitch`).\n\nA tap anywhere calls `onTap`, which toggles the extra or opens its\noptions; the checkbox only shows the result. Write both states: the offer\nand its starting price while off, what was added and its full price once\non. Ticked, the card stays white and takes the 1.5dp outline.\n\nTokens: `ContrastRadius.card`, `ContrastStroke.selected`,\n`ContrastSize.thumbSm`, `ContrastTypography.titleSmall`.",
+  "summary": "An optional paid extra at checkout: one checkbox card, off by default.",
+  "useFor": "an add-on on a payment page (gift wrap, insurance).",
+  "dontUseFor": "a choice between options (use `ContrastOptionTile`) or a free setting (use `ContrastSwitch`).",
+  "tokens": "`ContrastRadius.card`, `ContrastStroke.selected`, `ContrastSize.thumbSm`, `ContrastTypography.titleSmall`.",
+  "notes": [
+   "A tap anywhere calls `onTap`, which toggles the extra or opens its options; the checkbox only shows the result. Write both states: the offer and its starting price while off, what was added and its full price once on. Ticked, the card stays white and takes the 1.5dp outline."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastAddOnCard",
+    "doc": "An extra reading `title` and `price`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The offer while off, what was added once on."
+     },
+     {
+      "name": "price",
+      "type": "String",
+      "required": true,
+      "doc": "Its price, already formatted."
+     },
+     {
+      "name": "value",
+      "type": "bool",
+      "required": true,
+      "doc": "Whether it is added."
+     },
+     {
+      "name": "onTap",
+      "type": "VoidCallback?",
+      "required": true,
+      "doc": "Toggles it, or opens its options."
+     },
+     {
+      "name": "unit",
+      "type": "String?",
+      "required": false,
+      "doc": "What the price covers (\"per item\")."
+     },
+     {
+      "name": "image",
+      "type": "ImageProvider?",
+      "required": false,
+      "doc": "A photo of the extra."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastChecklistItem": {
+  "kind": "class",
+  "file": "selection.dart",
+  "doc": "A to-do row: tap anywhere to tick it off.\n\nUse for: preparation steps and short task lists. Don't use for: consent\nor multi-select in a form (use `ContrastCheckbox`).\n\nStates: to do, done (the title turns quiet; it is not struck through),\nfocused, pressed, disabled.\n\nTokens: `ContrastColors.surface`, `ContrastRadius.container`,\n`ContrastTypography.bodyLarge`, `ContrastTypography.bodyMedium`.",
+  "summary": "A to-do row: tap anywhere to tick it off.",
+  "useFor": "preparation steps and short task lists.",
+  "dontUseFor": "consent or multi-select in a form (use `ContrastCheckbox`).",
+  "states": "to do, done (the title turns quiet; it is not struck through), focused, pressed, disabled.",
+  "tokens": "`ContrastColors.surface`, `ContrastRadius.container`, `ContrastTypography.bodyLarge`, `ContrastTypography.bodyMedium`.",
+  "constructors": [
+   {
+    "name": "ContrastChecklistItem",
+    "doc": "A to-do reading `title`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "What to do."
+     },
+     {
+      "name": "done",
+      "type": "bool",
+      "required": true,
+      "doc": "Whether it is done."
+     },
+     {
+      "name": "onChanged",
+      "type": "ValueChanged<bool>?",
+      "required": true,
+      "doc": "Called with the new value. Null disables the row."
+     },
+     {
+      "name": "subtitle",
+      "type": "String?",
+      "required": false,
+      "doc": "The supporting line."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastListPage": {
+  "kind": "class",
+  "file": "templates.dart",
+  "doc": "A titled page: a bar, an optional fixed header, a scrolling list and a bar\nat the foot.\n\nUse for: lists, forms, settings, the steps of a checkout. Don't use for:\na page that opens with a photo (use `ContrastDetailPage`) or the app shell\nwith its navigation (use a `Scaffold`).\n\nGive the content as `children` (laid out on the 16dp grid) or as a `body`.\n`bottomBar` is docked (`ContrastActionFooter`); `floatingBar` floats over\nthe list, which scrolls clear of it. `ContrastListPage.pinned` keeps the\nbar on screen, frosted, over `slivers`.\n\nTokens: `ContrastSize.topBar`, `ContrastSpace.page`, `ContrastSpace.xl`.",
+  "summary": "A titled page: a bar, an optional fixed header, a scrolling list and a bar at the foot.",
+  "useFor": "lists, forms, settings, the steps of a checkout.",
+  "dontUseFor": "a page that opens with a photo (use `ContrastDetailPage`) or the app shell with its navigation (use a `Scaffold`).",
+  "tokens": "`ContrastSize.topBar`, `ContrastSpace.page`, `ContrastSpace.xl`.",
+  "notes": [
+   "Give the content as `children` (laid out on the 16dp grid) or as a `body`. `bottomBar` is docked (`ContrastActionFooter`); `floatingBar` floats over the list, which scrolls clear of it. `ContrastListPage.pinned` keeps the bar on screen, frosted, over `slivers`."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastListPage",
+    "doc": "A page titled `title`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The page title."
+     },
+     {
+      "name": "onBack",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Called by the back button. Null pops the route when it can."
+     },
+     {
+      "name": "actions",
+      "type": "List<Widget>",
+      "required": false,
+      "default": "const []",
+      "doc": "Up to two actions in the bar."
+     },
+     {
+      "name": "header",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Fixed under the bar: a search field, a segmented control."
+     },
+     {
+      "name": "children",
+      "type": "List<Widget>?",
+      "required": false,
+      "doc": "The content, in order."
+     },
+     {
+      "name": "body",
+      "type": "Widget?",
+      "required": false,
+      "doc": "The content as one widget that scrolls itself."
+     },
+     {
+      "name": "padding",
+      "type": "EdgeInsets",
+      "required": false,
+      "default": "contentPadding",
+      "doc": "The space around `children`."
+     },
+     {
+      "name": "controller",
+      "type": "ScrollController?",
+      "required": false,
+      "doc": "Controls the list."
+     },
+     {
+      "name": "bottomBar",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Docked at the foot, under the content."
+     },
+     {
+      "name": "floatingBar",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Floats over the foot of the content, usually a `ContrastActionBar`."
+     }
+    ]
+   },
+   {
+    "name": "ContrastListPage.pinned",
+    "doc": "A page whose bar stays pinned and frosts over `slivers`.",
+    "params": [
+     {
+      "name": "title",
+      "type": "String",
+      "required": true,
+      "doc": "The page title."
+     },
+     {
+      "name": "slivers",
+      "type": "List<Widget>",
+      "required": true,
+      "doc": "Pinned form: the content."
+     },
+     {
+      "name": "onBack",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Called by the back button. Null pops the route when it can."
+     },
+     {
+      "name": "actions",
+      "type": "List<Widget>",
+      "required": false,
+      "default": "const []",
+      "doc": "Up to two actions in the bar."
+     },
+     {
+      "name": "controller",
+      "type": "ScrollController?",
+      "required": false,
+      "doc": "Controls the list."
+     },
+     {
+      "name": "bottomBar",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Docked at the foot, under the content."
+     },
+     {
+      "name": "floatingBar",
+      "type": "Widget?",
+      "required": false,
+      "doc": "Floats over the foot of the content, usually a `ContrastActionBar`."
+     }
+    ]
+   }
+  ],
+  "statics": []
+ },
+ "ContrastDetailPage": {
+  "kind": "class",
+  "file": "templates.dart",
+  "doc": "A page that opens with a photo: a product, a place, an article.\n\nUse for: one thing worth seeing before reading. Don't use for: lists and\nforms (use `ContrastListPage`).\n\nWhite buttons float over the `media`; once it has scrolled under the bar,\nthe bar frosts and the buttons settle on it. The bar shows no title: the\npage's own heading is in the content. Put the page's one action in\n`floatingBar`.\n\nTokens: `ContrastSize.heroMedia`, `ContrastSize.topBar`,\n`ContrastOpacity.frosted`, `ContrastSpace.page`.",
+  "summary": "A page that opens with a photo: a product, a place, an article.",
+  "useFor": "one thing worth seeing before reading.",
+  "dontUseFor": "lists and forms (use `ContrastListPage`).",
+  "tokens": "`ContrastSize.heroMedia`, `ContrastSize.topBar`, `ContrastOpacity.frosted`, `ContrastSpace.page`.",
+  "notes": [
+   "White buttons float over the `media`; once it has scrolled under the bar, the bar frosts and the buttons settle on it. The bar shows no title: the page's own heading is in the content. Put the page's one action in `floatingBar`."
+  ],
+  "constructors": [
+   {
+    "name": "ContrastDetailPage",
+    "doc": "A page under `media`.",
+    "params": [
+     {
+      "name": "media",
+      "type": "Widget",
+      "required": true,
+      "doc": "The photo or gallery, full width and `mediaHeight` tall. It runs under the status bar."
+     },
+     {
+      "name": "children",
+      "type": "List<Widget>",
+      "required": true,
+      "doc": "The content under it, in order."
+     },
+     {
+      "name": "mediaHeight",
+      "type": "double",
+      "required": false,
+      "default": "ContrastSize.heroMedia",
+      "doc": "How tall the media is."
+     },
+     {
+      "name": "onBack",
+      "type": "VoidCallback?",
+      "required": false,
+      "doc": "Called by the leading button. Null pops the route."
+     },
+     {
+      "name": "backIcon",
+      "type": "ContrastIconData",
+      "required": false,
+      "default": "ContrastIcons.back",
+      "doc": "The leading glyph: back, or `ContrastIcons.close` for a page that came up over another."
+     },
+     {
+      "name": "backLabel",
+      "type": "String?",
+      "required": false,
+      "doc": "Names the leading button; the platform's \"Back\" by default."
+     },
+     {
+      "name": "actions",
+      "type": "List<Widget> Function(BuildContext context, bool onImage)?",
+      "required": false,
+      "doc": "Buttons at the end of the bar. `onImage` is true while they float over the media: pass it to `ContrastIconButton.onImage`."
+     },
+     {
+      "name": "floatingBar",
+      "type": "Widget?",
+      "required": false,
+      "doc": "The page's one action, floating: usually a `ContrastActionBar`."
+     },
+     {
+      "name": "padding",
+      "type": "EdgeInsets",
+      "required": false,
+      "default": "const EdgeInsets.all(ContrastSpace.lg)",
+      "doc": "The space around `children`."
      }
     ]
    }

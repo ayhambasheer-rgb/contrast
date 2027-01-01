@@ -7,6 +7,7 @@ import { C, Callout, DocText, H2, P, PageHeader, Pager } from "@/components/docs
 import { CodeBlock } from "@/components/docs/code-block";
 import { Icon } from "@/components/contrast/icon";
 import { MotionDemo, ReducedMotionNote } from "@/components/foundations/motion-demo";
+import { TransitionDemo } from "@/components/foundations/transition-demo";
 import { IconGrid } from "@/components/foundations/icon-grid";
 
 const slugs = foundations.map((f) => f.href.split("/").pop()!);
@@ -127,7 +128,7 @@ function Colour() {
       <div className="mt-lg grid gap-md sm:grid-cols-3">
         {[
           ["Hierarchy", "Type role first, then weight, then textSecondary. Space before surfaces before hairlines."],
-          ["State", "Selected is a solid black fill with white content, or a 2px outline for choices. Hover, focus, press are ink at 6, 10 and 12%."],
+          ["State", "A choice is a 1.5px ink outline, with a pale fill on small controls. Solid ink is the primary action, the current place and measured things. Focus and press are ink at 10%; nothing changes on hover."],
           ["Status", "Info and success: icon + words + hairline. Warning: a 2px outline. Error: 2px, a 4px leading bar, a bold title and a diamond icon."],
         ].map(([t, d]) => (
           <div key={t} className="rounded-card border border-border-subtle bg-surface p-lg">
@@ -227,7 +228,7 @@ function Radius() {
           <p className="text-title-small">Pills — controls</p>
           <div className="mt-lg flex flex-wrap gap-sm">
             {["Button", "Chip", "Segment", "Search", "Tag", "Tab"].map((l, i) => (
-              <span key={l} className={`inline-flex h-[40px] items-center rounded-control px-lg text-label-medium ${i === 0 ? "bg-selected text-on-selected" : "border border-border-strong"}`}>{l}</span>
+              <span key={l} className={`inline-flex h-[40px] items-center rounded-control px-lg text-label-large ${i === 0 ? "bg-action text-on-action" : "border border-border-subtle"}`}>{l}</span>
             ))}
           </div>
           <p className="mt-lg text-body-small text-text-secondary">ContrastRadius.control = full (999)</p>
@@ -297,7 +298,7 @@ function Elevation() {
 function Stroke() {
   return (
     <>
-      <PageHeader eyebrow="Foundations" title="Stroke" description="In a monotone system stroke weight is a signal: 1px is structure, 2px means “this one” — selected, in error, focused, status." />
+      <PageHeader eyebrow="Foundations" title="Stroke" description="In a monotone system stroke weight is a signal: 1px is structure, 1.5px means “chosen”, 2px means “look here” — focused, in error, destructive." />
       <H2 id="widths">Widths</H2>
       <div className="mt-lg grid gap-md sm:grid-cols-2">
         {tokens.stroke.map((s) => (
@@ -334,11 +335,36 @@ function Motion() {
       <H2 id="curves">Curves</H2>
       <div className="mt-lg flex flex-col gap-md">
         {tokens.curves.map((c) => (
-          <MotionDemo key={c.name} name={c.name} ms={600} curve={c.css} label={`${c.flutter} — ${c.doc}`} />
+          <MotionDemo key={c.name} name={c.name} ms={c.name === "spring" ? tokens.springRun : 600} curve={c.css} label={`${c.flutter} — ${c.doc}`} />
         ))}
       </div>
-      <H2 id="carousel">Carousel timing</H2>
-      <P className="mt-md">Autoplay advances every <C>carouselInterval</C> (5s) and holds still for <C>carouselResume</C> (8s) after a touch. Under reduce motion it never moves on its own.</P>
+      <H2 id="pages">Moving between pages</H2>
+      <P className="mt-md">The movement says how two pages relate. Anything that is none of these pushes a route and keeps the platform’s own transition.</P>
+      <div className="mt-lg grid gap-lg lg:grid-cols-3">
+        <TransitionDemo title="A card opens its own page" text="It grows into the page, and shrinks back to its place." kind="open" />
+        <TransitionDemo title="The next step" text="Forward comes from the end side, back from the start. Mirrored in right-to-left." kind="step" />
+        <TransitionDemo title="Another section" text="One fades out, the next fades in. Each keeps its scroll position." kind="tab" />
+      </div>
+      <CodeBlock className="mt-lg" code={`// A card that opens its own page
+ContrastOpenCard<void>(
+  cardBuilder: (context, open) => ContrastCard(onTap: open, child: summary),
+  pageBuilder: (context, close) => ContrastListPage(title: 'Order', onBack: close, children: details),
+)
+
+// Steps of a flow, under a ContrastStepIndicator
+ContrastStepSwitcher(index: step, child: steps[step])
+
+// The pages behind the bottom navigation
+ContrastTabSwitcher(index: tab, children: const [Home(), Orders(), Account()])
+
+// A mark of your own that slides between places
+ContrastSpringBuilder(
+  value: selected.toDouble(),
+  builder: (context, at, mark) => Align(alignment: AlignmentDirectional(at, 0), child: mark),
+  child: mark,
+)`} />
+      <H2 id="still">What never moves</H2>
+      <P className="mt-md">Carousels wait for a hand, skeletons are one flat, still tone, and nothing changes on hover. A toast stays <C>toast</C> (3s), or <C>toastWithAction</C> (5s) when it carries an action.</P>
     </>
   );
 }

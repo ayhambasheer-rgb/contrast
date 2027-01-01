@@ -16,13 +16,13 @@ export interface TooltipProps {
 }
 
 /**
- * ContrastTooltip: a short inverse label on hover / focus / long-press. A
- * pill at one line (radius 16), a rounded rectangle when it wraps.
+ * ContrastTooltip: a short inverse label with 4px corners. It waits 800ms, so
+ * a resting pointer does not pop it over the content.
  */
 export function Tooltip({ message, children, side = "top", defaultOpen }: TooltipProps) {
   const scope = useScopeAttrs();
   return (
-    <T.Provider delayDuration={400} skipDelayDuration={200}>
+    <T.Provider delayDuration={800} skipDelayDuration={200}>
       <T.Root defaultOpen={defaultOpen}>
         <T.Trigger asChild>{children}</T.Trigger>
         <T.Portal>
@@ -32,7 +32,7 @@ export function Tooltip({ message, children, side = "top", defaultOpen }: Toolti
             dir={scope.dir}
             className={cn(
               scope.className,
-              "z-50 max-w-[240px] rounded-tooltip bg-surface-inverse px-md py-[6px] text-body-small font-medium text-on-surface-inverse",
+              "z-50 max-w-[240px] rounded-tooltip bg-surface-inverse px-sm py-xs text-body-small text-on-surface-inverse",
               "data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
             )}
           >

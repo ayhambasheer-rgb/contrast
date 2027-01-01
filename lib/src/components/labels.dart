@@ -13,7 +13,7 @@ import '../tokens/tokens.dart';
 /// Don't use for: status of an item (use [ContrastTag]) or long text.
 ///
 /// Anatomy: a solid [ContrastColors.selected] pill with [count] (capped at
-/// [max] as "99+"), or an 8dp dot when [count] is null. Screen readers
+/// [max] as "99+"), or a 6dp dot when [count] is null. Screen readers
 /// hear [semanticLabel] (e.g. "3 unread messages").
 ///
 /// Tokens: [ContrastSize.badge], [ContrastSize.badgeDot],
@@ -68,10 +68,11 @@ class ContrastBadge extends StatelessWidget {
 
 /// The emphasis of a [ContrastTag].
 enum ContrastTagVariant {
-  /// Muted fill. Neutral metadata ("Draft", "Free shipping").
+  /// White with a hairline, so it holds on the canvas and on a sheet alike.
+  /// Neutral metadata ("Draft", "Free shipping").
   neutral,
 
-  /// Hairline outline. Secondary metadata on busy surfaces.
+  /// White with an ink outline. A label that must not be missed.
   outline,
 
   /// Solid inverse fill. The single most important label ("New", "Sold
@@ -88,11 +89,11 @@ enum ContrastTagVariant {
 /// With a [status], the tag leads with the status icon, and an error tag
 /// draws a 2dp outline — status is never colour.
 ///
-/// Anatomy: a pill ([ContrastRadius.control]) with an optional icon and a
-/// one-line label.
+/// Anatomy: a pill ([ContrastRadius.control]), at least 24dp tall, with an
+/// optional icon or live [dot] and a one-line label.
 ///
-/// Tokens: [ContrastRadius.control], [ContrastTypography.labelSmall],
-/// [ContrastSpace.sm] padding.
+/// Tokens: [ContrastRadius.control], [ContrastTypography.labelMedium],
+/// [ContrastSize.tag], [ContrastSpace.md] padding.
 class ContrastTag extends StatelessWidget {
   /// A tag reading [label].
   const ContrastTag({
@@ -101,6 +102,7 @@ class ContrastTag extends StatelessWidget {
     this.variant = ContrastTagVariant.neutral,
     this.status,
     this.icon,
+    this.dot = false,
   });
 
   /// The visible label (one or two words).
@@ -115,6 +117,9 @@ class ContrastTag extends StatelessWidget {
   /// Optional custom icon (ignored when [status] is set).
   final ContrastIconData? icon;
 
+  /// A small dot before the label: happening now.
+  final bool dot;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -126,25 +131,30 @@ class ContrastTag extends StatelessWidget {
       label: status == null ? label : '${status!.label}: $label',
       excludeSemantics: true,
       child: Container(
+        constraints: const BoxConstraints(minHeight: ContrastSize.tag),
         padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: ContrastSpace.md - ContrastSpace.xxs,
+          horizontal: ContrastSpace.md,
           vertical: ContrastSpace.xxs,
         ),
         decoration: BoxDecoration(
           color: switch (variant) {
-            ContrastTagVariant.neutral => c.surfaceMuted,
+            ContrastTagVariant.neutral => c.surface,
             ContrastTagVariant.outline => c.surface,
             ContrastTagVariant.strong => c.surfaceInverse,
           },
           borderRadius: ContrastRadius.controlAll,
-          border: variant == ContrastTagVariant.outline || strongStroke
-              ? Border.all(
-                  color: strong ? c.onSurfaceInverse : c.borderSelected,
+          border: strong && !strongStroke
+              ? null
+              : Border.all(
+                  color: strong
+                      ? c.onSurfaceInverse
+                      : strongStroke || variant == ContrastTagVariant.outline
+                      ? c.borderSelected
+                      : c.borderSubtle,
                   width: strongStroke
                       ? ContrastStroke.strong
                       : ContrastStroke.hairline,
-                )
-              : null,
+                ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -152,13 +162,20 @@ class ContrastTag extends StatelessWidget {
             if (glyph != null) ...[
               ContrastIcon(glyph, size: ContrastSize.iconXs, color: fg),
               ContrastSpace.gapXs,
+            ] else if (dot) ...[
+              Container(
+                width: ContrastSize.dot,
+                height: ContrastSize.dot,
+                decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+              ),
+              ContrastSpace.gapXs,
             ],
             Flexible(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.type.labelSmall.copyWith(color: fg),
+                style: context.type.labelMedium.copyWith(color: fg),
               ),
             ),
           ],

@@ -301,7 +301,7 @@ TextSpan _spans(String text, TextStyle base, ContrastColors c) {
           text: s.substring(1, s.length - 1),
           style: TextStyle(
             fontFamily: 'monospace',
-            backgroundColor: c.surfaceMuted,
+            backgroundColor: c.surfaceSelected,
           ),
         ),
       );

@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../foundations/format.dart';
 import '../foundations/icons.dart';
+import '../foundations/surface.dart';
+import '../foundations/tappable.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
 import 'buttons.dart';
 import 'containers.dart';
 import 'labels.dart';
+import 'selection.dart';
 
 /// A price, with an optional struck-through original and a unit.
 ///
@@ -19,7 +22,8 @@ import 'labels.dart';
 /// A discount is shown by the struck original and a "Was …" reading for
 /// screen readers — never by colour.
 ///
-/// Tokens: [ContrastTypography.titleMedium], [ContrastTypography.bodySmall].
+/// Tokens: [ContrastTypography.labelLarge], [ContrastTypography.titleLarge]
+/// ([large]), [ContrastTypography.bodySmall].
 class ContrastPrice extends StatelessWidget {
   /// A price reading [amount].
   const ContrastPrice({
@@ -27,6 +31,7 @@ class ContrastPrice extends StatelessWidget {
     required this.amount,
     this.original,
     this.unit,
+    this.from,
     this.large = false,
   });
 
@@ -39,6 +44,9 @@ class ContrastPrice extends StatelessWidget {
   /// After the amount ("/ month", "per person").
   final String? unit;
 
+  /// A word before the amount when it is the lowest of several ("from").
+  final String? from;
+
   /// Title-large instead of title-medium (the checkout footer).
   final bool large;
 
@@ -48,18 +56,21 @@ class ContrastPrice extends StatelessWidget {
     final t = context.type;
     return Semantics(
       label: [
+        if (from != null) from!,
         amount,
         if (unit != null) unit!,
         if (original != null) 'was $original',
       ].join(' '),
       excludeSemantics: true,
       child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.end,
-        spacing: ContrastSpace.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: ContrastSpace.sm,
         children: [
+          if (from != null)
+            Text(from!, style: t.bodySmall.copyWith(color: c.textSecondary)),
           Text(
             amount,
-            style: (large ? t.titleLarge : t.titleMedium).emphasized.tabular,
+            style: (large ? t.titleLarge : t.labelLarge.emphasized).tabular,
           ),
           if (unit != null)
             Text(unit!, style: t.bodySmall.copyWith(color: c.textSecondary)),
@@ -78,13 +89,14 @@ class ContrastPrice extends StatelessWidget {
   }
 }
 
-/// The sticky checkout footer: the total (label over price) on the start
-/// side and the primary pill on the end, with an optional secondary text
-/// action; a hairline on top and the bottom safe area below.
+/// The sticky checkout footer: the total on one line (label, then the price),
+/// a full-width primary button under it and an optional text action; a
+/// hairline on top and the bottom safe area below.
 ///
 /// Use for: the one action that completes a screen (Pay, Book, Continue)
 /// with its total. Put it in `Scaffold(bottomNavigationBar:)`. Don't use
-/// with a [ContrastBottomNav] on the same screen.
+/// with a [ContrastBottomNav] on the same screen. On a product or detail
+/// page, use the floating [ContrastActionBar] instead.
 ///
 /// Tokens: [ContrastColors.surface], [ContrastColors.borderSubtle],
 /// [ContrastSize.controlLg], [ContrastSpace.lg].
@@ -130,140 +142,247 @@ class ContrastActionFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final t = context.type;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.surface,
         border: Border(top: BorderSide(color: c.borderSubtle)),
       ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          ContrastSpace.lg,
-          ContrastSpace.md,
-          ContrastSpace.lg,
-          ContrastSpace.md + bottom,
-        ),
-        child: Row(
-          children: [
-            if (total != null)
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (totalLabel != null)
-                      Text(
-                        totalLabel!,
-                        style: context.type.labelMedium.copyWith(
-                          color: c.textSecondary,
+      child: ContrastSurfaceScope(
+        filled: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            ContrastSpace.lg,
+            ContrastSpace.md,
+            ContrastSpace.lg,
+            ContrastSpace.sm + bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (total != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    bottom: ContrastSpace.md,
+                  ),
+                  child: MergeSemantics(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: ContrastSpace.md,
+                      children: [
+                        Text(totalLabel ?? 'Total', style: t.labelLarge),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: ContrastSpace.sm,
+                          children: [
+                            if (original != null)
+                              Text(
+                                original!,
+                                semanticsLabel: 'was $original',
+                                style: t.bodySmall.tabular.copyWith(
+                                  color: c.textSecondary,
+                                  decoration: TextDecoration.lineThrough,
+                                  decorationColor: c.textSecondary,
+                                ),
+                              ),
+                            Text(
+                              total!,
+                              style: t.titleMedium.emphasized.tabular,
+                            ),
+                          ],
                         ),
-                      ),
-                    ContrastPrice(
-                      amount: total!,
-                      original: original,
-                      large: true,
+                      ],
                     ),
-                    if (secondaryLabel != null)
-                      ContrastButton(
-                        label: secondaryLabel!,
-                        variant: ContrastButtonVariant.tertiary,
-                        size: ContrastButtonSize.small,
-                        onPressed: onSecondary,
-                      ),
-                  ],
+                  ),
                 ),
-              )
-            else if (secondaryLabel != null) ...[
               ContrastButton(
-                label: secondaryLabel!,
-                variant: ContrastButtonVariant.tertiary,
-                onPressed: onSecondary,
-              ),
-              const Spacer(),
-            ],
-            ContrastSpace.gapMd,
-            Flexible(
-              flex: total == null && secondaryLabel == null ? 1 : 0,
-              child: ContrastButton(
                 label: actionLabel,
                 onPressed: onAction,
                 loading: loading,
-                size: ContrastButtonSize.large,
-                expand: total == null && secondaryLabel == null,
+                expand: true,
               ),
-            ),
-          ],
+              if (secondaryLabel != null)
+                Center(
+                  child: ContrastButton(
+                    label: secondaryLabel!,
+                    variant: ContrastButtonVariant.tertiary,
+                    onPressed: onSecondary,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// One fact as a row: an optional icon, the label on the start side and
-/// the value on the end; the value may wrap under the label at large text.
+/// One fact about a thing: an icon, a small label and the value under it.
 ///
-/// Use for: details on a confirmation, an order, a profile. Don't use for:
-/// navigation rows (use [ContrastListTile]).
+/// Use for: details on a confirmation, an order, a profile (when, where,
+/// who). Don't use for: amounts in a summary (use [ContrastSummaryRow]) or
+/// plain navigation rows (use [ContrastListTile]).
 ///
-/// Tokens: [ContrastTypography.bodyMedium], [ContrastSize.minTouch].
+/// With [onTap] the row opens something and ends in a chevron; [card] puts
+/// it on its own white surface.
+///
+/// Tokens: [ContrastTypography.bodySmall] (label),
+/// [ContrastTypography.labelLarge] (value), [ContrastSize.iconMd],
+/// [ContrastRadius.container].
 class ContrastInfoRow extends StatelessWidget {
-  /// A row: [label] — [value].
+  /// A row: [label] over [value].
   const ContrastInfoRow({
     super.key,
     required this.label,
     required this.value,
     this.icon,
-    this.emphasize = false,
+    this.onTap,
+    this.card = false,
   });
 
-  /// What the value is.
+  /// What the fact is.
   final String label;
 
-  /// The value.
+  /// The fact.
   final String value;
 
   /// An optional leading icon.
   final ContrastIconData? icon;
 
-  /// Bold value (a total, a status).
-  final bool emphasize;
+  /// Opens the thing it names (a map, a calendar).
+  final VoidCallback? onTap;
+
+  /// Draws the row on its own white surface.
+  final bool card;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = context.type;
-    return Semantics(
-      label: '$label: $value',
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: ContrastSize.controlMd),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: ContrastSpace.sm),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (icon != null) ...[
-                ContrastIcon(
-                  icon!,
-                  size: ContrastSize.iconSm,
-                  color: c.textSecondary,
+    final row = Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: card ? ContrastSpace.lg : 0,
+        vertical: ContrastSpace.md,
+      ),
+      child: Row(
+        children: [
+          if (icon != null) ...[
+            ContrastIcon(icon!, color: c.textSecondary),
+            ContrastSpace.gapMd,
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: t.bodySmall.copyWith(color: c.textSecondary),
                 ),
-                ContrastSpace.gapMd,
+                Text(value, style: t.labelLarge),
               ],
+            ),
+          ),
+          if (onTap != null)
+            ContrastIcon(ContrastIcons.chevronForward, color: c.textSecondary),
+        ],
+      ),
+    );
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      label: '$label: $value',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: !card && onTap == null
+          ? row
+          : ContrastFocusHost(
+              shape: ContrastShape.container,
+              builder: (context, node) => Material(
+                color: card ? c.surface : Colors.transparent,
+                shape: ContrastShape.container,
+                clipBehavior: Clip.antiAlias,
+                // contrast-ignore: raw-gesture — semantics are set above.
+                child: InkWell(focusNode: node, onTap: onTap, child: row),
+              ),
+            ),
+    );
+  }
+}
+
+/// One line of a summary: a label on the start side, its value on the end.
+///
+/// Use for: prices in a basket or receipt, key–value details. Don't use for:
+/// facts with an icon (use [ContrastInfoRow]).
+///
+/// Long values wrap within 60% of the row; short ones stay at the edge. The
+/// total is [emphasized].
+///
+/// Tokens: [ContrastTypography.bodyMedium], [ContrastTypography.titleMedium]
+/// (total), [ContrastSpace.xs].
+class ContrastSummaryRow extends StatelessWidget {
+  /// A line reading [label] … [value].
+  const ContrastSummaryRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.caption,
+    this.emphasized = false,
+  });
+
+  /// What the line is.
+  final String label;
+
+  /// Its value, already formatted.
+  final String value;
+
+  /// A small line under the label.
+  final String? caption;
+
+  /// The total: a heavier label and a larger, bold value.
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.type;
+    return Semantics(
+      container: true,
+      label: ['$label: $value', ?caption].join(', '),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: ContrastSpace.xs),
+        child: LayoutBuilder(
+          builder: (context, box) => Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
               Expanded(
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  spacing: ContrastSpace.md,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       label,
-                      style: t.bodyMedium.copyWith(color: c.textSecondary),
+                      style: emphasized ? t.labelLarge : t.bodyMedium,
                     ),
-                    Text(
-                      value,
-                      textAlign: TextAlign.end,
-                      style: emphasize ? t.bodyMedium.emphasized : t.bodyMedium,
-                    ),
+                    if (caption != null)
+                      Text(
+                        caption!,
+                        style: t.bodySmall.copyWith(
+                          color: context.colors.textSecondary,
+                        ),
+                      ),
                   ],
+                ),
+              ),
+              ContrastSpace.gapMd,
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  style: (emphasized ? t.titleMedium.emphasized : t.bodyMedium)
+                      .tabular,
                 ),
               ),
             ],
@@ -274,46 +393,81 @@ class ContrastInfoRow extends StatelessWidget {
   }
 }
 
-/// A card of key–value rows with an optional title, separated by
-/// hairlines.
+/// A card of key–value rows with an optional title and an Edit action.
 ///
-/// Use for: order details, account facts, specifications. Don't use for:
-/// comparisons across records (use [ContrastTable]).
+/// Use for: order details, account facts, the review step of a flow. Don't
+/// use for: comparisons across records (use [ContrastTable]).
 ///
-/// Tokens: [ContrastRadius.card], [ContrastColors.borderSubtle],
-/// [ContrastTypography.titleSmall].
+/// Anatomy: a 48dp title row with an optional Edit, one
+/// [ContrastSummaryRow] per fact, and an optional [footer] under a hairline.
+///
+/// Tokens: [ContrastRadius.card], [ContrastTypography.titleMedium],
+/// [ContrastTypography.bodyMedium], [ContrastSpace.lg].
 class ContrastKeyValueCard extends StatelessWidget {
   /// A card of [rows].
-  const ContrastKeyValueCard({super.key, required this.rows, this.title});
+  const ContrastKeyValueCard({
+    super.key,
+    required this.rows,
+    this.title,
+    this.onEdit,
+    this.editLabel = 'Edit',
+    this.footer,
+  });
 
-  /// The (label, value) rows.
+  /// The facts, in order, as `(label, value)`.
   final List<(String label, String value)> rows;
 
-  /// An optional title.
+  /// An optional card title.
   final String? title;
+
+  /// Goes back to change these facts.
+  final VoidCallback? onEdit;
+
+  /// The label of the edit action.
+  final String editLabel;
+
+  /// A widget under a hairline: the total, a note.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) => ContrastCard(
-    padding: const EdgeInsetsDirectional.fromSTEB(
-      ContrastSpace.lg,
-      ContrastSpace.sm,
-      ContrastSpace.lg,
-      ContrastSpace.sm,
+    padding: const EdgeInsets.symmetric(
+      horizontal: ContrastSpace.lg,
+      vertical: ContrastSpace.md,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: ContrastSpace.sm),
-            child: Semantics(
-              header: true,
-              child: Text(title!, style: context.type.titleSmall),
+        if (title != null || onEdit != null)
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: ContrastSize.minTouch),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      title ?? '',
+                      style: context.type.titleMedium.emphasized,
+                    ),
+                  ),
+                ),
+                if (onEdit != null)
+                  ContrastButton(
+                    label: editLabel,
+                    semanticLabel: title == null
+                        ? editLabel
+                        : '$editLabel: $title',
+                    variant: ContrastButtonVariant.tertiary,
+                    onPressed: onEdit,
+                  ),
+              ],
             ),
           ),
-        for (var i = 0; i < rows.length; i++) ...[
-          if (i > 0 || title != null) const Divider(),
-          ContrastInfoRow(label: rows[i].$1, value: rows[i].$2),
+        for (final (k, v) in rows) ContrastSummaryRow(label: k, value: v),
+        if (footer != null) ...[
+          const Divider(height: ContrastSpace.xl),
+          footer!,
         ],
       ],
     ),
@@ -333,7 +487,7 @@ class ContrastAvatarGroup extends StatelessWidget {
   const ContrastAvatarGroup({
     super.key,
     required this.names,
-    this.max = 4,
+    this.max = 3,
     this.size = ContrastSize.avatarSm,
   });
 
@@ -351,6 +505,7 @@ class ContrastAvatarGroup extends StatelessWidget {
     final c = context.colors;
     final shown = names.take(max).toList();
     final rest = names.length - shown.length;
+    // A fifth under the next one: any more and it would cover the initials.
     final step = size * 0.8;
     final count = shown.length + (rest > 0 ? 1 : 0);
     Widget ring(Widget child) => Container(
@@ -383,7 +538,7 @@ class ContrastAvatarGroup extends StatelessWidget {
                     height: size,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: c.surfaceInverse,
+                      color: c.surfaceMuted,
                       shape: BoxShape.circle,
                     ),
                     child: FittedBox(
@@ -391,8 +546,8 @@ class ContrastAvatarGroup extends StatelessWidget {
                         padding: const EdgeInsets.all(ContrastSpace.xxs),
                         child: Text(
                           '+${ContrastFormat.number(rest)}',
-                          style: context.type.labelSmall.copyWith(
-                            color: c.onSurfaceInverse,
+                          style: context.type.labelMedium.copyWith(
+                            color: c.textPrimary,
                           ),
                         ),
                       ),
@@ -414,14 +569,17 @@ class ContrastAvatarGroup extends StatelessWidget {
 /// top of a page. Don't use for: inline messages (use [ContrastNotice]) or
 /// empty lists (use [ContrastEmptyState]).
 ///
-/// Tokens: [ContrastColors.surfaceInverse], [ContrastSize.avatarLg],
-/// [ContrastTypography.headlineSmall].
+/// The mark settles into place once (still under reduce motion).
+///
+/// Tokens: [ContrastColors.surfaceInverse], [ContrastSize.statusMark],
+/// [ContrastSize.iconMark], [ContrastTypography.headlineMedium].
 class ContrastResultHeader extends StatelessWidget {
   /// A result header for [status].
   const ContrastResultHeader({
     super.key,
     required this.title,
     this.message,
+    this.reference,
     this.status = ContrastStatus.success,
   });
 
@@ -430,6 +588,9 @@ class ContrastResultHeader extends StatelessWidget {
 
   /// What it means or what comes next.
   final String? message;
+
+  /// A number to keep, as `(label, value)`: ("Order number", "#1042").
+  final (String label, String value)? reference;
 
   /// The outcome (icon and spoken word).
   final ContrastStatus status;
@@ -444,18 +605,27 @@ class ContrastResultHeader extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: ContrastSize.avatarLg,
-            height: ContrastSize.avatarLg,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: c.surfaceInverse,
-              shape: BoxShape.circle,
-            ),
-            child: ContrastIcon(
-              status.icon,
-              size: ContrastSize.iconLg,
-              color: c.onSurfaceInverse,
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.6, end: 1),
+            duration: ContrastMotion.of(context, ContrastMotion.slow),
+            curve: ContrastMotion.enter,
+            builder: (_, v, child) => Transform.scale(scale: v, child: child),
+            child: Container(
+              width: ContrastSize.statusMark,
+              height: ContrastSize.statusMark,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: c.surfaceInverse,
+                shape: BoxShape.circle,
+              ),
+              child: ContrastIcon(
+                // The circle is the mark: success needs only its tick.
+                status == ContrastStatus.success
+                    ? ContrastIcons.check
+                    : status.icon,
+                size: ContrastSize.iconMark,
+                color: c.onSurfaceInverse,
+              ),
             ),
           ),
           ContrastSpace.gapLg,
@@ -464,9 +634,27 @@ class ContrastResultHeader extends StatelessWidget {
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: context.type.headlineSmall,
+              style: context.type.headlineMedium,
             ),
           ),
+          if (reference case (final label, final value)) ...[
+            ContrastSpace.gapXs,
+            Text.rich(
+              TextSpan(
+                text: '$label  ',
+                style: context.type.bodyMedium.copyWith(color: c.textSecondary),
+                children: [
+                  TextSpan(
+                    text: ContrastFormat.isolate(value),
+                    style: context.type.labelLarge.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
           if (message != null) ...[
             ContrastSpace.gapSm,
             Text(
@@ -513,7 +701,7 @@ class ContrastTimelineItem {
 /// for: steps the user moves through (use [ContrastStepIndicator]).
 ///
 /// Tokens: [ContrastColors.selected], [ContrastColors.borderStrong],
-/// [ContrastStroke.strong], [ContrastSize.pageDot].
+/// [ContrastStroke.strong], [ContrastTypography.labelLarge].
 class ContrastTimeline extends StatelessWidget {
   /// A timeline of [items].
   const ContrastTimeline({super.key, required this.items});
@@ -593,8 +781,8 @@ class ContrastTimeline extends StatelessWidget {
                           Text(
                             items[i].title,
                             style: items[i].done
-                                ? t.bodyLarge.emphasized
-                                : t.bodyLarge,
+                                ? t.labelLarge.emphasized
+                                : t.labelLarge,
                           ),
                           if (items[i].detail != null)
                             Text(
@@ -612,6 +800,564 @@ class ContrastTimeline extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// One fact in a [ContrastFactsGrid].
+@immutable
+class ContrastFact {
+  /// A fact: [value] named by [label].
+  const ContrastFact({
+    required this.icon,
+    required this.value,
+    required this.label,
+  });
+
+  /// Names the fact at a glance.
+  final ContrastIconData icon;
+
+  /// The fact ("3 h").
+  final String value;
+
+  /// What it measures ("Duration").
+  final String label;
+}
+
+/// Key facts as equal tiles, three to a row.
+///
+/// Use for: the three or six things people check first on a detail page
+/// (duration, size, distance). Don't use for: long values (use
+/// [ContrastInfoRow]) or prices (use [ContrastSummaryRow]).
+///
+/// Each tile is an icon over its value and label on a neutral fill; every
+/// row takes one height, also when a value wraps.
+///
+/// Tokens: [ContrastColors.surfaceMuted], [ContrastRadius.container],
+/// [ContrastTypography.labelLarge], [ContrastTypography.bodySmall].
+class ContrastFactsGrid extends StatelessWidget {
+  /// A grid of [facts].
+  const ContrastFactsGrid({super.key, required this.facts});
+
+  /// The facts, in order.
+  final List<ContrastFact> facts;
+
+  static const int _columns = 3;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var r = 0; r < facts.length; r += _columns) ...[
+        if (r > 0) ContrastSpace.gapSm,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = r; i < r + _columns; i++) ...[
+                if (i > r) ContrastSpace.gapSm,
+                Expanded(
+                  child: i < facts.length
+                      ? _tile(context, facts[i])
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    ],
+  );
+
+  Widget _tile(BuildContext context, ContrastFact fact) {
+    final c = context.colors;
+    final t = context.type;
+    return Semantics(
+      container: true,
+      label: '${fact.label}: ${fact.value}',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          vertical: ContrastSpace.lg,
+          horizontal: ContrastSpace.sm,
+        ),
+        decoration: BoxDecoration(
+          color: ContrastSurfaceScope.fieldFill(context),
+          borderRadius: ContrastRadius.containerAll,
+        ),
+        child: Column(
+          children: [
+            ContrastIcon(fact.icon),
+            ContrastSpace.gapSm,
+            Text(fact.value, textAlign: TextAlign.center, style: t.labelLarge),
+            Text(
+              fact.label,
+              textAlign: TextAlign.center,
+              style: t.bodySmall.copyWith(color: c.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A share of a whole: a label, a bar and its reading.
+///
+/// Use for: the split of ratings, a fit or match score, usage. Don't use
+/// for: progress of a task (use [ContrastProgressBar]) or a level out of a
+/// few named steps (use [ContrastLevelMeter]).
+///
+/// Tokens: [ContrastSize.meterTrack], [ContrastColors.selected],
+/// [ContrastColors.borderSubtle], [ContrastTypography.labelLarge].
+class ContrastMeterRow extends StatelessWidget {
+  /// A bar filled to [value].
+  const ContrastMeterRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.reading,
+    this.showReading = true,
+    this.labelWidth,
+    this.semanticLabel,
+  });
+
+  /// What is measured.
+  final String label;
+
+  /// The share, 0 to 1.
+  final double value;
+
+  /// The reading after the bar; the percentage by default.
+  final String? reading;
+
+  /// Whether the reading is drawn. Screen readers always hear it.
+  final bool showReading;
+
+  /// A fixed label width, so a stack of meters lines up.
+  final double? labelWidth;
+
+  /// What screen readers hear in place of [label].
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    final v = value.clamp(0.0, 1.0);
+    final figure = reading ?? ContrastFormat.percent(v);
+    final name = Text(label, style: t.labelLarge.tabular);
+    return Semantics(
+      container: true,
+      label: semanticLabel ?? label,
+      value: figure,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: ContrastSpace.xxs),
+        child: Row(
+          children: [
+            if (labelWidth == null)
+              Flexible(child: name)
+            else
+              ConstrainedBox(
+                constraints: BoxConstraints(minWidth: labelWidth!),
+                child: name,
+              ),
+            ContrastSpace.gapSm,
+            Expanded(
+              flex: labelWidth == null ? 2 : 1,
+              child: ClipRRect(
+                borderRadius: ContrastRadius.controlAll,
+                child: LinearProgressIndicator(
+                  value: v,
+                  minHeight: ContrastSize.meterTrack,
+                  color: c.selected,
+                  backgroundColor: c.borderSubtle,
+                ),
+              ),
+            ),
+            if (showReading) ...[
+              ContrastSpace.gapSm,
+              Text(
+                figure,
+                style: t.labelLarge.tabular.copyWith(color: c.textSecondary),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A level out of a few named steps: difficulty, spice, firmness.
+///
+/// Use for: a scale people know by name ("Easy" to "Hard"). Don't use for:
+/// percentages (use [ContrastMeterRow]) or steps in a flow (use
+/// [ContrastStepIndicator]).
+///
+/// The level is written out, so it is never carried by the bars alone.
+///
+/// Tokens: [ContrastSize.meterTrack], [ContrastColors.selected],
+/// [ContrastColors.borderSubtle], [ContrastTypography.labelLarge].
+class ContrastLevelMeter extends StatelessWidget {
+  /// [label] at [level] (from 1) of [levels].
+  const ContrastLevelMeter({
+    super.key,
+    required this.label,
+    required this.level,
+    required this.levels,
+    this.note,
+    this.icon,
+  });
+
+  /// What is rated.
+  final String label;
+
+  /// The level, from 1 to the number of [levels].
+  final int level;
+
+  /// The names, lowest first.
+  final List<String> levels;
+
+  /// One line that explains the level.
+  final String? note;
+
+  /// An optional leading icon.
+  final ContrastIconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    final quiet = t.bodySmall.copyWith(color: c.textSecondary);
+    return Semantics(
+      container: true,
+      label: [
+        '$label: ${levels[level - 1]}, $level of ${levels.length}',
+        ?note,
+      ].join('. '),
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[
+                ContrastIcon(icon!, size: ContrastSize.iconSm),
+                ContrastSpace.gapSm,
+              ],
+              Expanded(child: Text(label, style: quiet)),
+              Text(levels[level - 1], style: t.labelLarge),
+            ],
+          ),
+          ContrastSpace.gapXs,
+          Row(
+            children: [
+              for (var i = 0; i < levels.length; i++) ...[
+                if (i > 0) ContrastSpace.gapXs,
+                Expanded(
+                  child: Container(
+                    height: ContrastSize.meterTrack,
+                    decoration: ShapeDecoration(
+                      color: i < level ? c.selected : c.borderSubtle,
+                      shape: ContrastShape.pill,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (note != null) ...[ContrastSpace.gapXs, Text(note!, style: quiet)],
+        ],
+      ),
+    );
+  }
+}
+
+/// What is included and what is not, as ticked and crossed lines.
+///
+/// Use for: what a price or plan covers. Don't use for: tasks (use
+/// [ContrastChecklistItem]) or comparing plans side by side (use
+/// [ContrastTable]).
+///
+/// The mark, the ink and the spoken word all say which is which.
+///
+/// Tokens: [ContrastColors.surfaceInverse], [ContrastColors.surfaceMuted],
+/// [ContrastSize.iconSm], [ContrastSize.iconXxs],
+/// [ContrastTypography.bodyMedium].
+class ContrastInclusionList extends StatelessWidget {
+  /// Ticks [included] and crosses [excluded].
+  const ContrastInclusionList({
+    super.key,
+    required this.included,
+    this.excluded = const [],
+    this.title = 'Included',
+    this.excludedTitle = 'Not included',
+  });
+
+  /// What is covered.
+  final List<String> included;
+
+  /// What is not.
+  final List<String> excluded;
+
+  /// The heading over [included].
+  final String title;
+
+  /// The heading over [excluded].
+  final String excludedTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: ContrastSpace.md),
+      child: Semantics(
+        header: true,
+        child: Text(text, style: t.titleMedium.emphasized),
+      ),
+    );
+    Widget line(String text, {required bool yes}) => Semantics(
+      container: true,
+      label: '${yes ? title : excludedTitle}: $text',
+      excludeSemantics: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: ContrastSize.iconSm,
+            height: ContrastSize.iconSm,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: yes
+                  ? c.surfaceInverse
+                  : ContrastSurfaceScope.fieldFill(context),
+              shape: BoxShape.circle,
+            ),
+            child: ContrastIcon(
+              yes ? ContrastIcons.check : ContrastIcons.close,
+              size: ContrastSize.iconXxs,
+              color: yes ? c.onSurfaceInverse : c.textSecondary,
+            ),
+          ),
+          ContrastSpace.gapSm,
+          Expanded(
+            child: Text(
+              text,
+              style: t.bodyMedium.copyWith(
+                color: yes ? c.textPrimary : c.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        heading(title),
+        for (var i = 0; i < included.length; i++) ...[
+          if (i > 0) ContrastSpace.gapSm,
+          line(included[i], yes: true),
+        ],
+        if (excluded.isNotEmpty) ...[
+          ContrastSpace.gapLg,
+          heading(excludedTitle),
+          for (var i = 0; i < excluded.length; i++) ...[
+            if (i > 0) ContrastSpace.gapSm,
+            line(excluded[i], yes: false),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+/// One line of a basket: a thumbnail, the product, its price and a stepper.
+///
+/// Use for: the basket and the order review. Don't use for: browsing (use a
+/// [ContrastCard] or [ContrastListTile]).
+///
+/// The minus at one is a bin: that tap collapses the line for 200ms, taking
+/// no more taps, then calls [onRemove]; there is no separate delete button.
+///
+/// Tokens: [ContrastSize.thumbLg], [ContrastRadius.container],
+/// [ContrastTypography.labelLarge], [ContrastMotion.quick].
+class ContrastCartLine extends StatefulWidget {
+  /// A basket line for [title].
+  const ContrastCartLine({
+    super.key,
+    required this.title,
+    required this.price,
+    required this.quantity,
+    required this.onQuantity,
+    required this.onRemove,
+    this.image,
+    this.icon = ContrastIcons.image,
+    this.variant,
+    this.original,
+    this.maxQuantity = 9,
+  });
+
+  /// The product.
+  final String title;
+
+  /// The line's price for this [quantity], already formatted.
+  final String price;
+
+  /// How many.
+  final int quantity;
+
+  /// Called with the new quantity (never 0).
+  final ValueChanged<int> onQuantity;
+
+  /// Called once the line has collapsed.
+  final VoidCallback onRemove;
+
+  /// The product photo.
+  final ImageProvider? image;
+
+  /// The glyph shown without an [image].
+  final ContrastIconData icon;
+
+  /// The chosen option ("Large, black").
+  final String? variant;
+
+  /// The struck price before a discount.
+  final String? original;
+
+  /// The most one line allows.
+  final int maxQuantity;
+
+  @override
+  State<ContrastCartLine> createState() => _ContrastCartLineState();
+}
+
+class _ContrastCartLineState extends State<ContrastCartLine>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shown = AnimationController(
+    vsync: this,
+    duration: ContrastMotion.quick,
+    value: 1,
+  );
+  bool _removing = false;
+  bool _reported = false;
+
+  @override
+  void didUpdateWidget(ContrastCartLine old) {
+    super.didUpdateWidget(old);
+    // In a list without keys this state is handed the next line once the
+    // removal went out: show that one whole.
+    if (_reported) {
+      _reported = false;
+      _removing = false;
+      _shown.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _shown.dispose();
+    super.dispose();
+  }
+
+  Future<void> _remove() async {
+    if (_removing) return;
+    setState(() => _removing = true);
+    if (!ContrastMotion.reduced(context)) {
+      await _shown.animateTo(0, curve: ContrastMotion.exit);
+    }
+    if (!mounted) return;
+    _reported = true;
+    widget.onRemove();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final t = context.type;
+    final w = widget;
+    return IgnorePointer(
+      ignoring: _removing,
+      child: FadeTransition(
+        opacity: _shown,
+        child: SizeTransition(
+          sizeFactor: _shown,
+          alignment: AlignmentDirectional.topStart,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: ContrastSpace.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: ContrastSize.thumbLg,
+                  height: ContrastSize.thumbLg,
+                  clipBehavior: Clip.antiAlias,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: ContrastSurfaceScope.fieldFill(context),
+                    borderRadius: ContrastRadius.containerAll,
+                  ),
+                  foregroundDecoration: BoxDecoration(
+                    borderRadius: ContrastRadius.containerAll,
+                    border: Border.all(color: c.borderSubtle),
+                  ),
+                  child: w.image == null
+                      ? ContrastIcon(w.icon, color: c.textSecondary)
+                      : Image(
+                          image: w.image!,
+                          width: ContrastSize.thumbLg,
+                          height: ContrastSize.thumbLg,
+                          fit: BoxFit.cover,
+                          excludeFromSemantics: true,
+                        ),
+                ),
+                ContrastSpace.gapMd,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        w.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.labelLarge,
+                      ),
+                      if (w.variant != null)
+                        Text(
+                          w.variant!,
+                          style: t.bodySmall.copyWith(color: c.textSecondary),
+                        ),
+                      ContrastSpace.gapXs,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ContrastPrice(
+                              amount: w.price,
+                              original: w.original,
+                            ),
+                          ),
+                          ContrastQuantityStepper(
+                            value: w.quantity,
+                            max: w.maxQuantity,
+                            semanticLabel: w.title,
+                            onChanged: (q) =>
+                                q == 0 ? _remove() : w.onQuantity(q),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

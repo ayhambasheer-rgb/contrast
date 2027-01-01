@@ -27,5 +27,5 @@ export function hashToPath(hash: string): string {
 /** Whether a hash names a route (rather than a heading on the page). */
 export function isRouteHash(hash: string) {
   const h = hash.replace(/^#/, "");
-  return ["home", "introduction", "getting-started", "claude-code", "gallery", ...sections].includes(h) || sections.some((s) => h.startsWith(`${s}-`));
+  return ["home", "introduction", "getting-started", "studio", "claude-code", "gallery", ...sections].includes(h) || sections.some((s) => h.startsWith(`${s}-`));
 }

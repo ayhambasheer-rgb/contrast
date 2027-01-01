@@ -6,12 +6,14 @@ import '../foundations/format.dart';
 import '../foundations/icons.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
+import 'buttons.dart';
 import 'containers.dart';
+import 'content.dart';
 import 'labels.dart';
 
 /// Five read-only stars for one score: solid ink up to the score, solid
 /// grey after it (no outlines — an outline star reads as a favourite to
-/// tap). Fractions round down: 4.6 shows four stars.
+/// tap). Fractions round to the nearest half: 4.6 shows four and a half.
 ///
 /// Use for: the stars of one review or an average. Don't use for: input
 /// (use [ContrastRatingInput]).
@@ -35,7 +37,9 @@ class ContrastStars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final whole = rating.floor().clamp(0, 5);
+    final halves = (rating.clamp(0, 5) * 2).round();
+    Widget star(Color color) =>
+        ContrastIcon(ContrastIcons.starFilled, size: size, color: color);
     return Semantics(
       label: '${ContrastFormat.number(rating, decimals: 1)} out of 5 stars',
       excludeSemantics: true,
@@ -43,11 +47,26 @@ class ContrastStars extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < 5; i++)
-            ContrastIcon(
-              ContrastIcons.starFilled,
-              size: size,
-              color: i < whole ? c.textPrimary : c.borderStrong,
-            ),
+            if (halves >= (i + 1) * 2)
+              star(c.textPrimary)
+            else if (halves == i * 2 + 1)
+              // Half: the ink star clipped to its reading-start half over the
+              // grey one.
+              Stack(
+                alignment: AlignmentDirectional.centerStart,
+                children: [
+                  star(c.borderStrong),
+                  ClipRect(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: 0.5,
+                      child: star(c.textPrimary),
+                    ),
+                  ),
+                ],
+              )
+            else
+              star(c.borderStrong),
         ],
       ),
     );
@@ -60,7 +79,7 @@ class ContrastStars extends StatelessWidget {
 /// Use for: a rating beside a title or price. Don't use for: the stars of
 /// one review (use [ContrastStars]).
 ///
-/// Tokens: [ContrastSize.iconXs], [ContrastTypography.bodyMedium],
+/// Tokens: [ContrastSize.iconSm], [ContrastTypography.bodyMedium],
 /// [ContrastTypography.bodySmall].
 class ContrastRating extends StatelessWidget {
   /// A rating of [value] from [count] reviews.
@@ -86,7 +105,7 @@ class ContrastRating extends StatelessWidget {
         children: [
           ContrastIcon(
             ContrastIcons.starFilled,
-            size: ContrastSize.iconXs,
+            size: ContrastSize.iconSm,
             color: c.textPrimary,
           ),
           ContrastSpace.gapXs,
@@ -111,8 +130,7 @@ class ContrastRating extends StatelessWidget {
 /// beside an item (use [ContrastRating]).
 ///
 /// Tokens: [ContrastColors.surface], [ContrastRadius.card],
-/// [ContrastTypography.headlineMedium], [ContrastSize.progressTrack],
-/// [ContrastRadius.control].
+/// [ContrastTypography.headlineMedium]; the bars are [ContrastMeterRow]s.
 class ContrastRatingSummary extends StatelessWidget {
   /// A summary of [average] from [count] reviews.
   const ContrastRatingSummary({
@@ -156,7 +174,7 @@ class ContrastRatingSummary extends StatelessWidget {
         ),
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: ContrastStars(rating: average, size: ContrastSize.iconSm),
+          child: ContrastStars(rating: average, size: ContrastSize.iconControl),
         ),
         ContrastSpace.gapXs,
         Text(
@@ -168,49 +186,26 @@ class ContrastRatingSummary extends StatelessWidget {
     return ContrastCard(
       child: Row(
         children: [
-          Flexible(flex: 2, child: summary),
+          if (dist == null)
+            Expanded(child: summary)
+          else
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: ContrastSize.barPill),
+              child: summary,
+            ),
           if (dist != null) ...[
             ContrastSpace.gapXl,
             Expanded(
-              flex: 3,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   for (var i = 0; i < 5 && i < dist.length; i++)
-                    Semantics(
-                      label:
-                          '${5 - i} stars, ${ContrastFormat.percent(dist[i])}',
-                      excludeSemantics: true,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: ContrastSpace.xxs,
-                        ),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              width: ContrastSize.iconXs,
-                              child: Text(
-                                '${5 - i}',
-                                style: t.labelMedium.tabular.copyWith(
-                                  color: c.textSecondary,
-                                ),
-                              ),
-                            ),
-                            ContrastSpace.gapXs,
-                            Expanded(
-                              child: ClipRRect(
-                                borderRadius: ContrastRadius.controlAll,
-                                child: LinearProgressIndicator(
-                                  value: dist[i].clamp(0, 1),
-                                  minHeight: ContrastSize.progressTrack,
-                                  color: c.textPrimary,
-                                  backgroundColor: c.surfaceMuted,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                    ContrastMeterRow(
+                      label: '${5 - i}',
+                      semanticLabel: '${5 - i} stars',
+                      value: dist[i],
+                      showReading: false,
+                      labelWidth: ContrastSize.iconXs,
                     ),
                 ],
               ),
@@ -228,7 +223,7 @@ class ContrastRatingSummary extends StatelessWidget {
 /// Use for: a customer review in a list, a sheet or a rail. Don't use for:
 /// short quotes or testimonials (use a [ContrastCard] with text).
 ///
-/// Tokens: [ContrastRadius.card], [ContrastTypography.titleSmall],
+/// Tokens: [ContrastRadius.card], [ContrastTypography.titleMedium],
 /// [ContrastTypography.bodyMedium], [ContrastSize.avatarSm].
 class ContrastReviewCard extends StatefulWidget {
   /// A review by [name].
@@ -312,7 +307,7 @@ class _ContrastReviewCardState extends State<ContrastReviewCard> {
                       widget.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: t.titleSmall,
+                      style: t.titleMedium.emphasized,
                     ),
                     Wrap(
                       spacing: ContrastSpace.sm,
@@ -330,39 +325,32 @@ class _ContrastReviewCardState extends State<ContrastReviewCard> {
               ),
             ],
           ),
-          ContrastSpace.gapMd,
+          ContrastSpace.gapSm,
           LayoutBuilder(
             builder: (context, box) {
               final long = _overflows(context, style, box.maxWidth);
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    widget.text,
-                    style: style,
-                    maxLines: _expanded || !long ? null : widget.collapsedLines,
-                    overflow: _expanded || !long
-                        ? TextOverflow.visible
-                        : TextOverflow.ellipsis,
+                  AnimatedSize(
+                    duration: ContrastMotion.of(context, ContrastMotion.normal),
+                    alignment: AlignmentDirectional.topStart,
+                    child: Text(
+                      widget.text,
+                      style: style,
+                      maxLines: _expanded || !long
+                          ? null
+                          : widget.collapsedLines,
+                      overflow: _expanded || !long
+                          ? TextOverflow.visible
+                          : TextOverflow.ellipsis,
+                    ),
                   ),
                   if (long)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        top: ContrastSpace.xs,
-                      ),
-                      child: TextButton(
-                        style: const ButtonStyle(
-                          padding: WidgetStatePropertyAll(
-                            EdgeInsetsDirectional.symmetric(
-                              horizontal: ContrastSpace.sm,
-                            ),
-                          ),
-                        ),
-                        onPressed: () => setState(() => _expanded = !_expanded),
-                        child: Text(
-                          _expanded ? widget.lessLabel : widget.moreLabel,
-                        ),
-                      ),
+                    ContrastButton(
+                      label: _expanded ? widget.lessLabel : widget.moreLabel,
+                      variant: ContrastButtonVariant.tertiary,
+                      onPressed: () => setState(() => _expanded = !_expanded),
                     ),
                 ],
               );
@@ -380,7 +368,7 @@ class _ContrastReviewCardState extends State<ContrastReviewCard> {
 /// Use for: rating an order, a product, a person. Don't use for: showing a
 /// rating (use [ContrastStars]).
 ///
-/// Tokens: [ContrastSize.iconLg], [ContrastSize.minTouch],
+/// Tokens: [ContrastSize.iconButton], [ContrastSize.minTouch],
 /// [ContrastColors.textPrimary], [ContrastColors.borderStrong],
 /// [ContrastTypography.labelLarge].
 class ContrastRatingInput extends StatelessWidget {
@@ -441,7 +429,7 @@ class ContrastRatingInput extends StatelessWidget {
                     child: Center(
                       child: ContrastIcon(
                         ContrastIcons.starFilled,
-                        size: ContrastSize.iconLg,
+                        size: ContrastSize.iconButton,
                         color: i <= value ? c.textPrimary : c.borderStrong,
                       ),
                     ),

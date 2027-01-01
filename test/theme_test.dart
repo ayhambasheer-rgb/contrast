@@ -63,12 +63,13 @@ void main() {
       final t = ContrastTheme.material(custom);
       expect(t.colorScheme.primary, ink);
       expect(t.scaffoldBackgroundColor, paper);
-      expect(t.navigationBarTheme.indicatorColor, ink);
       expect(t.sliderTheme.activeTrackColor, ink);
       expect(t.badgeTheme.backgroundColor, ink);
       expect(t.filledButtonTheme.style!.backgroundColor!.resolve({}), ink);
+      // A chosen chip is an outline on the pale fill, never the solid ink.
       final chipFill = t.chipTheme.color!.resolve({WidgetState.selected});
-      expect(chipFill, ink);
+      expect(chipFill, ContrastColors.light.surfaceSelected);
+      expect(t.navigationRailTheme.indicatorColor, ink);
       expect(t.extension<ContrastTheme>()!.colors.action, ink);
     });
 
@@ -82,7 +83,7 @@ void main() {
       );
       expect(t.textTheme.titleLarge!.fontFamily, 'Inter');
       expect(t.textTheme.bodyLarge!.fontFamilyFallback, ['Noto Sans Arabic']);
-      expect(t.textTheme.titleLarge!.fontSize, 20);
+      expect(t.textTheme.titleLarge!.fontSize, 22);
       expect(type.all.length, 15);
     });
 
@@ -92,9 +93,10 @@ void main() {
       }
     });
 
-    test('emphasis steps one weight up', () {
+    test('emphasis: regular becomes semibold, anything heavier bold', () {
       final t = ContrastTypography.standard;
-      expect(t.bodyLarge.emphasized.fontWeight, ContrastWeight.medium);
+      expect(t.bodyLarge.emphasized.fontWeight, ContrastWeight.semibold);
+      expect(t.labelLarge.emphasized.fontWeight, ContrastWeight.bold);
       expect(t.titleLarge.emphasized.fontWeight, ContrastWeight.bold);
     });
 
@@ -179,8 +181,10 @@ void main() {
       expect(ContrastSize.controlMd, greaterThanOrEqualTo(48));
     });
 
-    test('motion collapses under reduce motion', () {
-      expect(ContrastMotion.normal, const Duration(milliseconds: 200));
+    test('motion durations', () {
+      expect(ContrastMotion.fast, const Duration(milliseconds: 150));
+      expect(ContrastMotion.normal, const Duration(milliseconds: 250));
+      expect(ContrastMotion.slow, const Duration(milliseconds: 350));
     });
 
     testWidgets('ContrastMotion.of respects disableAnimations', (tester) async {

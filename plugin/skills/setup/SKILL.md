@@ -29,7 +29,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v1.2.1        # latest release; use main for unreleased changes
+      ref: v2.1.0        # latest release; use main for unreleased changes
   flutter_localizations:
     sdk: flutter
 ```
@@ -60,4 +60,4 @@ If the app has 3–5 top-level sections (or a Material `BottomNavigationBar` / `
 3. `flutter analyze` — clean.
 4. `flutter test` — if there is no widget test, add `test/app_test.dart` that pumps the app in light and Arabic (`locale: Locale('ar')`) and expects no exception.
 
-Finish with a short report: what changed (files), the checker result before → after, and next steps (`/contrast:screen home Home`, `/contrast:audit`).
+Finish with a short report: what changed (files), the checker result before → after, and next steps (`/contrast:studio` for the brand, `/contrast:screen home Home`, `/contrast:audit`).

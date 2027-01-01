@@ -86,7 +86,7 @@ class HomeScreen extends StatelessWidget {
                 ContrastCarousel(
                   count: 3,
                   itemBuilder: (context, i) => ColoredBox(
-                    color: context.colors.surfaceMuted, // your image here
+                    color: context.colors.skeleton, // your image here
                     child: Center(child: Text('Slide ${i + 1}')),
                   ),
                 ),
@@ -319,7 +319,7 @@ class OrderDetailScreen extends StatelessWidget {
 
 ## Form
 
-One column · error summary notice at the top after submit · label above every field · 16 between fields · optional fields marked · primary at the end, never disabled.
+One column · error summary notice at the top after submit · a label in every field · 16 between fields · optional fields marked · primary at the end, never disabled.
 
 <!-- snippet: form -->
 ```dart
@@ -1118,7 +1118,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
 ## Empty first-run
 
-Centred empty state in the space above the island: icon, title that invites, one sentence, one action.
+An empty state card in the space above the island: icon, title that invites, one sentence, one action.
 
 <!-- snippet: first-run -->
 ```dart

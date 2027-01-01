@@ -91,7 +91,7 @@ function DialogDemo() {
                 <Button label="Cancel" variant="tertiary" onClick={() => setResult("Cancelled")} />
               </DialogClose>
               <DialogClose asChild>
-                <Button label="Send order" onClick={() => setResult("Order sent")} />
+                <Button label="Send order" size="medium" onClick={() => setResult("Order sent")} />
               </DialogClose>
             </>
           }
@@ -123,11 +123,11 @@ function DialogStatic() {
   return (
     <div className="w-full max-w-[400px] rounded-dialog border border-[var(--border-floating)] bg-surface p-xl shadow-floating">
       <Icon name="lock" size={32} />
-      <h3 className="mt-lg text-headline-small">Sign in again</h3>
+      <h3 className="mt-lg text-title-large">Sign in again</h3>
       <p className="mt-sm text-body-medium text-text-secondary">For your security we need you to confirm it is you.</p>
       <div className="mt-xl flex justify-end gap-sm">
         <Button label="Cancel" variant="tertiary" />
-        <Button label="Continue" />
+        <Button label="Continue" size="medium" />
       </div>
     </div>
   );
@@ -186,6 +186,8 @@ function FooterDemo() {
         original="140.00"
         actionLabel="Pay now"
         loading={loading}
+        secondaryLabel="Keep shopping"
+        onSecondary={() => {}}
         onAction={() => {
           setLoading(true);
           setTimeout(() => setLoading(false), 1600);
@@ -247,7 +249,7 @@ function SliverDemo() {
     <div ref={ref} className="relative h-[360px] w-full max-w-[420px] overflow-y-auto rounded-card border border-border-subtle bg-canvas">
       <FrostedHeader title="Orders" onBack={() => {}} revealTitle scrollRoot={ref} actions={[{ icon: "filter", label: "Filter" }]} />
       <h2 className="px-lg pb-md text-headline-medium">Orders</h2>
-      <div className="mx-lg overflow-hidden rounded-card border border-border-subtle bg-surface">
+      <div className="mx-lg overflow-hidden rounded-card border border-border-subtle on-surface bg-surface">
         {Array.from({ length: 10 }, (_, k) => (
           <React.Fragment key={k}>
             {k > 0 && <Divider indent={16} />}
@@ -295,7 +297,7 @@ export const overlayDemos: Record<string, () => React.ReactNode> = {
   "bottom-sheet:static": () => <SheetStatic />,
   "result-header:basic": () => (
     <div className="grid w-full gap-xxl md:grid-cols-2">
-      <ResultHeader title="Payment complete" message="A receipt is on its way to your inbox." />
+      <ResultHeader title="Payment complete" message="A receipt is on its way to your inbox." reference={["Order number", "#1042"]} />
       <ResultHeader status="error" title="Payment failed" message="Nothing was charged. Try another card." />
     </div>
   ),
@@ -337,9 +339,7 @@ export const overlayDemos: Record<string, () => React.ReactNode> = {
           ["offline", "You are offline", "Check your connection and try again.", "Retry"],
         ] as const
       ).map(([k, t, m, a]) => (
-        <div key={k} className="rounded-card border border-border-subtle bg-surface">
-          <EmptyState kind={k} title={t} message={m} actionLabel={a} onAction={() => {}} className="py-xxl" />
-        </div>
+        <EmptyState key={k} kind={k} title={t} message={m} actionLabel={a} onAction={() => {}} />
       ))}
     </div>
   ),

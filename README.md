@@ -1,4 +1,9 @@
-# Contrast
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-white.svg">
+    <img src="docs/brand/logo.svg" alt="Contrast" height="48">
+  </picture>
+</h1>
 
 A monotone baseline design system for Flutter mobile apps. Black, white and a neutral grey ramp — nothing else. Contrast gives any product a clean, accessible, right-to-left-ready starting point that it can extend without breaking.
 
@@ -17,8 +22,9 @@ Contrast ships as a **Claude Code plugin** — a workbench that teaches Claude t
 
 | Part | What it does |
 |---|---|
-| **Skill** `contrast-design-system` | Loads automatically for Flutter UI work. A lean core (rules, a picker for all 64 components, token cheat sheet, checklist) plus references Claude opens only when needed: 13 screen templates, 13 recipes (states, segmented control, filters sheet, reviews, tickets, confirm/undo …), Arabic/RTL, theming, anti-patterns, troubleshooting, and the full GUIDELINES, TOKENS and COMPONENTS docs. Every code block compiles and is tested. |
+| **Skill** `contrast-design-system` | Loads automatically for Flutter UI work. A lean core (rules, a picker for all 88 components, token cheat sheet, checklist) plus references Claude opens only when needed: 13 screen templates, 14 recipes (states, segmented control, filters sheet, reviews, tickets, confirm/undo …), Arabic/RTL, theming, anti-patterns, troubleshooting, and the full GUIDELINES, TOKENS and COMPONENTS docs. Every code block compiles and is tested. |
 | **Guardrail hook** | After every `Write`/`Edit` of a `.dart` file in an app that depends on Contrast, runs `contrast:check` on it (~0.1 s) and feeds violations — Material icons, hues, raw spacing/radii/fonts, left/right, unlabelled tap targets, fixed heights around text, a second primary button … — back to Claude with the fix, so they are corrected before you see them. |
+| **Contrast Studio** | `/contrast:studio` opens a wizard on your computer: it reads your brand from a logo or a website, shows the system in it, and generates it on a GitHub test branch. [More](#contrast-studio) |
 | **Commands** | `/contrast:setup` (dependency, themes, Arabic/RTL locales, island shell) · `/contrast:screen <type> <Name>` (home, list, detail, form, settings, checkout, sign-in, onboarding, search, profile, chat, empty — with all states and a test) · `/contrast:component <Name>` · `/contrast:audit [path]` · `/contrast:fix [path]` · `/contrast:states <screen>` · `/contrast:rtl [path]` |
 | **Reviewer agent** `contrast-ui-reviewer` | A read-only UI/UX reviewer for what a linter cannot see: hierarchy, one primary action, loading/empty/error/offline states, copy and tone, accessibility, RTL, 48dp targets, text scaling, destructive safety, navigation. Returns `file:line` findings with fixes, prioritised P0–P2. |
 | **Starter app** | `plugin/templates/starter_app`: a three-tab island app (Home, Orders with every state, Account) in light/dark and English/Arabic, with a widget test. |
@@ -64,15 +70,15 @@ The skill is plain Markdown: copy `plugin/skills/contrast-design-system/` into `
 ## Highlights
 
 
-- **Monotone by construction.** Hierarchy by weight and space; state by fill and stroke; status by icon and words. No hue anywhere.
-- **Accessible.** Every text pair meets WCAG 2.2 AA (most exceed 7:1), every control boundary 3:1, every target 48dp, a 2dp focus ring with a 2dp gap, reduce-motion support. Checked by tests.
+- **Monotone by construction.** Hierarchy by weight and space; a choice by a 1.5dp outline; status by icon and words. Solid black is left to the one primary action and to where you are. No hue anywhere.
+- **Accessible.** Every text pair meets WCAG 2.2 AA (most exceed 7:1), every stroke that identifies a control 3:1, every target 48dp (page dots 24), a 2dp focus ring with a 2dp gap, reduce-motion support. Checked by tests.
 - **Multilingual.** Directional layouts that mirror in RTL, line heights ≥ 1.4 for tall scripts, bidi-safe number and currency formatting, 200% text scale tested.
 - **Material 3 underneath.** `ContrastTheme.material()` returns a complete `ThemeData` with every component theme filled, so plain Material widgets look right too.
-- **Pills for controls, rounded rectangles for containers.** Buttons, chips, segmented controls, tabs, search, steppers, tags and navigation indicators are pills; cards (20), fields (12), dialogs and sheets (28) keep finite radii. Focus rings follow the shape.
+- **Pills for controls, rounded rectangles for containers.** Buttons, chips, segmented controls, tabs, search, steppers, tags and navigation indicators are pills; cards (20), fields and options (12), dialogs and sheets (28) keep finite radii. A button rounds off while it is pressed. Focus rings follow the shape.
 - **Hugeicons.** Stroke-rounded icons named by meaning (`ContrastIcons`), drawn with `ContrastIcon`: token sizes, one stroke weight, RTL mirroring. No Material glyphs.
-- **Floating island navigation, Safeer-style headers and a hero carousel** out of the box; reviews, tickets and passes, messaging and checkout components for real products.
+- **Whole screens, not only parts:** list and detail page templates, a frosted island that slides to the current tab, a floating action bar, sheet headers, and reviews, tickets, messaging and checkout components for real products.
 - **Light and dark** from the same semantic roles: a grey canvas with white cards in light, black with grey-900 surfaces in dark.
-- **64 components**, 172 tokens, 848 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
+- **88 components**, 220 tokens, 1,073 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
 
 ## Install
 
@@ -81,7 +87,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v1.2.1        # latest release; use main for unreleased changes
+      ref: v2.1.0        # latest release; use main for unreleased changes
   flutter_localizations:
     sdk: flutter
 ```
@@ -149,7 +155,7 @@ Change roles and type, never components:
 ```dart
 final theme = ContrastTheme.light.copyWith(
   typography: ContrastTypography.withFamily('Inter', fallback: ['Noto Sans Arabic']),
-  colors: ContrastColors.light.copyWith(canvas: const Color(0xFFFAFAFA)),
+  colors: ContrastColors.light.copyWith(canvas: const Color(0xFFF7F7F7)),
 );
 MaterialApp(theme: ContrastTheme.material(theme));
 ```
@@ -186,6 +192,7 @@ docs/
                        component, patterns, accessibility, theming, versioning
   TOKENS.md            every token with its value (generated)
   COMPONENTS.md        inventory with API summary
+  brand/               the logo and the mark, black and white (SVG)
   screenshots/         gallery screenshots
 tool/
   generate_tokens_md.py    regenerates docs/TOKENS.md
@@ -198,7 +205,7 @@ plugin/                the Claude Code plugin
     contrast-design-system/  SKILL.md (core) + references/ (templates,
                              recipes, rtl-arabic, theming, anti-patterns,
                              troubleshooting, GUIDELINES, TOKENS, COMPONENTS)
-    setup/ screen/ component/ audit/ fix/ states/ rtl/   the /contrast:* commands
+    studio/ setup/ screen/ component/ audit/ fix/ states/ rtl/   the /contrast:* commands
   agents/contrast-ui-reviewer.md
   hooks/hooks.json, contrast-check.sh   PostToolUse guardrail
   templates/starter_app/   minimal app on Contrast
@@ -216,7 +223,7 @@ Query parameters for direct links: `?page=0..3` (Foundations, Components, Patter
 
 ## Website
 
-`site/` is the documentation and preview website: a Next.js + Tailwind + [shadcn/ui](https://ui.shadcn.com) app with React ports of all 64 components, live previews of every variant and state (with Flutter snippets), the foundations (colour roles with live contrast ratios, type, space, radius, elevation, stroke, motion, icons), 12 full-screen patterns in phone frames, the guidelines, and the real Flutter gallery embedded from `site/public/flutter/`.
+`site/` is the documentation and preview website: a Next.js + Tailwind + [shadcn/ui](https://ui.shadcn.com) app with React ports of all 88 components, live previews of every variant and state (with Flutter snippets), the foundations (colour roles with live contrast ratios, type, space, radius, elevation, stroke, motion, icons), 12 full-screen patterns in phone frames, the guidelines, and the real Flutter gallery embedded from `site/public/flutter/`.
 
 ```sh
 cd site
@@ -235,6 +242,27 @@ The build is a fully static site (`output: 'export'`): every page is prerendered
 
 Tokens are generated from `lib/src/tokens/*.dart` (`site/scripts/tokens.mjs` → `site/app/contrast-tokens.css`), icons from `lib/src/foundations/icons.dart`, and the props tables from the Dart constructors (`site/scripts/api.mjs`), so the site cannot drift from the package. The components are also a shadcn registry (`site/registry.json`, built into `site/out/r/*.json`). Registry items link to each other by absolute URL, so to make it installable build with the real host: `REGISTRY_URL=https://<host> npm run build`, then `npx shadcn@latest add https://<host>/r/contrast-theme.json` (or `…/r/contrast-button.json`, `…/r/contrast-all.json`).
 
+## Contrast Studio
+
+See the design system in your own brand, and generate it.
+
+![The Contrast Studio wizard: a brand colour on the left, the system in that brand on two phones, light and dark](docs/screenshots/studio.png)
+
+In Claude Code, with the plugin installed, run:
+
+```text
+/contrast:studio
+```
+
+1. A wizard opens in your browser. It runs on your computer, and its server answers only to that page.
+2. Give it a logo, your website or your existing project. It finds the colours, the font and the name.
+3. Choose, and watch the system change in light, dark and right-to-left.
+4. Press **Generate with Claude**. Claude writes the themes, logo, fonts, tokens, a preview app and tests, creates or uses your GitHub project, and opens a draft pull request from a test branch. Your main branch is not touched.
+
+Without Claude Code, run `dart run contrast:studio` in a Flutter project, then `dart run contrast:studio generate`.
+
+The brand lives in `design/brand.json`. Your colour stays exact; where it would be hard to read, only the button moves, and you are told. Status, selection and focus stay black and white. The Studio uses the network for two things: reading the website you name, and Google Fonts.
+
 ## Screenshots
 
 In `docs/screenshots/` (phone 393×852, desktop 1280×800, captured from the web gallery):
@@ -242,12 +270,12 @@ In `docs/screenshots/` (phone 393×852, desktop 1280×800, captured from the web
 | | |
 |---|---|
 | `phone-light-components.png` | Buttons (pills), icon buttons, the island — light, LTR |
-| `phone-light-segmented.png` | Segmented control, stepper, slider, card — light |
-| `phone-light-fields.png` | Filled fields, search pill, checkbox — light |
+| `phone-light-segmented.png` | Segmented control, stepper, sliders — light |
+| `phone-light-fields.png` | Fields with floating labels, error and disabled states — light |
 | `phone-light-navigation.png` | Tabs, top bar forms, island and docked navigation — light |
 | `phone-light-carousel-reviews.png` | Carousel, rating summary, review, rating input — light |
-| `phone-light-tickets.png` | Ticket, passes, voucher — light |
-| `phone-light-messaging-checkout.png` | Chat, result header, key-value card, timeline — light |
+| `phone-light-tickets.png` | Rating input, ticket, passes — light |
+| `phone-light-messaging-checkout.png` | Chat, quick replies, composer, result header — light |
 | `phone-dark-components.png` | Buttons and the island — dark |
 | `phone-dark-tickets.png` | Tickets and passes — dark |
 | `phone-light-rtl-components.png` | Buttons and the island — light, RTL |

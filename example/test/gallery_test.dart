@@ -25,13 +25,15 @@ void main() {
         await tester.pumpWidget(GalleryApp(initialDark: dark, initialRtl: rtl));
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
-        for (final label in [
-          'Components',
-          'Patterns',
-          'Guidelines',
-          'Foundations',
+        // The island writes only the current tab's label, so tabs are found by
+        // position. The gallery's own island is the last one on screen.
+        for (final (i, label) in const [
+          (1, 'Components'),
+          (2, 'Patterns'),
+          (3, 'Guidelines'),
+          (0, 'Foundations'),
         ]) {
-          await tester.tap(find.text(label).last);
+          await tester.tap(find.byKey(ValueKey('nav-tab-$i')).last);
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
           expect(tester.takeException(), isNull, reason: label);

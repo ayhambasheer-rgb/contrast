@@ -3,7 +3,7 @@ description: >-
   Contrast — a monotone (black, white and neutral grey) baseline design
   system for Flutter mobile apps. Product-agnostic, Material 3, RTL-ready,
   WCAG AA by construction.
-version: 1.2.1
+version: 2.1.0
 publish_to: none
 
 environment:
@@ -15,6 +15,9 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # 2.x, not 3: from 3.0 it reads the theme of package:material_ui, so it
+  # would not see ContrastTheme, and it needs Flutter 3.44.
+  animations: ^2.2.0
   hugeicons: ^4.5.0
 
 dev_dependencies:

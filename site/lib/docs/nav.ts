@@ -34,6 +34,7 @@ export const guidelineNav: NavItem[] = [
   { title: "Iconography & imagery", href: "/docs/guidelines/iconography-imagery" },
   { title: "Components", href: "/docs/guidelines/components" },
   { title: "Patterns", href: "/docs/guidelines/patterns" },
+  { title: "The Contrast logo", href: "/docs/guidelines/the-contrast-logo", keywords: "brand mark icon favicon" },
   { title: "Theming & extending", href: "/docs/guidelines/theming-extending" },
   { title: "Contribution & versioning", href: "/docs/guidelines/contribution-versioning" },
 ];
@@ -44,6 +45,7 @@ export const nav: NavSection[] = [
     items: [
       { title: "Introduction", href: "/docs", keywords: "principles monotone" },
       { title: "Installation", href: "/docs/getting-started", keywords: "flutter pubspec theme install registry shadcn web" },
+      { title: "Contrast Studio", href: "/docs/studio", keywords: "brand wizard logo colour generate theme local preview" },
       { title: "Use with Claude Code", href: "/docs/claude-code", keywords: "plugin skill hook checker" },
       { title: "Live Flutter gallery", href: "/docs/gallery", keywords: "flutter web iframe" },
     ],
