@@ -137,6 +137,14 @@ const curves = [];
 for (const m of motionSrc.matchAll(/((?:[ \t]*\/\/\/[^\n]*\n)+)[ \t]*static const Curve (\w+) = Cubic\(([^)]+)\);/g)) {
   curves.push({ name: m[2], flutter: `Cubic(${m[3]})`, css: `cubic-bezier(${m[3]})`, doc: m[1].replace(/^\s*\/\/\/ ?/gm, "").replace(/\s*\n\s*/g, " ").trim() });
 }
+// The spring, critically damped (no bounce), sampled into a linear() easing:
+// x(t) = 1 - (1 + wt) e^(-wt), with w = 2 pi / duration. CSS needs an end, so
+// it runs until 0.2% is left (4/3 of the spring's own duration).
+const springMs = Number(motionSrc.match(/withDurationAndBounce\(\s*duration: const Duration\(milliseconds: (\d+)\)/)[1]);
+const springRun = Math.round((springMs * 4) / 3);
+const springAt = (t) => 1 - (1 + (2 * Math.PI * t) / springMs) * Math.exp((-2 * Math.PI * t) / springMs);
+const springStops = Array.from({ length: 21 }, (_, i) => (i === 20 ? 1 : Number(springAt((springRun * i) / 20).toFixed(4))));
+curves.push({ name: "spring", flutter: `${springMs}ms, no bounce`, css: `linear(${springStops.join(", ")})`, doc: "For marks that slide between places: the navigation pill, a segment, a slide let go of." });
 
 // ── Shadow (from floatingShadow) ──
 const sh = read("elevation.dart").match(/blurRadius: (\d+),\s*offset: const Offset\((\d+), (\d+)\)/);
@@ -190,6 +198,7 @@ L.push("  /* Opacity (ContrastOpacity) */");
 for (const t of opacity) L.push(`  --opacity-${kebab(t.name)}: ${t.value};`);
 L.push("  /* Motion (ContrastMotion) */");
 for (const t of motion) L.push(`  --motion-${kebab(t.name)}: ${t.ms}ms;`);
+L.push(`  --motion-spring: ${springRun}ms;`);
 L.push("}");
 L.push("");
 const roleBlock = (sel, set, isDark) => {
@@ -211,6 +220,7 @@ L.push("/* Reduce motion collapses every duration to instant, as ContrastMotion.
 L.push("@media (prefers-reduced-motion: reduce) {");
 L.push("  :root {");
 for (const t of motion) L.push(`    --motion-${kebab(t.name)}: 0ms;`);
+L.push("    --motion-spring: 0ms;");
 L.push("  }");
 L.push("}");
 fs.writeFileSync(cssOut, L.join("\n") + "\n");
@@ -219,7 +229,7 @@ fs.mkdirSync(path.dirname(jsonOut), { recursive: true });
 fs.writeFileSync(
   jsonOut,
   JSON.stringify(
-    { palette, roles: { light, dark }, roleDocs, pairs, weights, leading, type, space, radius, size, stroke, opacity, elevation, motion, curves, shadow },
+    { palette, roles: { light, dark }, roleDocs, pairs, weights, leading, type, space, radius, size, stroke, opacity, elevation, motion, curves, springRun, shadow },
     null,
     1,
   ) + "\n",

@@ -42,6 +42,7 @@ const roleVars = (set, dark) => {
   for (const t of tokens.stroke) o[`stroke-${kebab(t.name)}`] = px(t.value);
   for (const t of tokens.opacity) o[`opacity-${kebab(t.name)}`] = String(t.value);
   for (const t of tokens.motion) o[`motion-${kebab(t.name)}`] = `${t.ms}ms`;
+  o["motion-spring"] = `${tokens.springRun}ms`;
   return o;
 };
 
@@ -66,6 +67,7 @@ const css = {
   "@utility duration-quick": { "transition-duration": "var(--motion-quick)" },
   "@utility duration-normal": { "transition-duration": "var(--motion-normal)" },
   "@utility duration-slow": { "transition-duration": "var(--motion-slow)" },
+  "@utility duration-spring": { "transition-duration": "var(--motion-spring)" },
   "@keyframes contrast-spin": { to: { transform: "rotate(360deg)" } },
   "@keyframes contrast-indeterminate": { "0%": { "inset-inline-start": "-40%" }, "100%": { "inset-inline-start": "100%" } },
   "@keyframes contrast-typing": { "0%, 80%, 100%": { opacity: "0.3" }, "40%": { opacity: "1" } },

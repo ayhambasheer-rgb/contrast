@@ -204,6 +204,7 @@ class ContrastCarouselState extends State<ContrastCarousel> {
           height: widget.height,
           child: PageView.builder(
             controller: _pages,
+            physics: const _SlidePhysics(),
             onPageChanged: (i) {
               setState(() => _page = i);
               widget.onPageChanged?.call(index);
@@ -238,4 +239,17 @@ class ContrastCarouselState extends State<ContrastCarousel> {
       ],
     );
   }
+}
+
+/// A slide let go of settles on [ContrastMotion.spring], from the speed of
+/// the finger.
+class _SlidePhysics extends PageScrollPhysics {
+  const _SlidePhysics({super.parent});
+
+  @override
+  _SlidePhysics applyTo(ScrollPhysics? ancestor) =>
+      _SlidePhysics(parent: buildParent(ancestor));
+
+  @override
+  SpringDescription get spring => ContrastMotion.spring;
 }

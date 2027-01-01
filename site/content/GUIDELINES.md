@@ -571,8 +571,15 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 - Durations: fast 150ms (press, ticks), quick 200ms (a line collapsing), normal 250ms (segments, tabs, expanding), slow 350ms (sheets, pages, the navigation pill), loop 1200ms (typing dots, spinners).
 - Curves: standard for on-screen changes, enter (decelerate) for arriving, exit (accelerate) for leaving.
+- Spring (`ContrastMotion.spring`): for marks that travel between places and can be redirected on the way — the navigation pill, the selected segment, a slide let go of. It settles in about 300ms, keeps its speed when its target changes, and never bounces. Use `ContrastSpringBuilder` for a mark of your own.
+- Moving between pages says how they relate:
+  - a card opens **its own page**: `ContrastOpenCard` — the card grows into the page and shrinks back to its place. The page needs a back button, because this transition has no iOS back swipe;
+  - the **next or previous step** of a flow: `ContrastStepSwitcher` under the step indicator — forward comes from the end side, back from the start side, mirrored in RTL;
+  - **another section** of the app: `ContrastTabSwitcher` behind the bottom navigation or rail — one page fades out, the next fades in, and each keeps its scroll position;
+  - anything else: push a route and keep the platform’s own transition.
 - **Do** use motion to show where something came from or went.
 - **Do** respect reduce motion everywhere.
+- **Don’t** use a sideways slide between sections, or a fade between steps: the movement would tell people the wrong thing.
 - **Don’t** animate for more than 350ms on interaction, animate decoration, or move anything on an idle screen (no autoplay, no shimmer).
 
 ## The Contrast logo

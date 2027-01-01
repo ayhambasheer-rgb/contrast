@@ -57,6 +57,15 @@ abstract final class ContrastMotion {
   /// Easing for elements leaving the screen.
   static const Curve exit = Cubic(0.3, 0, 0.8, 0.15);
 
+  /// The spring for things that move between places and can be sent
+  /// somewhere else on the way: the navigation pill, a segment, a slide. It
+  /// settles in about 300ms, keeps its speed when its target changes, and
+  /// never bounces.
+  static final SpringDescription spring =
+      SpringDescription.withDurationAndBounce(
+        duration: const Duration(milliseconds: 300),
+      );
+
   /// Whether the platform asks for reduced motion.
   static bool reduced(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;

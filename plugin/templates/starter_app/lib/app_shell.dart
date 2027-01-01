@@ -31,8 +31,8 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) => Scaffold(
     extendBody: true,
-    body: IndexedStack(
-      index: _tab, // keeps each tab's state and scroll position
+    body: ContrastTabSwitcher(
+      index: _tab, // fades, and keeps each tab's state and scroll position
       children: [
         HomeScreen(onSeeOrders: () => setState(() => _tab = 1)),
         OrdersScreen(repository: widget.orders),

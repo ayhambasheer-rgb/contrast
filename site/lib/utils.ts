@@ -24,7 +24,7 @@ export const cn = createCn({
       radius: radii,
       "font-weight": ["regular", "medium", "semibold", "bold"],
       leading: ["tight", "body"],
-      ease: ["standard", "enter", "exit"],
+      ease: ["standard", "enter", "exit", "spring"],
       shadow: ["floating"],
     },
   },

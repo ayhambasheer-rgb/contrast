@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../foundations/format.dart';
 import '../foundations/frosted.dart';
 import '../foundations/icons.dart';
+import '../foundations/motion.dart';
 import '../foundations/tappable.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
@@ -627,53 +628,20 @@ class _IslandTabs extends StatefulWidget {
   State<_IslandTabs> createState() => _IslandTabsState();
 }
 
-class _IslandTabsState extends State<_IslandTabs>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _motion = AnimationController(
-    vsync: this,
-    value: 1,
-  );
-  late double _from = _index.toDouble();
-  late double _to = _from;
-
+class _IslandTabsState extends State<_IslandTabs> {
   int get _index =>
       widget.selectedIndex.clamp(0, widget.destinations.length - 1);
-
-  /// Where the pill is now, in tabs.
-  double get _position =>
-      lerpDouble(_from, _to, ContrastMotion.standard.transform(_motion.value))!;
-
-  @override
-  void didUpdateWidget(_IslandTabs old) {
-    super.didUpdateWidget(old);
-    if (_index.toDouble() == _to) return;
-    _from = _position.clamp(0, widget.destinations.length - 1).toDouble();
-    _to = _index.toDouble();
-    final duration = ContrastMotion.of(context, ContrastMotion.slow);
-    if (duration == Duration.zero) {
-      _motion.value = 1;
-    } else {
-      _motion
-        ..duration = duration
-        ..forward(from: 0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _motion.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final n = widget.destinations.length;
     const grow = ContrastSize.navIslandGrow;
     return LayoutBuilder(
-      builder: (context, box) => AnimatedBuilder(
-        animation: _motion,
-        builder: (context, _) {
-          final p = _position.clamp(0, n - 1).toDouble();
+      builder: (context, box) => ContrastSpringBuilder(
+        value: _index.toDouble(),
+        builder: (context, at, _) {
+          // Where the pill is now, in tabs.
+          final p = at.clamp(0, n - 1).toDouble();
           // How current each tab is, 0 to 1; they always sum to 1.
           final on = [
             for (var i = 0; i < n; i++)

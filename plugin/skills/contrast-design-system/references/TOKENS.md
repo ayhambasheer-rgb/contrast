@@ -296,7 +296,7 @@ Plus `floatingShadow(colors)` (one soft shadow in light, none in dark) and `floa
 
 ## Motion
 
-Always wrap durations in `ContrastMotion.of(context, duration)`; it returns zero when reduce motion is on.
+Always wrap durations in `ContrastMotion.of(context, duration)`; it returns zero when reduce motion is on. `ContrastMotion.spring` (a `SpringDescription`, 300ms, no bounce) moves marks between places; use it through `ContrastSpringBuilder`.
 
 | Token | Value | Use |
 |---|---|---|

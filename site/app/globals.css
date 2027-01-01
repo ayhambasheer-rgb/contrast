@@ -170,6 +170,9 @@
 @utility duration-slow {
   transition-duration: var(--motion-slow);
 }
+@utility duration-spring {
+  transition-duration: var(--motion-spring);
+}
 
 @keyframes contrast-spin {
   to {

@@ -343,7 +343,7 @@ export function SegmentedControl<T extends string>({ segments, value, onValueCha
       <span
         aria-hidden
         className={cn(
-          "absolute top-[3px] bottom-[3px] rounded-control border-[1.5px] transition-[inset-inline-start] duration-normal ease-enter",
+          "absolute top-[3px] bottom-[3px] rounded-control border-[1.5px] transition-[inset-inline-start] duration-spring ease-spring",
           disabled ? "border-border-disabled bg-action-disabled" : "border-border-selected bg-surface-selected",
         )}
         style={{ width: `calc((100% - 6px) / ${n})`, insetInlineStart: `calc(3px + (100% - 6px) / ${n} * ${index})` }}

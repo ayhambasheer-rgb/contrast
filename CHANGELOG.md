@@ -2,6 +2,15 @@
 
 All notable changes to Contrast. The project follows [semantic versioning](https://semver.org): patch for fixes, minor for new components, roles or options, major for removed or renamed APIs and changed token values.
 
+## Unreleased
+
+### Motion
+
+- **Moving between pages.** `ContrastOpenCard` grows a card into the page it opens; `ContrastStepSwitcher` slides between the steps of a flow, mirrored in RTL; `ContrastTabSwitcher` fades between top-level sections and keeps each one's scroll position. They use Contrast's durations and colours, and swap at once under reduce motion.
+- **A spring without bounce.** `ContrastMotion.spring` moves the navigation pill, the selected segment and a carousel slide let go of. They carry on smoothly when redirected on the way. `ContrastSpringBuilder` does the same for a mark of your own.
+- New dependency: [`animations`](https://pub.dev/packages/animations) 2.2, from the Flutter team. It stays on 2.x because 3.0 does not read `ContrastTheme`.
+- The starter app's tabs use `ContrastTabSwitcher`.
+
 ## 2.0.0 — 2027-01-01
 
 Contrast catches up with Safeer: the same shapes, sizes, type scale, selection rules, motion and component set, still in black, white and grey. Token values and a few APIs change, so this is a major version.

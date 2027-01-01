@@ -278,13 +278,13 @@ export function BottomNav({ destinations, value, onValueChange, variant = "islan
       >
         <li
           aria-hidden
-          className="absolute top-[6px] bottom-[6px] rounded-control bg-on-surface-inverse transition-[inset-inline-start] duration-slow ease-standard"
+          className="absolute top-[6px] bottom-[6px] rounded-control bg-on-surface-inverse transition-[inset-inline-start] duration-spring ease-spring"
           style={{ width: `calc(${unit} * ${1 + grow})`, insetInlineStart: `calc(6px + ${unit} * ${value})` }}
         />
         {destinations.map((d, i) => {
           const sel = i === value;
           return (
-            <li key={d.label} className="relative flex min-w-0 basis-0 transition-[flex-grow] duration-slow ease-standard" style={{ flexGrow: sel ? 1 + grow : 1 }}>
+            <li key={d.label} className="relative flex min-w-0 basis-0 transition-[flex-grow] duration-spring ease-spring" style={{ flexGrow: sel ? 1 + grow : 1 }}>
               <button
                 type="button"
                 title={sel ? undefined : d.label}
@@ -297,7 +297,7 @@ export function BottomNav({ destinations, value, onValueChange, variant = "islan
                 )}
               >
                 <DestIcon d={d} selected={sel} badge={sel ? onPaper : onInk} />
-                <span aria-hidden className={cn("max-w-full truncate text-label-medium font-bold transition-[max-height,opacity,margin] duration-slow ease-standard", sel ? "mt-xxs max-h-[18px] opacity-100" : "max-h-none h-0 opacity-0")}>
+                <span aria-hidden className={cn("max-w-full truncate text-label-medium font-bold transition-[max-height,opacity,margin] duration-spring ease-spring", sel ? "mt-xxs max-h-[18px] opacity-100" : "max-h-none h-0 opacity-0")}>
                   {d.label}
                 </span>
               </button>

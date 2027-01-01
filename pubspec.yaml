@@ -15,6 +15,9 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # 2.x, not 3: from 3.0 it reads the theme of package:material_ui, so it
+  # would not see ContrastTheme, and it needs Flutter 3.44.
+  animations: ^2.2.0
   hugeicons: ^4.5.0
 
 dev_dependencies:

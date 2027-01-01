@@ -213,6 +213,8 @@ All 88, by need. “Not for” names the usual confusion.
 | A custom tappable mark | `ContrastTappable` (`focusShape`, `selected`, `semanticLabel`) |
 | A focus ring on something you draw | `ContrastFocusRing` / `ContrastFocusHost` (`shape`, `inset`) |
 | A frosted surface over scrolling content | `ContrastFrosted` |
+| A card that opens its own page / steps of a flow / the pages behind the bottom navigation | `ContrastOpenCard` / `ContrastStepSwitcher` / `ContrastTabSwitcher` |
+| A mark of your own that slides between places | `ContrastSpringBuilder` |
 | Fields and quiet buttons that always show on what is behind them | `ContrastSurfaceScope` (the canvas is the default; cards, sheets and dialogs set it) |
 | Formatting numbers, money, dates, plurals, bidi | `ContrastFormat` |
 | Sub-parts | `ContrastFieldError`, `ContrastRadio`, `ContrastSheet`, `ContrastSheetHeader`, `ContrastSheetHandle`, `ContrastTicketMeta`, `ContrastTicketCodeStack` |
@@ -264,7 +266,7 @@ Helpers: `.emphasized` (regular → semibold, anything heavier → bold; instead
 | `status` | Status icons and strokes (always with words) |
 | `focus` · `scrim` · `skeleton` · `shadow` | Focus ring · overlay dim · loading placeholder · floating shadow (none in dark) |
 
-**Motion** (`ContrastMotion`, always via `ContrastMotion.of(context, d)`): `fast` 150ms (press, ticks) · `quick` 200ms (a line collapsing) · `normal` 250ms (segments, tabs, expanding) · `slow` 350ms (sheets, pages, the nav pill) · `loop` 1200ms (typing dots, spinners) · `toast` 3s · `toastWithAction` 5s. Curves `standard`, `enter`, `exit`. `ContrastMotion.reduced(context)` tells you reduce motion is on.
+**Motion** (`ContrastMotion`, always via `ContrastMotion.of(context, d)`): `fast` 150ms (press, ticks) · `quick` 200ms (a line collapsing) · `normal` 250ms (segments, tabs, expanding) · `slow` 350ms (sheets, pages, the nav pill) · `loop` 1200ms (typing dots, spinners) · `toast` 3s · `toastWithAction` 5s. Curves `standard`, `enter`, `exit`; `spring` (no bounce) for marks that slide, through `ContrastSpringBuilder`. `ContrastMotion.reduced(context)` tells you reduce motion is on.
 
 **Opacity** (`ContrastOpacity`): focus 0.10 · pressed 0.10 · dragged 0.16 · disabled 0.38 · frosted 0.85 · unavailable 0.45.
 

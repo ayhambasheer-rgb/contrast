@@ -1151,6 +1151,21 @@ class _ComponentsPageState extends State<ComponentsPage> {
                 current: _step,
               ),
               ContrastSpace.gapMd,
+              ContrastStepSwitcher(
+                index: _step,
+                child: ContrastCard(
+                  child: Text(
+                    const [
+                      'Check what is in your basket.',
+                      'Choose where and when it arrives.',
+                      'Choose how to pay.',
+                      'Look it over, then place the order.',
+                    ][_step],
+                    style: context.type.bodyMedium,
+                  ),
+                ),
+              ),
+              ContrastSpace.gapMd,
               Row(
                 children: [
                   ContrastButton(
@@ -1168,6 +1183,53 @@ class _ComponentsPageState extends State<ComponentsPage> {
                 ],
               ),
             ],
+          ),
+        ),
+        DemoSection(
+          title: 'A card that opens',
+          note: 'The card grows into its page, and shrinks back to its place.',
+          child: ContrastOpenCard<void>(
+            useRootNavigator: true,
+            cardBuilder: (context, open) => ContrastCard(
+              onTap: open,
+              child: Row(
+                children: [
+                  const ContrastIconBubble(icon: ContrastIcons.ticket),
+                  ContrastSpace.gapMd,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Order #1042', style: context.type.titleSmall),
+                        Text(
+                          '3 items, arrives Tuesday',
+                          style: context.type.bodySmall.copyWith(
+                            color: context.colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ContrastIcon(
+                    ContrastIcons.chevronForward,
+                    color: context.colors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+            pageBuilder: (context, close) => ContrastListPage(
+              title: 'Order #1042',
+              onBack: close,
+              children: const [
+                ContrastKeyValueCard(
+                  title: 'Delivery',
+                  rows: [
+                    ('Address', '12 Oak Street'),
+                    ('Arrives', 'Jan 8, 2027'),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         const DemoSection(

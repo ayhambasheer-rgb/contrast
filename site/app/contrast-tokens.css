@@ -98,6 +98,7 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-spring: linear(0, 0.0667, 0.2048, 0.3577, 0.4991, 0.6189, 0.7154, 0.7905, 0.8475, 0.89, 0.9213, 0.9441, 0.9605, 0.9722, 0.9805, 0.9864, 0.9905, 0.9934, 0.9955, 0.9969, 1);
   --shadow-floating: var(--shadow-floating-value);
 }
 
@@ -232,6 +233,7 @@
   --motion-toast: 3000ms;
   --motion-toast-with-action: 5000ms;
   --motion-tooltip-wait: 800ms;
+  --motion-spring: 400ms;
 }
 
 :root,
@@ -313,5 +315,6 @@
     --motion-toast: 0ms;
     --motion-toast-with-action: 0ms;
     --motion-tooltip-wait: 0ms;
+    --motion-spring: 0ms;
   }
 }

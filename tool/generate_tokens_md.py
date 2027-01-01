@@ -141,7 +141,8 @@ consts("lib/src/tokens/elevation.dart", "ContrastElevation", "Elevation",
        "`floatingBorder(colors)` (a `borderSubtle` outline in dark).")
 consts("lib/src/tokens/motion.dart", "ContrastMotion", "Motion",
        "Always wrap durations in `ContrastMotion.of(context, duration)`; it returns zero when "
-       "reduce motion is on.")
+       "reduce motion is on. `ContrastMotion.spring` (a `SpringDescription`, 300ms, no bounce) moves "
+       "marks between places; use it through `ContrastSpringBuilder`.")
 consts("lib/src/tokens/opacity.dart", "ContrastOpacity", "Opacity")
 
 out += ["## Total", "",

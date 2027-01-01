@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../foundations/format.dart';
 import '../foundations/icons.dart';
+import '../foundations/motion.dart';
 import '../foundations/tappable.dart';
 import '../theme/contrast_theme.dart';
 import '../tokens/tokens.dart';
@@ -628,7 +629,7 @@ class ContrastChipGroup extends StatelessWidget {
 /// Tokens: [ContrastColors.surfaceSelected], [ContrastColors.borderSelected],
 /// [ContrastStroke.selected], [ContrastSize.controlSm],
 /// [ContrastSize.chip], [ContrastTypography.labelLarge],
-/// [ContrastMotion.normal].
+/// [ContrastMotion.spring].
 class ContrastSegmentedControl<T> extends StatelessWidget {
   /// A segmented control over [segments].
   const ContrastSegmentedControl({
@@ -662,9 +663,6 @@ class ContrastSegmentedControl<T> extends StatelessWidget {
     final off = onChanged == null;
     final n = segments.length;
     final index = segments.indexWhere((s) => s.value == selected);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final step = n == 1 ? 0.0 : 2 / (n - 1);
-    final x = -1 + step * (index < 0 ? 0 : index);
     final control = SizedBox(
       height: ContrastSize.minTouch,
       child: Stack(
@@ -685,10 +683,15 @@ class ContrastSegmentedControl<T> extends StatelessWidget {
                 vertical: _trackInset + _pillInset,
                 horizontal: _pillInset,
               ),
-              child: AnimatedAlign(
-                duration: ContrastMotion.of(context, ContrastMotion.normal),
-                curve: ContrastMotion.enter,
-                alignment: Alignment(rtl ? -x : x, 0),
+              child: ContrastSpringBuilder(
+                value: index.toDouble(),
+                builder: (context, at, pill) => Align(
+                  alignment: AlignmentDirectional(
+                    n == 1 ? 0 : 2 * at.clamp(0, n - 1) / (n - 1) - 1,
+                    0,
+                  ),
+                  child: pill,
+                ),
                 child: FractionallySizedBox(
                   widthFactor: 1 / n,
                   heightFactor: 1,

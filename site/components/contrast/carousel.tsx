@@ -97,7 +97,7 @@ export function Carousel({ count, renderItem, height = 208, semanticLabel = "Sli
         }}
       >
         <div
-          className={cn("flex h-full", dx === 0 && "transition-transform duration-normal ease-standard")}
+          className={cn("flex h-full", dx === 0 && "transition-transform duration-spring ease-spring")}
           style={{ transform: `translateX(calc(${index * -100}% * var(--dir-sign, 1) + ${dx}px))` }}
         >
           {Array.from({ length: count }, (_, i) => (

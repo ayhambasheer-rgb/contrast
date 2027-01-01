@@ -12,7 +12,7 @@ All components:
 - render without overflow at 200% text scale (tested in LTR and RTL);
 - show a choice as a 1.5dp outline, status by icon + words, never colour; nothing moves on an idle screen.
 
-**88 components** plus 8 foundation primitives.
+**88 components** plus 12 foundation primitives.
 
 ## Foundations
 
@@ -25,6 +25,10 @@ All components:
 | `ContrastFocusRing` / `ContrastFocusHost` | `visible`, `shape`, `inset`, `child` / `builder(context, node)`, `shape`, `inset` | The 2dp inverse-colour focus ring with a 2dp gap, following a pill, circle or rounded rectangle (`inset`: how far the drawn control sits inside its target). |
 | `ContrastSurfaceScope` | `filled`, `child`; `fieldFill(context)`, `fieldSide(context)` | Telling fields and quiet buttons what they sit on: white with a hairline on the grey canvas, the neutral fill on a card, sheet or dialog. |
 | `ContrastFrosted` | `child`, `borderRadius`, `enabled` | Blurring what scrolls behind a floating surface, clipped to its shape. |
+| `ContrastOpenCard<T>` | `cardBuilder(context, open)`, `pageBuilder(context, close)`, `borderRadius`, `onClosed`, `useRootNavigator`, `routeSettings` | A card that grows into the page it opens, and shrinks back. |
+| `ContrastStepSwitcher` | `index`, `child` | Sliding between the steps of a flow; mirrors in RTL. |
+| `ContrastTabSwitcher` | `index`, `children` | Fading between top-level sections; each keeps its state. |
+| `ContrastSpringBuilder` | `value`, `builder(context, value, child)`, `child` | A mark of your own that slides between places on `ContrastMotion.spring`. |
 | `ContrastFormat` | `number`, `currency`, `compact`, `badgeCount`, `percent`, `date`, `longDate`, `time`, `isoDate`, `relative`, `plural`, `isolate`, `nbsp`, `keepTogether` | Formatting data for people (dates and times use no-break spaces). |
 
 ## Actions

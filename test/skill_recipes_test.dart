@@ -1745,6 +1745,71 @@ void archiveOrder(BuildContext context, VoidCallback archive, VoidCallback undo)
 }
 // skill:end destructive
 
+// skill:begin transitions
+/// A card that grows into its own page. `onBack` shrinks it back.
+class OrderCard extends StatelessWidget {
+  const OrderCard({super.key, required this.number, required this.summary});
+
+  final String number;
+  final String summary;
+
+  @override
+  Widget build(BuildContext context) => ContrastOpenCard<void>(
+    useRootNavigator: true, // cover the bottom navigation
+    cardBuilder: (context, open) => ContrastCard(
+      onTap: open,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Order $number', style: context.type.titleSmall),
+          Text(summary, style: context.type.bodyMedium),
+        ],
+      ),
+    ),
+    pageBuilder: (context, close) => ContrastListPage(
+      title: 'Order $number',
+      onBack: close, // this transition has no iOS back swipe
+      children: [
+        ContrastKeyValueCard(title: 'Summary', rows: [('Items', summary)]),
+      ],
+    ),
+  );
+}
+
+/// Steps that slide. Typed values live here: a step that leaves is disposed.
+class SetupFlow extends StatefulWidget {
+  const SetupFlow({super.key});
+
+  @override
+  State<SetupFlow> createState() => _SetupFlowState();
+}
+
+class _SetupFlowState extends State<SetupFlow> {
+  int _step = 0;
+  String _name = '';
+
+  @override
+  Widget build(BuildContext context) => ContrastListPage(
+    title: 'Set up',
+    onBack: _step == 0 ? () => Navigator.maybePop(context) : () => setState(() => _step--),
+    bottomBar: ContrastActionFooter(
+      actionLabel: _step == 0 ? 'Next' : 'Finish',
+      onAction: () => _step == 0 ? setState(() => _step++) : Navigator.maybePop(context),
+    ),
+    children: [
+      ContrastStepIndicator(steps: const ['Your name', 'Check'], current: _step),
+      ContrastSpace.gapXl,
+      ContrastStepSwitcher(
+        index: _step,
+        child: _step == 0
+            ? ContrastTextField(label: 'Name', initialValue: _name, onChanged: (v) => _name = v)
+            : ContrastInfoRow(label: 'Name', value: _name.isEmpty ? 'Not given' : _name),
+      ),
+    ],
+  );
+}
+// skill:end transitions
+
 // skill:begin tappable
 class SizeOption extends StatelessWidget {
   const SizeOption({super.key, required this.label, required this.selected, required this.onTap});
@@ -1954,6 +2019,7 @@ final Map<String, ({Widget Function() build, bool screen})> recipes = {
     ),
     screen: false,
   ),
+  'transitions': (build: () => const SetupFlow(), screen: true),
   'tappable': (
     build: () => const Wrap(
       children: [
@@ -2215,6 +2281,23 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Location is off'), findsOneWidget);
+    });
+
+    testWidgets('transitions: steps keep what was typed, a card opens its page', (tester) async {
+      await _pump(tester, const SetupFlow());
+      await tester.enterText(find.byType(EditableText), 'Noor');
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Noor'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(EditableText), findsOneWidget);
+      expect(find.text('Noor'), findsOneWidget);
+
+      await _pump(tester, const OrderCard(number: '#1042', summary: '3 items'), screen: false);
+      await tester.tap(find.text('Order #1042'));
+      await tester.pumpAndSettle();
+      expect(find.text('Summary'), findsOneWidget);
     });
 
     testWidgets('destructive: confirm, then toast', (tester) async {

@@ -678,6 +678,76 @@ void archiveOrder(BuildContext context, VoidCallback archive, VoidCallback undo)
 }
 ```
 
+## Moving between pages
+
+A card that opens its own page grows into it; steps slide; top-level sections fade (`ContrastTabSwitcher`, in the starter app's shell). Anything else: push a route.
+
+<!-- snippet: transitions -->
+```dart
+/// A card that grows into its own page. `onBack` shrinks it back.
+class OrderCard extends StatelessWidget {
+  const OrderCard({super.key, required this.number, required this.summary});
+
+  final String number;
+  final String summary;
+
+  @override
+  Widget build(BuildContext context) => ContrastOpenCard<void>(
+    useRootNavigator: true, // cover the bottom navigation
+    cardBuilder: (context, open) => ContrastCard(
+      onTap: open,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Order $number', style: context.type.titleSmall),
+          Text(summary, style: context.type.bodyMedium),
+        ],
+      ),
+    ),
+    pageBuilder: (context, close) => ContrastListPage(
+      title: 'Order $number',
+      onBack: close, // this transition has no iOS back swipe
+      children: [
+        ContrastKeyValueCard(title: 'Summary', rows: [('Items', summary)]),
+      ],
+    ),
+  );
+}
+
+/// Steps that slide. Typed values live here: a step that leaves is disposed.
+class SetupFlow extends StatefulWidget {
+  const SetupFlow({super.key});
+
+  @override
+  State<SetupFlow> createState() => _SetupFlowState();
+}
+
+class _SetupFlowState extends State<SetupFlow> {
+  int _step = 0;
+  String _name = '';
+
+  @override
+  Widget build(BuildContext context) => ContrastListPage(
+    title: 'Set up',
+    onBack: _step == 0 ? () => Navigator.maybePop(context) : () => setState(() => _step--),
+    bottomBar: ContrastActionFooter(
+      actionLabel: _step == 0 ? 'Next' : 'Finish',
+      onAction: () => _step == 0 ? setState(() => _step++) : Navigator.maybePop(context),
+    ),
+    children: [
+      ContrastStepIndicator(steps: const ['Your name', 'Check'], current: _step),
+      ContrastSpace.gapXl,
+      ContrastStepSwitcher(
+        index: _step,
+        child: _step == 0
+            ? ContrastTextField(label: 'Name', initialValue: _name, onChanged: (v) => _name = v)
+            : ContrastInfoRow(label: 'Name', value: _name.isEmpty ? 'Not given' : _name),
+      ),
+    ],
+  );
+}
+```
+
 ## A custom control with `ContrastTappable`
 
 Only when no component fits. An outline on the pale fill for selected, the focus ring follows the shape, 48dp target, spoken name and state.

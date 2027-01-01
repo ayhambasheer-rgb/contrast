@@ -444,6 +444,32 @@ class _MotionState extends State<_Motion> {
               ],
             ),
           ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: ContrastSpace.sm),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 120,
+                child: Text('spring', style: context.type.labelMedium),
+              ),
+              Expanded(
+                child: ContrastSpringBuilder(
+                  value: _on ? 1 : -1,
+                  builder: (context, v, mark) =>
+                      Align(alignment: AlignmentDirectional(v, 0), child: mark),
+                  child: Container(
+                    width: ContrastSpace.xl,
+                    height: ContrastSpace.xl,
+                    decoration: BoxDecoration(
+                      color: c.textPrimary,
+                      borderRadius: ContrastRadius.smAll,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: ContrastButton(
