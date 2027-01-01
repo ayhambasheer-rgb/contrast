@@ -495,7 +495,7 @@
         "@hugeicons/core-free-icons"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-theme.json"
+        "http://localhost:3000/r/contrast-theme.json"
       ],
       "files": [
         {
@@ -539,7 +539,7 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json"
+        "http://localhost:3000/r/contrast-core.json"
       ],
       "files": [
         {
@@ -558,8 +558,8 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json",
-        "http://localhost:4300/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-buttons.json",
         "calendar"
       ],
       "files": [
@@ -579,9 +579,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json",
-        "http://localhost:4300/r/contrast-buttons.json",
-        "http://localhost:4300/r/contrast-inputs.json"
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-inputs.json"
       ],
       "files": [
         {
@@ -600,7 +600,7 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json"
+        "http://localhost:3000/r/contrast-core.json"
       ],
       "files": [
         {
@@ -619,7 +619,7 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json"
+        "http://localhost:3000/r/contrast-core.json"
       ],
       "files": [
         {
@@ -638,10 +638,10 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json",
-        "http://localhost:4300/r/contrast-buttons.json",
-        "http://localhost:4300/r/contrast-containers.json",
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-containers.json",
+        "http://localhost:3000/r/contrast-selection.json"
       ],
       "files": [
         {
@@ -660,7 +660,7 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json"
+        "http://localhost:3000/r/contrast-core.json"
       ],
       "files": [
         {
@@ -679,11 +679,11 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json",
-        "http://localhost:4300/r/contrast-labels.json",
-        "http://localhost:4300/r/contrast-buttons.json",
-        "http://localhost:4300/r/contrast-containers.json",
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-labels.json",
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-containers.json",
+        "http://localhost:3000/r/contrast-data.json"
       ],
       "files": [
         {
@@ -702,9 +702,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json",
-        "http://localhost:4300/r/contrast-labels.json",
-        "http://localhost:4300/r/contrast-buttons.json"
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-labels.json",
+        "http://localhost:3000/r/contrast-buttons.json"
       ],
       "files": [
         {
@@ -723,10 +723,10 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json",
-        "http://localhost:4300/r/contrast-buttons.json",
-        "http://localhost:4300/r/contrast-containers.json",
-        "http://localhost:4300/r/contrast-labels.json"
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-containers.json",
+        "http://localhost:3000/r/contrast-labels.json"
       ],
       "files": [
         {
@@ -745,9 +745,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json",
-        "http://localhost:4300/r/contrast-buttons.json",
-        "http://localhost:4300/r/contrast-containers.json"
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-containers.json"
       ],
       "files": [
         {
@@ -766,10 +766,10 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json",
-        "http://localhost:4300/r/contrast-buttons.json",
-        "http://localhost:4300/r/contrast-labels.json",
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-labels.json",
+        "http://localhost:3000/r/contrast-selection.json"
       ],
       "files": [
         {
@@ -788,9 +788,9 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-core.json",
-        "http://localhost:4300/r/contrast-buttons.json",
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-core.json",
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-navigation.json"
       ],
       "files": [
         {
@@ -806,7 +806,7 @@
       "title": "Contrast button",
       "description": "Adds the Contrast button (from contrast-buttons).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-buttons.json"
+        "http://localhost:3000/r/contrast-buttons.json"
       ]
     },
     {
@@ -815,7 +815,7 @@
       "title": "Contrast icon button",
       "description": "Adds the Contrast icon button (from contrast-buttons).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-buttons.json"
+        "http://localhost:3000/r/contrast-buttons.json"
       ]
     },
     {
@@ -824,7 +824,7 @@
       "title": "Contrast favorite button",
       "description": "Adds the Contrast favorite button (from contrast-buttons).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-buttons.json"
+        "http://localhost:3000/r/contrast-buttons.json"
       ]
     },
     {
@@ -833,7 +833,7 @@
       "title": "Contrast text field",
       "description": "Adds the Contrast text field (from contrast-inputs).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-inputs.json"
+        "http://localhost:3000/r/contrast-inputs.json"
       ]
     },
     {
@@ -842,7 +842,7 @@
       "title": "Contrast search field",
       "description": "Adds the Contrast search field (from contrast-inputs).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-inputs.json"
+        "http://localhost:3000/r/contrast-inputs.json"
       ]
     },
     {
@@ -851,7 +851,7 @@
       "title": "Contrast date field",
       "description": "Adds the Contrast date field (from contrast-inputs).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-inputs.json"
+        "http://localhost:3000/r/contrast-inputs.json"
       ]
     },
     {
@@ -860,7 +860,7 @@
       "title": "Contrast promo code field",
       "description": "Adds the Contrast promo code field (from contrast-inputs).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-inputs.json"
+        "http://localhost:3000/r/contrast-inputs.json"
       ]
     },
     {
@@ -869,7 +869,7 @@
       "title": "Contrast checkbox",
       "description": "Adds the Contrast checkbox (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -878,7 +878,7 @@
       "title": "Contrast radio group",
       "description": "Adds the Contrast radio group (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -887,7 +887,7 @@
       "title": "Contrast switch",
       "description": "Adds the Contrast switch (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -896,7 +896,7 @@
       "title": "Contrast chip",
       "description": "Adds the Contrast chip (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -905,7 +905,7 @@
       "title": "Contrast segmented control",
       "description": "Adds the Contrast segmented control (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -914,7 +914,7 @@
       "title": "Contrast quantity stepper",
       "description": "Adds the Contrast quantity stepper (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -923,7 +923,7 @@
       "title": "Contrast slider",
       "description": "Adds the Contrast slider (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -932,7 +932,7 @@
       "title": "Contrast range slider",
       "description": "Adds the Contrast range slider (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -941,7 +941,7 @@
       "title": "Contrast suggestion chip",
       "description": "Adds the Contrast suggestion chip (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -950,7 +950,7 @@
       "title": "Contrast chip group",
       "description": "Adds the Contrast chip group (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -959,7 +959,7 @@
       "title": "Contrast option tile",
       "description": "Adds the Contrast option tile (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -968,7 +968,7 @@
       "title": "Contrast select card",
       "description": "Adds the Contrast select card (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -977,7 +977,7 @@
       "title": "Contrast option chip",
       "description": "Adds the Contrast option chip (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -986,7 +986,7 @@
       "title": "Contrast add on card",
       "description": "Adds the Contrast add on card (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -995,7 +995,7 @@
       "title": "Contrast checklist item",
       "description": "Adds the Contrast checklist item (from contrast-selection).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-selection.json"
+        "http://localhost:3000/r/contrast-selection.json"
       ]
     },
     {
@@ -1004,7 +1004,7 @@
       "title": "Contrast card",
       "description": "Adds the Contrast card (from contrast-containers).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-containers.json"
+        "http://localhost:3000/r/contrast-containers.json"
       ]
     },
     {
@@ -1013,7 +1013,7 @@
       "title": "Contrast list tile",
       "description": "Adds the Contrast list tile (from contrast-containers).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-containers.json"
+        "http://localhost:3000/r/contrast-containers.json"
       ]
     },
     {
@@ -1022,7 +1022,7 @@
       "title": "Contrast divider",
       "description": "Adds the Contrast divider (from contrast-containers).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-containers.json"
+        "http://localhost:3000/r/contrast-containers.json"
       ]
     },
     {
@@ -1031,7 +1031,7 @@
       "title": "Contrast section header",
       "description": "Adds the Contrast section header (from contrast-containers).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-containers.json"
+        "http://localhost:3000/r/contrast-containers.json"
       ]
     },
     {
@@ -1040,7 +1040,7 @@
       "title": "Contrast icon bubble",
       "description": "Adds the Contrast icon bubble (from contrast-containers).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-containers.json"
+        "http://localhost:3000/r/contrast-containers.json"
       ]
     },
     {
@@ -1049,7 +1049,7 @@
       "title": "Contrast accordion",
       "description": "Adds the Contrast accordion (from contrast-containers).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-containers.json"
+        "http://localhost:3000/r/contrast-containers.json"
       ]
     },
     {
@@ -1058,7 +1058,7 @@
       "title": "Contrast badge",
       "description": "Adds the Contrast badge (from contrast-labels).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-labels.json"
+        "http://localhost:3000/r/contrast-labels.json"
       ]
     },
     {
@@ -1067,7 +1067,7 @@
       "title": "Contrast tag",
       "description": "Adds the Contrast tag (from contrast-labels).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-labels.json"
+        "http://localhost:3000/r/contrast-labels.json"
       ]
     },
     {
@@ -1076,7 +1076,7 @@
       "title": "Contrast avatar",
       "description": "Adds the Contrast avatar (from contrast-labels).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-labels.json"
+        "http://localhost:3000/r/contrast-labels.json"
       ]
     },
     {
@@ -1085,7 +1085,7 @@
       "title": "Contrast avatar group",
       "description": "Adds the Contrast avatar group (from contrast-labels).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-labels.json"
+        "http://localhost:3000/r/contrast-labels.json"
       ]
     },
     {
@@ -1094,7 +1094,7 @@
       "title": "Contrast table",
       "description": "Adds the Contrast table (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1103,7 +1103,7 @@
       "title": "Contrast info row",
       "description": "Adds the Contrast info row (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1112,7 +1112,7 @@
       "title": "Contrast key value card",
       "description": "Adds the Contrast key value card (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1121,7 +1121,7 @@
       "title": "Contrast price",
       "description": "Adds the Contrast price (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1130,7 +1130,7 @@
       "title": "Contrast timeline",
       "description": "Adds the Contrast timeline (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1139,7 +1139,7 @@
       "title": "Contrast summary row",
       "description": "Adds the Contrast summary row (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1148,7 +1148,7 @@
       "title": "Contrast facts grid",
       "description": "Adds the Contrast facts grid (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1157,7 +1157,7 @@
       "title": "Contrast meter row",
       "description": "Adds the Contrast meter row (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1166,7 +1166,7 @@
       "title": "Contrast level meter",
       "description": "Adds the Contrast level meter (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1175,7 +1175,7 @@
       "title": "Contrast inclusion list",
       "description": "Adds the Contrast inclusion list (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1184,7 +1184,7 @@
       "title": "Contrast cart line",
       "description": "Adds the Contrast cart line (from contrast-data).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-data.json"
+        "http://localhost:3000/r/contrast-data.json"
       ]
     },
     {
@@ -1193,7 +1193,7 @@
       "title": "Contrast page dots",
       "description": "Adds the Contrast page dots (from contrast-carousel).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-carousel.json"
+        "http://localhost:3000/r/contrast-carousel.json"
       ]
     },
     {
@@ -1202,7 +1202,7 @@
       "title": "Contrast stars",
       "description": "Adds the Contrast stars (from contrast-reviews).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-reviews.json"
+        "http://localhost:3000/r/contrast-reviews.json"
       ]
     },
     {
@@ -1211,7 +1211,7 @@
       "title": "Contrast rating",
       "description": "Adds the Contrast rating (from contrast-reviews).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-reviews.json"
+        "http://localhost:3000/r/contrast-reviews.json"
       ]
     },
     {
@@ -1220,7 +1220,7 @@
       "title": "Contrast rating summary",
       "description": "Adds the Contrast rating summary (from contrast-reviews).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-reviews.json"
+        "http://localhost:3000/r/contrast-reviews.json"
       ]
     },
     {
@@ -1229,7 +1229,7 @@
       "title": "Contrast review card",
       "description": "Adds the Contrast review card (from contrast-reviews).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-reviews.json"
+        "http://localhost:3000/r/contrast-reviews.json"
       ]
     },
     {
@@ -1238,7 +1238,7 @@
       "title": "Contrast rating input",
       "description": "Adds the Contrast rating input (from contrast-reviews).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-reviews.json"
+        "http://localhost:3000/r/contrast-reviews.json"
       ]
     },
     {
@@ -1247,7 +1247,7 @@
       "title": "Contrast ticket",
       "description": "Adds the Contrast ticket (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1256,7 +1256,7 @@
       "title": "Contrast ticket header",
       "description": "Adds the Contrast ticket header (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1265,7 +1265,7 @@
       "title": "Contrast ticket route",
       "description": "Adds the Contrast ticket route (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1274,7 +1274,7 @@
       "title": "Contrast ticket facts",
       "description": "Adds the Contrast ticket facts (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1283,7 +1283,7 @@
       "title": "Contrast ticket lines",
       "description": "Adds the Contrast ticket lines (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1292,7 +1292,7 @@
       "title": "Contrast ticket code",
       "description": "Adds the Contrast ticket code (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1301,7 +1301,7 @@
       "title": "Contrast stub ticket",
       "description": "Adds the Contrast stub ticket (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1310,7 +1310,7 @@
       "title": "Contrast pass",
       "description": "Adds the Contrast pass (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1319,7 +1319,7 @@
       "title": "Contrast voucher",
       "description": "Adds the Contrast voucher (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1328,7 +1328,7 @@
       "title": "Contrast code mark",
       "description": "Adds the Contrast code mark (from contrast-tickets).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-tickets.json"
+        "http://localhost:3000/r/contrast-tickets.json"
       ]
     },
     {
@@ -1337,7 +1337,7 @@
       "title": "Contrast chat bubble",
       "description": "Adds the Contrast chat bubble (from contrast-messaging).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-messaging.json"
+        "http://localhost:3000/r/contrast-messaging.json"
       ]
     },
     {
@@ -1346,7 +1346,7 @@
       "title": "Contrast typing indicator",
       "description": "Adds the Contrast typing indicator (from contrast-messaging).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-messaging.json"
+        "http://localhost:3000/r/contrast-messaging.json"
       ]
     },
     {
@@ -1355,7 +1355,7 @@
       "title": "Contrast chat composer",
       "description": "Adds the Contrast chat composer (from contrast-messaging).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-messaging.json"
+        "http://localhost:3000/r/contrast-messaging.json"
       ]
     },
     {
@@ -1364,7 +1364,7 @@
       "title": "Contrast chat note",
       "description": "Adds the Contrast chat note (from contrast-messaging).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-messaging.json"
+        "http://localhost:3000/r/contrast-messaging.json"
       ]
     },
     {
@@ -1373,7 +1373,7 @@
       "title": "Contrast quick replies",
       "description": "Adds the Contrast quick replies (from contrast-messaging).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-messaging.json"
+        "http://localhost:3000/r/contrast-messaging.json"
       ]
     },
     {
@@ -1382,7 +1382,7 @@
       "title": "Contrast conversation tile",
       "description": "Adds the Contrast conversation tile (from contrast-messaging).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-messaging.json"
+        "http://localhost:3000/r/contrast-messaging.json"
       ]
     },
     {
@@ -1391,7 +1391,7 @@
       "title": "Contrast notice",
       "description": "Adds the Contrast notice (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1400,7 +1400,7 @@
       "title": "Contrast toast",
       "description": "Adds the Contrast toast (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1409,7 +1409,7 @@
       "title": "Contrast dialog",
       "description": "Adds the Contrast dialog (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1418,7 +1418,7 @@
       "title": "Contrast bottom sheet",
       "description": "Adds the Contrast bottom sheet (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1427,7 +1427,7 @@
       "title": "Contrast result header",
       "description": "Adds the Contrast result header (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1436,7 +1436,7 @@
       "title": "Contrast action footer",
       "description": "Adds the Contrast action footer (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1445,7 +1445,7 @@
       "title": "Contrast progress bar",
       "description": "Adds the Contrast progress bar (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1454,7 +1454,7 @@
       "title": "Contrast spinner",
       "description": "Adds the Contrast spinner (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1463,7 +1463,7 @@
       "title": "Contrast skeleton",
       "description": "Adds the Contrast skeleton (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1472,7 +1472,7 @@
       "title": "Contrast empty state",
       "description": "Adds the Contrast empty state (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1481,7 +1481,7 @@
       "title": "Contrast tooltip",
       "description": "Adds the Contrast tooltip (from contrast-feedback).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-feedback.json"
+        "http://localhost:3000/r/contrast-feedback.json"
       ]
     },
     {
@@ -1490,7 +1490,7 @@
       "title": "Contrast top bar",
       "description": "Adds the Contrast top bar (from contrast-navigation).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-navigation.json"
       ]
     },
     {
@@ -1499,7 +1499,7 @@
       "title": "Contrast sliver header",
       "description": "Adds the Contrast sliver header (from contrast-navigation).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-navigation.json"
       ]
     },
     {
@@ -1508,7 +1508,7 @@
       "title": "Contrast tab bar",
       "description": "Adds the Contrast tab bar (from contrast-navigation).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-navigation.json"
       ]
     },
     {
@@ -1517,7 +1517,7 @@
       "title": "Contrast bottom nav",
       "description": "Adds the Contrast bottom nav (from contrast-navigation).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-navigation.json"
       ]
     },
     {
@@ -1526,7 +1526,7 @@
       "title": "Contrast navigation rail",
       "description": "Adds the Contrast navigation rail (from contrast-navigation).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-navigation.json"
       ]
     },
     {
@@ -1535,7 +1535,7 @@
       "title": "Contrast menu",
       "description": "Adds the Contrast menu (from contrast-navigation).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-navigation.json"
       ]
     },
     {
@@ -1544,7 +1544,7 @@
       "title": "Contrast pagination",
       "description": "Adds the Contrast pagination (from contrast-navigation).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-navigation.json"
       ]
     },
     {
@@ -1553,7 +1553,7 @@
       "title": "Contrast step indicator",
       "description": "Adds the Contrast step indicator (from contrast-navigation).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-navigation.json"
       ]
     },
     {
@@ -1562,7 +1562,7 @@
       "title": "Contrast action bar",
       "description": "Adds the Contrast action bar (from contrast-navigation).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-navigation.json"
+        "http://localhost:3000/r/contrast-navigation.json"
       ]
     },
     {
@@ -1571,7 +1571,7 @@
       "title": "Contrast list page",
       "description": "Adds the Contrast list page (from contrast-templates).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-templates.json"
+        "http://localhost:3000/r/contrast-templates.json"
       ]
     },
     {
@@ -1580,7 +1580,7 @@
       "title": "Contrast detail page",
       "description": "Adds the Contrast detail page (from contrast-templates).",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-templates.json"
+        "http://localhost:3000/r/contrast-templates.json"
       ]
     },
     {
@@ -1589,19 +1589,19 @@
       "title": "Contrast — every component",
       "description": "All 88 Contrast web components and the theme.",
       "registryDependencies": [
-        "http://localhost:4300/r/contrast-buttons.json",
-        "http://localhost:4300/r/contrast-inputs.json",
-        "http://localhost:4300/r/contrast-selection.json",
-        "http://localhost:4300/r/contrast-containers.json",
-        "http://localhost:4300/r/contrast-labels.json",
-        "http://localhost:4300/r/contrast-data.json",
-        "http://localhost:4300/r/contrast-carousel.json",
-        "http://localhost:4300/r/contrast-reviews.json",
-        "http://localhost:4300/r/contrast-tickets.json",
-        "http://localhost:4300/r/contrast-messaging.json",
-        "http://localhost:4300/r/contrast-feedback.json",
-        "http://localhost:4300/r/contrast-navigation.json",
-        "http://localhost:4300/r/contrast-templates.json"
+        "http://localhost:3000/r/contrast-buttons.json",
+        "http://localhost:3000/r/contrast-inputs.json",
+        "http://localhost:3000/r/contrast-selection.json",
+        "http://localhost:3000/r/contrast-containers.json",
+        "http://localhost:3000/r/contrast-labels.json",
+        "http://localhost:3000/r/contrast-data.json",
+        "http://localhost:3000/r/contrast-carousel.json",
+        "http://localhost:3000/r/contrast-reviews.json",
+        "http://localhost:3000/r/contrast-tickets.json",
+        "http://localhost:3000/r/contrast-messaging.json",
+        "http://localhost:3000/r/contrast-feedback.json",
+        "http://localhost:3000/r/contrast-navigation.json",
+        "http://localhost:3000/r/contrast-templates.json"
       ],
       "files": [
         {
