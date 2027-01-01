@@ -341,12 +341,23 @@ class ContrastTicketRoute extends StatelessWidget {
     Widget end(String place, String? detail) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          place,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: context.type.titleLarge.emphasized,
-        ),
+        // Two words wrap; one long word shrinks instead of breaking inside.
+        if (place.trim().contains(' '))
+          Text(
+            place,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.type.titleLarge.emphasized,
+          )
+        else
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              place,
+              maxLines: 1,
+              style: context.type.titleLarge.emphasized,
+            ),
+          ),
         if (detail != null)
           Text(
             detail,

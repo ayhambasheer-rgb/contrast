@@ -5,7 +5,7 @@ import { CodeBlock } from "@/components/docs/code-block";
 export const metadata: Metadata = { title: "Use with Claude Code" };
 
 const parts = [
-  ["Skill · contrast-design-system", "Loads automatically for Flutter UI work: rules, a picker for all 64 components, a token cheat sheet and a checklist, plus references Claude opens when needed — 13 screen templates, 13 recipes, Arabic/RTL, theming, anti-patterns and the full docs. Every code block compiles and is tested."],
+  ["Skill · contrast-design-system", "Loads automatically for Flutter UI work: rules, a picker for all 88 components, a token cheat sheet and a checklist, plus references Claude opens when needed — 13 screen templates, 13 recipes, Arabic/RTL, theming, anti-patterns and the full docs. Every code block compiles and is tested."],
   ["Guardrail hook", "After every Write/Edit of a .dart file in an app that depends on Contrast, runs contrast:check (~0.1s) and feeds violations — Material icons, hues, raw spacing/radii/fonts, left/right, unlabelled targets, a second primary button — back to Claude with the fix."],
   ["Commands", "/contrast:setup · /contrast:screen <type> <Name> · /contrast:component <Name> · /contrast:audit [path] · /contrast:fix [path] · /contrast:states <screen> · /contrast:rtl [path]"],
   ["Reviewer agent · contrast-ui-reviewer", "A read-only UI/UX reviewer for what a linter cannot see: hierarchy, one primary action, every state, copy, accessibility, RTL, 48dp targets, text scaling, destructive safety. Returns file:line findings prioritised P0–P2."],

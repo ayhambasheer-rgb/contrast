@@ -72,7 +72,7 @@ The skill is plain Markdown: copy `plugin/skills/contrast-design-system/` into `
 - **Hugeicons.** Stroke-rounded icons named by meaning (`ContrastIcons`), drawn with `ContrastIcon`: token sizes, one stroke weight, RTL mirroring. No Material glyphs.
 - **Whole screens, not only parts:** list and detail page templates, a frosted island that slides to the current tab, a floating action bar, sheet headers, and reviews, tickets, messaging and checkout components for real products.
 - **Light and dark** from the same semantic roles: a grey canvas with white cards in light, black with grey-900 surfaces in dark.
-- **88 components**, 220 tokens, 1,025 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
+- **88 components**, 220 tokens, 1,029 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
 
 ## Install
 
@@ -242,12 +242,12 @@ In `docs/screenshots/` (phone 393×852, desktop 1280×800, captured from the web
 | | |
 |---|---|
 | `phone-light-components.png` | Buttons (pills), icon buttons, the island — light, LTR |
-| `phone-light-segmented.png` | Segmented control, stepper, slider, card — light |
-| `phone-light-fields.png` | Filled fields, search pill, checkbox — light |
+| `phone-light-segmented.png` | Segmented control, stepper, sliders — light |
+| `phone-light-fields.png` | Fields with floating labels, error and disabled states — light |
 | `phone-light-navigation.png` | Tabs, top bar forms, island and docked navigation — light |
 | `phone-light-carousel-reviews.png` | Carousel, rating summary, review, rating input — light |
-| `phone-light-tickets.png` | Ticket, passes, voucher — light |
-| `phone-light-messaging-checkout.png` | Chat, result header, key-value card, timeline — light |
+| `phone-light-tickets.png` | Rating input, ticket, passes — light |
+| `phone-light-messaging-checkout.png` | Chat, quick replies, composer, result header — light |
 | `phone-dark-components.png` | Buttons and the island — dark |
 | `phone-dark-tickets.png` | Tickets and passes — dark |
 | `phone-light-rtl-components.png` | Buttons and the island — light, RTL |

@@ -382,7 +382,10 @@ class ContrastIconButton extends StatelessWidget {
     final (Color? bg, Color fg) = switch (variant) {
       ContrastIconButtonVariant.standard => (null, c.textPrimary),
       ContrastIconButtonVariant.filled => (c.action, c.onAction),
-      ContrastIconButtonVariant.tonal => (c.surfaceMuted, c.textPrimary),
+      ContrastIconButtonVariant.tonal => (
+        ContrastSurfaceScope.fieldFill(context),
+        c.textPrimary,
+      ),
       ContrastIconButtonVariant.outlined => (null, c.textPrimary),
       ContrastIconButtonVariant.surface => (c.surface, c.textPrimary),
     };

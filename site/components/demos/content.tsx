@@ -38,7 +38,23 @@ import {
   TypingIndicator,
   ChatComposer,
   Icon,
-  TextField,
+  IconBubble,
+  Accordion,
+  SummaryRow,
+  FactsGrid,
+  MeterRow,
+  LevelMeter,
+  InclusionList,
+  CartLine,
+  ChatNote,
+  QuickReplies,
+  ConversationTile,
+  ListPage,
+  DetailPage,
+  SearchField,
+  FavoriteButton,
+  ActionBar,
+  Button,
 } from "@/components/contrast";
 
 const Row = ({ children }: { children: React.ReactNode }) => <div className="flex flex-wrap items-center justify-center gap-xl">{children}</div>;
@@ -52,11 +68,12 @@ function PlanCards() {
         <p className="text-title-small">Outlined</p>
         <p className="mt-xs text-body-medium text-text-secondary">White, a hairline, 20px corners, no shadow.</p>
       </Card>
-      <Card variant="filled">
-        <p className="text-title-small">Filled</p>
-        <p className="mt-xs text-body-medium text-text-secondary">Quiet grouping; fields inside flip to white.</p>
-        <TextField label="Promo code" hint="SAVE20" className="mt-md" />
-      </Card>
+      <div className="on-surface rounded-card bg-surface p-md">
+        <Card variant="filled">
+          <p className="text-title-small">Filled</p>
+          <p className="mt-xs text-body-medium text-text-secondary">Quiet grouping on a white sheet.</p>
+        </Card>
+      </div>
       <div className="flex flex-col gap-md" role="radiogroup" aria-label="Plan">
         {[
           ["basic", "Basic", "Free"],
@@ -76,7 +93,7 @@ function PlanCards() {
 
 const Media = ({ label = "Linen overshirt", h = 160 }: { label?: string; h?: number }) => (
   <div
-    className="flex items-end bg-surface-inverse p-lg text-on-surface-inverse"
+    className="flex w-full items-end bg-surface-inverse p-lg text-on-surface-inverse"
     style={{ height: h, backgroundImage: "repeating-linear-gradient(135deg, transparent 0 18px, color-mix(in srgb, currentColor 8%, transparent) 18px 19px)" }}
   >
     <span className="text-label-small uppercase tracking-[1px] opacity-80">{label}</span>
@@ -127,7 +144,7 @@ function CarouselDemo() {
       count={slides.length}
       renderItem={(i) => (
         <div
-          className="flex h-full flex-col justify-end gap-xxs bg-surface-inverse p-xl text-on-surface-inverse"
+          className="flex h-full flex-col justify-end gap-xxs bg-surface-inverse p-xl pb-xxxl text-on-surface-inverse"
           style={{ backgroundImage: i % 2 ? "radial-gradient(circle at 85% 20%, color-mix(in srgb, currentColor 14%, transparent) 0 64px, transparent 65px)" : undefined }}
         >
           <span className="text-headline-small">{slides[i][0]}</span>
@@ -148,13 +165,14 @@ function Thread() {
   const [msgs, setMsgs] = React.useState<{ text: string; mine: boolean; time: string }[]>([]);
   return (
     <div className="flex w-full flex-col">
+      <ChatNote text="Today" />
       <ChatBubble text="Hi! Is the blue one still available?" author="Alex Kim" time="09:41" />
       <ChatBubble text="Yes — I can hold it for you until Friday." time="09:42" mine status="read" />
       <ChatBubble text="Perfect, thank you!" author="Alex Kim" time="09:43" grouped />
       {msgs.map((m, i) => (
         <ChatBubble key={i} text={m.text} time={m.time} mine status="sent" />
       ))}
-      <TypingIndicator label="Alex is typing…" className="mt-md" />
+      <TypingIndicator label="Alex is typing…" className="mt-sm" />
       <ChatComposer className="mt-lg" onSend={(t) => setMsgs((x) => [...x, { text: t, mine: true, time: "09:44" }])} onAttach={() => {}} />
     </div>
   );
@@ -167,7 +185,7 @@ function Composer() {
       {sent.map((s, i) => (
         <ChatBubble key={i} text={s} mine time="now" status="sending" />
       ))}
-      <ChatComposer onSend={(t) => setSent((x) => [...x, t])} onAttach={() => {}} />
+      <ChatComposer docked onSend={(t) => setSent((x) => [...x, t])} onAttach={() => {}} />
     </div>
   );
 }
@@ -188,6 +206,75 @@ function ReceiptTicket() {
   );
 }
 
+function Cart() {
+  const start = [
+    { id: "shirt", title: "Linen overshirt", variant: "Medium, black", price: 49, q: 1 },
+    { id: "tote", title: "Canvas tote", variant: "Natural", price: 19, q: 2 },
+  ];
+  const [lines, setLines] = React.useState(start);
+  if (!lines.length) return <Button label="Reset" variant="tertiary" onClick={() => setLines(start)} />;
+  return (
+    <Card className="w-full" padding="none">
+      <div className="px-lg py-xs">
+        {lines.map((l, i) => (
+          <React.Fragment key={l.id}>
+            {i > 0 && <Divider />}
+            <CartLine
+              image={<Media label="" h={72} />}
+              title={l.title}
+              variant={l.variant}
+              price={(l.price * l.q).toFixed(2)}
+              quantity={l.q}
+              onQuantityChange={(q) => setLines((x) => x.map((y) => (y.id === l.id ? { ...y, q } : y)))}
+              onRemove={() => setLines((x) => x.filter((y) => y.id !== l.id))}
+            />
+          </React.Fragment>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+function Replies() {
+  const [sent, setSent] = React.useState<string>();
+  return (
+    <div className="flex w-full flex-col gap-md">
+      <ChatBubble text="Shall we deliver tomorrow?" author="Alex Kim" time="09:41" />
+      {sent ? <ChatBubble text={sent} mine time="09:42" status="sent" /> : <QuickReplies options={["Yes, please", "No, thanks", "Call me"]} onSelect={setSent} />}
+    </div>
+  );
+}
+
+/** A phone-sized frame for the page templates. */
+const Frame = ({ children }: { children: React.ReactNode }) => <div className="relative mx-auto h-[560px] w-full max-w-[393px] overflow-hidden rounded-card border border-border-subtle bg-canvas">{children}</div>;
+
+function DetailTemplate() {
+  const [saved, setSaved] = React.useState(false);
+  return (
+    <Frame>
+      <DetailPage
+        mediaHeight={260}
+        media={<Media h={260} />}
+        actions={(onImage) => <FavoriteButton selected={saved} onSelectedChange={setSaved} onImage={onImage} />}
+        floatingBar={<ActionBar price="49.00" original="69.00" actionLabel="Add to cart" />}
+      >
+        <h2 className="text-headline-small">Linen overshirt</h2>
+        <Rating value={4.6} count={1204} className="mt-xs" />
+        <p className="mt-md text-body-medium text-text-secondary">A relaxed overshirt in washed linen. Heavy enough to wear as a jacket, light enough for summer evenings.</p>
+        <FactsGrid
+          className="mt-lg"
+          facts={[
+            { icon: "check", value: "Linen", label: "Material" },
+            { icon: "person", value: "Relaxed", label: "Fit" },
+            { icon: "refresh", value: "30 days", label: "Returns" },
+          ]}
+        />
+        <InclusionList className="mt-xl" included={["Free delivery", "Spare buttons"]} excluded={["Gift wrapping"]} />
+      </DetailPage>
+    </Frame>
+  );
+}
+
 export const contentDemos: Record<string, () => React.ReactNode> = {
   "card:variants": () => <PlanCards />,
   "card:media": () => (
@@ -200,11 +287,11 @@ export const contentDemos: Record<string, () => React.ReactNode> = {
     </Card>
   ),
   "list-tile:basic": () => (
-    <div className="w-full overflow-hidden rounded-card border border-border-subtle bg-surface">
+    <div className="w-full overflow-hidden rounded-card border border-border-subtle on-surface bg-surface">
       <ListTile leadingIcon="person" title="Account" subtitle="Name, email, phone" showChevron onClick={() => {}} />
-      <Divider indent={56} />
+      <Divider indent={68} />
       <ListTile leading={<Avatar name="Alex Kim" />} title="Alex Kim" subtitle="Last seen today" trailing="09:41" onClick={() => {}} />
-      <Divider indent={56} />
+      <Divider />
       <ListTile title="English" selected onClick={() => {}} />
       <Divider />
       <ListTile title="Offline maps" subtitle="Not available" disabled leadingIcon="download" />
@@ -212,6 +299,83 @@ export const contentDemos: Record<string, () => React.ReactNode> = {
       <ListTile leadingIcon="logout" title="Sign out" destructive onClick={() => {}} />
     </div>
   ),
+  "icon-bubble:basic": () => (
+    <Row>
+      <IconBubble icon="card" />
+      <IconBubble icon="location" size={56} iconSize={24} />
+    </Row>
+  ),
+  "accordion:basic": () => (
+    <Col>
+      <Accordion title="Delivery and returns" summary="Free over 50.00" initiallyOpen>
+        <p className="text-body-medium text-text-secondary">Orders arrive in 3–5 days. Send anything back within 30 days.</p>
+      </Accordion>
+      <div>
+        <Accordion flat title="Can I change my order?">
+          <p className="text-body-medium text-text-secondary">Yes, until it is packed.</p>
+        </Accordion>
+        <Accordion flat title="How do I return something?">
+          <p className="text-body-medium text-text-secondary">Open the order and choose Return. We collect it for free.</p>
+        </Accordion>
+      </div>
+    </Col>
+  ),
+  "summary-row:basic": () => (
+    <Card className="w-full">
+      <SummaryRow label="Subtotal" value="68.00" />
+      <SummaryRow label="Delivery" value="4.00" caption="Standard, 3–5 days" />
+      <Divider className="my-sm" />
+      <SummaryRow label="Total" value="72.00" emphasized />
+    </Card>
+  ),
+  "facts-grid:basic": () => (
+    <FactsGrid
+      className="w-full"
+      facts={[
+        { icon: "time", value: "45 min", label: "Duration" },
+        { icon: "person", value: "2–6", label: "People" },
+        { icon: "language", value: "English", label: "Language" },
+      ]}
+    />
+  ),
+  "meter-row:basic": () => (
+    <div className="w-full">
+      <MeterRow label="Photos" value={0.62} reading="31 GB" labelWidth={56} />
+      <MeterRow label="Files" value={0.2} reading="10 GB" labelWidth={56} />
+    </div>
+  ),
+  "level-meter:basic": () => <LevelMeter className="w-full" label="Difficulty" level={2} levels={["Easy", "Moderate", "Hard"]} note="Some steps are steep." />,
+  "inclusion-list:basic": () => <InclusionList className="w-full" included={["All materials", "Tea and coffee", "A certificate"]} excluded={["Parking", "Lunch"]} />,
+  "cart-line:basic": () => <Cart />,
+  "chat-note:basic": () => (
+    <div>
+      <ChatNote text="Today" />
+      <ChatNote icon="check" text="Order #1042 was delivered" />
+    </div>
+  ),
+  "quick-replies:basic": () => <Replies />,
+  "conversation-tile:basic": () => (
+    <div className="w-full">
+      <ConversationTile title="Alex Kim" preview="Perfect, thank you!" time="09:43" unread={2} onClick={() => {}} />
+      <ConversationTile title="Noor Hassan" preview="You: See you on Friday." time="Tue" onClick={() => {}} />
+      <ConversationTile icon="ticket" title="Order #1042" preview="Your order is out for delivery." time="Mon" muted onClick={() => {}} />
+    </div>
+  ),
+  "list-page:basic": () => (
+    <Frame>
+      <ListPage title="Orders" onBack={() => {}} header={<SearchField hint="Search orders" />}>
+        <div className="overflow-hidden rounded-card border border-border-subtle on-surface bg-surface">
+          {Array.from({ length: 12 }, (_, k) => (
+            <React.Fragment key={k}>
+              {k > 0 && <Divider indent={16} />}
+              <ListTile title={`Order #${1042 - k}`} subtitle={k % 3 ? "Delivered" : "On the way"} showChevron onClick={() => {}} />
+            </React.Fragment>
+          ))}
+        </div>
+      </ListPage>
+    </Frame>
+  ),
+  "detail-page:basic": () => <DetailTemplate />,
   "divider:basic": () => (
     <Col gap="gap-xl">
       <Divider />
@@ -263,7 +427,7 @@ export const contentDemos: Record<string, () => React.ReactNode> = {
   ),
   "avatar:sizes": () => (
     <Row>
-      <Avatar name="Alex Kim" size={24} />
+      <Avatar name="Alex Kim" size={28} />
       <Avatar name="Alex Kim" size={32} />
       <Avatar name="Alex Kim" />
       <Avatar name="Alex Kim" size={56} />
@@ -273,23 +437,23 @@ export const contentDemos: Record<string, () => React.ReactNode> = {
   "avatar-group:basic": () => (
     <Row>
       <AvatarGroup names={["Alex Kim", "Sam Lee", "Noor Hassan"]} />
-      <AvatarGroup names={["Alex Kim", "Sam Lee", "Noor Hassan", "Rami Aziz", "Jo Park", "Mia Chen"]} max={4} size={40} />
+      <AvatarGroup names={["Alex Kim", "Sam Lee", "Noor Hassan", "Rami Aziz", "Jo Park", "Mia Chen"]} max={4} />
     </Row>
   ),
   "table:basic": () => <Orders />,
   "info-row:basic": () => (
     <div className="w-full divide-y divide-border-subtle">
       <InfoRow label="Delivery" value="Tue, Jan 6" icon="calendar" />
-      <InfoRow label="Address" value="12 Palm St" icon="location" />
-      <InfoRow label="Total" value="120.00" emphasize />
+      <InfoRow label="Address" value="12 Palm St" icon="location" onClick={() => {}} />
     </div>
   ),
-  "key-value-card:basic": () => <KeyValueCard className="w-full" title="Order" rows={[["Order number", "#1042"], ["Placed", "Jan 5, 2027"], ["Delivery", "Standard"]]} />,
+  "key-value-card:basic": () => <KeyValueCard className="w-full" title="Order" onEdit={() => {}} rows={[["Order number", "#1042"], ["Placed", "Jan 5, 2027"], ["Delivery", "Standard"]]} />,
   "price:basic": () => (
     <Row>
       <Price amount="49.00" />
       <Price amount="49.00" original="69.00" />
       <Price amount="12.00" unit="/ month" />
+      <Price amount="19.00" from="From" />
       <Price amount="1,299.00" large />
     </Row>
   ),
@@ -339,27 +503,27 @@ export const contentDemos: Record<string, () => React.ReactNode> = {
     />
   ),
   "ticket-header:basic": () => (
-    <div className="w-full rounded-card border border-border-subtle bg-surface p-xl">
+    <div className="w-full rounded-card border border-border-subtle on-surface bg-surface p-xl">
       <TicketHeader status="Confirmed" title="Order #1042" subtitle="Paid with card ending 4242" />
     </div>
   ),
   "ticket-route:basic": () => (
-    <div className="w-full rounded-card border border-border-subtle bg-surface p-xl">
+    <div className="w-full rounded-card border border-border-subtle on-surface bg-surface p-xl">
       <TicketRoute from="DXB" fromDetail="08:40" to="AMM" toDetail="11:05" middle="3h 25m" />
     </div>
   ),
   "ticket-facts:basic": () => (
-    <div className="w-full rounded-card border border-border-subtle bg-surface p-xl">
+    <div className="w-full rounded-card border border-border-subtle on-surface bg-surface p-xl">
       <TicketFacts facts={[["Gate", "B12"], ["Seat", "14A"], ["Boards", "08:10"]]} />
     </div>
   ),
   "ticket-lines:basic": () => (
-    <div className="w-full rounded-card border border-border-subtle bg-surface p-xl">
+    <div className="w-full rounded-card border border-border-subtle on-surface bg-surface p-xl">
       <TicketLines lines={[["Subtotal", "68.00"], ["Delivery", "4.00"]]} total="72.00" />
     </div>
   ),
   "ticket-code:basic": () => (
-    <div className="flex w-full flex-col gap-xl rounded-card border border-border-subtle bg-surface p-xl">
+    <div className="flex w-full flex-col gap-xl rounded-card border border-border-subtle on-surface bg-surface p-xl">
       <TicketCode code="CX-1042-7Q" hint="Show this at pickup" />
       <div className="flex items-center justify-between gap-lg">
         <TicketCodeStack code="DC-2027" hint="Gate B" />

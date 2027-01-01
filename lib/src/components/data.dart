@@ -87,47 +87,53 @@ class ContrastTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.surface,
-        border: Border.all(color: c.borderSubtle),
-        borderRadius: ContrastRadius.containerAll,
-      ),
-      child: ClipRRect(
-        borderRadius: ContrastRadius.containerAll,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            sortColumnIndex: sortColumnIndex,
-            sortAscending: sortAscending,
-            showCheckboxColumn: rows.any((r) => r.onSelectChanged != null),
-            columns: [
-              for (var i = 0; i < columns.length; i++)
-                DataColumn(
-                  label: Text(columns[i].label),
-                  numeric: columns[i].numeric,
-                  tooltip: columns[i].tooltip,
-                  onSort: onSort,
-                ),
-            ],
-            rows: [
-              for (final r in rows)
-                DataRow(
-                  selected: r.selected,
-                  onSelectChanged: r.onSelectChanged,
-                  cells: [
-                    for (var i = 0; i < r.cells.length; i++)
-                      DataCell(
-                        Text(
-                          r.cells[i],
-                          style: columns[i].numeric
-                              ? context.type.bodyMedium.tabular
-                              : null,
+    // Hugs its columns, so a short table has no empty strip beside them; a
+    // wide one fills the row and scrolls sideways.
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      heightFactor: 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.surface,
+          border: Border.all(color: c.borderSubtle),
+          borderRadius: ContrastRadius.containerAll,
+        ),
+        child: ClipRRect(
+          borderRadius: ContrastRadius.containerAll,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              sortColumnIndex: sortColumnIndex,
+              sortAscending: sortAscending,
+              showCheckboxColumn: rows.any((r) => r.onSelectChanged != null),
+              columns: [
+                for (var i = 0; i < columns.length; i++)
+                  DataColumn(
+                    label: Text(columns[i].label),
+                    numeric: columns[i].numeric,
+                    tooltip: columns[i].tooltip,
+                    onSort: onSort,
+                  ),
+              ],
+              rows: [
+                for (final r in rows)
+                  DataRow(
+                    selected: r.selected,
+                    onSelectChanged: r.onSelectChanged,
+                    cells: [
+                      for (var i = 0; i < r.cells.length; i++)
+                        DataCell(
+                          Text(
+                            r.cells[i],
+                            style: columns[i].numeric
+                                ? context.type.bodyMedium.tabular
+                                : null,
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-            ],
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

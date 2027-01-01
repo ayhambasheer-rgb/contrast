@@ -88,7 +88,7 @@ ContrastMotion.of(context, ContrastMotion.normal)`} />
       <P className="mt-md">Change roles and type, never components:</P>
       <CodeBlock className="mt-md" code={`final theme = ContrastTheme.light.copyWith(
   typography: ContrastTypography.withFamily('Inter', fallback: ['Noto Sans Arabic']),
-  colors: ContrastColors.light.copyWith(canvas: const Color(0xFFFAFAFA)),
+  colors: ContrastColors.light.copyWith(canvas: const Color(0xFFF7F7F7)),
 );
 MaterialApp(theme: ContrastTheme.material(theme));`} />
 

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'catalogue.dart';
 import 'harness.dart';
 
+void _noop() {}
+
 void main() {
   // ContrastToast is a function and is covered in 'behaviour' below.
   test('the catalogue covers every component', () {
@@ -56,6 +58,91 @@ void main() {
   });
 
   group('behaviour', () {
+    testWidgets('a dialog can hold content that measures its box', (
+      tester,
+    ) async {
+      await pumpContrast(
+        tester,
+        const ContrastDialog(
+          title: 'Your orders',
+          content: ContrastTable(
+            columns: [ContrastColumn('Order'), ContrastColumn('Items')],
+            rows: [
+              ContrastDataRow(cells: ['#1042', '3']),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('#1042'), findsOneWidget);
+    });
+
+    testWidgets('a short table hugs its columns', (tester) async {
+      await pumpContrast(
+        tester,
+        const ContrastTable(
+          columns: [ContrastColumn('Order'), ContrastColumn('Items')],
+          rows: [
+            ContrastDataRow(cells: ['#1042', '3']),
+          ],
+        ),
+      );
+      final columns = tester.getSize(find.byType(DataTable)).width;
+      final box = tester.getSize(
+        find.ancestor(
+          of: find.byType(SingleChildScrollView).last,
+          matching: find.byType(ClipRRect),
+        ),
+      );
+      expect(columns, lessThan(300));
+      expect(box.width, closeTo(columns, 2));
+    });
+
+    testWidgets('a one-word place on a ticket never breaks inside the word', (
+      tester,
+    ) async {
+      await pumpContrast(
+        tester,
+        const SizedBox(
+          width: 300,
+          child: ContrastTicketRoute(
+            from: 'Warehouse',
+            to: 'Home',
+            middle: '1 day',
+          ),
+        ),
+      );
+      final word = tester.renderObject<RenderParagraph>(find.text('Warehouse'));
+      expect(word.didExceedMaxLines, isFalse);
+      expect(
+        word.getBoxesForSelection(
+          const TextSelection(baseOffset: 0, extentOffset: 9),
+        ),
+        hasLength(1),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a tonal icon button shows on the canvas and on a card', (
+      tester,
+    ) async {
+      const button = ContrastIconButton(
+        icon: ContrastIcons.filter,
+        semanticLabel: 'Filter',
+        variant: ContrastIconButtonVariant.tonal,
+        onPressed: _noop,
+      );
+      Color? fill() => tester
+          .widget<IconButton>(find.byType(IconButton))
+          .style!
+          .backgroundColor!
+          .resolve(const {});
+      await pumpContrast(tester, button);
+      expect(fill(), ContrastColors.light.surface);
+      await pumpContrast(tester, const ContrastCard(child: button));
+      expect(fill(), ContrastColors.light.surfaceMuted);
+    });
+
     testWidgets('button fires, and ignores taps while loading', (tester) async {
       var taps = 0;
       await pumpContrast(

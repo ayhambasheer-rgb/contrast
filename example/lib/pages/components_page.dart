@@ -572,10 +572,12 @@ class _ComponentsPageState extends State<ComponentsPage> {
               ),
               ContrastSpace.gapMd,
               ContrastCard(
-                variant: ContrastCardVariant.filled,
-                child: Text(
-                  'A filled card groups quiet content without another outline.',
-                  style: context.type.bodyMedium,
+                child: ContrastCard(
+                  variant: ContrastCardVariant.filled,
+                  child: Text(
+                    'A filled card groups quiet content without another outline.',
+                    style: context.type.bodyMedium,
+                  ),
                 ),
               ),
             ],
@@ -953,13 +955,11 @@ class _ComponentsPageState extends State<ComponentsPage> {
         ),
         DemoSection(
           title: 'Empty state',
-          child: ContrastCard(
-            child: ContrastEmptyState(
-              title: 'No orders yet',
-              message: 'When you place an order, it appears here.',
-              actionLabel: 'Start shopping',
-              onAction: () {},
-            ),
+          child: ContrastEmptyState(
+            title: 'No orders yet',
+            message: 'When you place an order, it appears here.',
+            actionLabel: 'Start shopping',
+            onAction: () {},
           ),
         ),
         DemoSection(
@@ -1409,12 +1409,17 @@ class _ComponentsPageState extends State<ComponentsPage> {
               ContrastSpace.gapLg,
               ContrastCard(
                 padding: EdgeInsets.zero,
-                child: ContrastActionFooter(
-                  totalLabel: 'Total',
-                  total: 'USD\u00A0120.00',
-                  original: 'USD\u00A0150.00',
-                  actionLabel: 'Pay now',
-                  onAction: () => _toast('Paid', ContrastStatus.success),
+                // Shown inside the page, so it has no safe area to clear.
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeBottom: true,
+                  child: ContrastActionFooter(
+                    totalLabel: 'Total',
+                    total: 'USD\u00A0120.00',
+                    original: 'USD\u00A0150.00',
+                    actionLabel: 'Pay now',
+                    onAction: () => _toast('Paid', ContrastStatus.success),
+                  ),
                 ),
               ),
             ],

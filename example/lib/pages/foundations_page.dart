@@ -226,7 +226,7 @@ class _TypeScale extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${e.key} · ${e.value.fontSize!.toInt()} / ${e.value.height} · w${e.value.fontWeight!.value}',
+                  '${e.key} · ${e.value.fontSize!.toInt()} / ${e.value.height!.toStringAsFixed(2)} · w${e.value.fontWeight!.value}',
                   style: context.type.labelSmall.copyWith(
                     color: c.textSecondary,
                   ),
@@ -345,7 +345,7 @@ class _Stroke extends StatelessWidget {
               SizedBox(
                 width: 96,
                 child: Text(
-                  '${e.key} ${e.value.toInt()}',
+                  '${e.key} ${e.value.toString().replaceFirst(RegExp(r'\.0$'), '')}',
                   style: context.type.labelMedium,
                 ),
               ),

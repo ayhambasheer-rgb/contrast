@@ -505,7 +505,8 @@ class ContrastAvatarGroup extends StatelessWidget {
     final c = context.colors;
     final shown = names.take(max).toList();
     final rest = names.length - shown.length;
-    final step = size * 0.68;
+    // A fifth under the next one: any more and it would cover the initials.
+    final step = size * 0.8;
     final count = shown.length + (rest > 0 ? 1 : 0);
     Widget ring(Widget child) => Container(
       padding: const EdgeInsets.all(ContrastStroke.strong),

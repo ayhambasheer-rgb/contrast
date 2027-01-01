@@ -21,7 +21,7 @@ import {
 
 function Panel({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`flex flex-col gap-lg rounded-card border border-border-subtle bg-surface p-xl ${className}`}>
+    <section className={`flex flex-col gap-lg rounded-card border border-border-subtle on-surface bg-surface p-xl ${className}`}>
       <h2 className="text-label-small uppercase tracking-[0.2px] text-text-secondary">{title}</h2>
       {children}
     </section>
@@ -90,7 +90,7 @@ export function Showcase() {
       </Panel>
       <Panel title="Flows">
         <StepIndicator steps={["Cart", "Delivery", "Payment", "Review"]} current={2} />
-        <Button label="Pay now" size="large" expand />
+        <Button label="Pay now" expand />
       </Panel>
       <Panel title="Navigation island" className="bg-canvas">
         <BottomNav

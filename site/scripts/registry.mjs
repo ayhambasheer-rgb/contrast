@@ -50,10 +50,12 @@ const css = {
     position: "relative",
     isolation: "isolate",
     "&::after": { content: '""', position: "absolute", inset: "0", "z-index": "-1", "border-radius": "inherit", background: "currentColor", opacity: "0", "pointer-events": "none", transition: "opacity var(--motion-fast) var(--ease-standard)" },
-    "&:hover:not(:disabled)::after": { opacity: "var(--opacity-hover)" },
     "&:focus-visible::after": { opacity: "var(--opacity-focus)" },
-    "&:active:not(:disabled)::after": { opacity: "var(--opacity-pressed)" },
+    '&:active:not(:disabled, [aria-disabled="true"], [data-disabled])::after': { opacity: "var(--opacity-pressed)" },
   },
+  "@utility press-morph": { '&:active:not(:disabled, [aria-disabled="true"])': { "border-radius": "var(--radius-pressed)" } },
+  "@utility on-surface": { "--field-fill": "var(--surface-muted)", "--field-line": "transparent" },
+  "@utility on-canvas": { "--field-fill": "var(--surface)", "--field-line": "var(--border-subtle)" },
   "@utility hit-target": {
     position: "relative",
     "&::before": { content: '""', position: "absolute", top: "50%", left: "50%", width: "max(100%, 48px)", height: "max(100%, 48px)", transform: "translate(-50%, -50%)" },
@@ -61,12 +63,13 @@ const css = {
   "@utility tabular": { "font-variant-numeric": "tabular-nums" },
   "@utility scrollbar-none": { "scrollbar-width": "none" },
   "@utility duration-fast": { "transition-duration": "var(--motion-fast)" },
+  "@utility duration-quick": { "transition-duration": "var(--motion-quick)" },
   "@utility duration-normal": { "transition-duration": "var(--motion-normal)" },
   "@utility duration-slow": { "transition-duration": "var(--motion-slow)" },
-  "@keyframes contrast-pulse": { "0%, 100%": { opacity: "1" }, "50%": { opacity: "0.45" } },
   "@keyframes contrast-spin": { to: { transform: "rotate(360deg)" } },
   "@keyframes contrast-indeterminate": { "0%": { "inset-inline-start": "-40%" }, "100%": { "inset-inline-start": "100%" } },
   "@keyframes contrast-typing": { "0%, 80%, 100%": { opacity: "0.3" }, "40%": { opacity: "1" } },
+  "@keyframes contrast-settle": { from: { transform: "scale(0.6)" } },
   "@keyframes contrast-toast-in": { from: { opacity: "0", transform: "translateY(16px)" }, to: { opacity: "1", transform: "none" } },
   "@layer base": {
     ":focus-visible": { outline: "2px solid var(--focus)", "outline-offset": "2px" },
@@ -89,24 +92,35 @@ const files = {
   messaging: ["messaging.tsx"],
   feedback: ["feedback.tsx"],
   navigation: ["navigation.tsx"],
+  templates: ["templates.tsx"],
 };
-const deps = {
-  core: [], buttons: ["core"], inputs: ["core"], selection: ["core", "inputs"], containers: ["core"], labels: ["core"],
-  data: ["core"], carousel: ["core"], reviews: ["core", "labels", "containers"], tickets: ["core", "labels", "buttons"],
-  messaging: ["core", "labels", "buttons"], feedback: ["core", "buttons"], navigation: ["core", "buttons", "labels"],
-};
+// Which groups a group's files import from, read from the files themselves.
+const groupOfFile = Object.fromEntries(Object.entries(files).flatMap(([g, fs_]) => fs_.map((f) => [f.replace(/\.tsx$/, ""), g])));
+const deps = Object.fromEntries(
+  Object.entries(files).map(([g, fs_]) => {
+    const found = new Set(["core"]);
+    for (const f of fs_) {
+      const src = fs.readFileSync(path.join(root, "components/contrast", f), "utf8");
+      for (const m of src.matchAll(/from "\.\/([\w-]+)"/g)) if (groupOfFile[m[1]] && groupOfFile[m[1]] !== g) found.add(groupOfFile[m[1]]);
+    }
+    return [g, g === "core" ? [] : [...found]];
+  }),
+);
 const groupOf = {
-  button: "buttons", "icon-button": "buttons", "text-field": "inputs", "search-field": "inputs", "date-field": "inputs",
-  checkbox: "selection", "radio-group": "selection", switch: "selection", chip: "selection", "segmented-control": "selection", "quantity-stepper": "selection", slider: "selection",
-  card: "containers", "list-tile": "containers", divider: "containers", "section-header": "containers",
+  button: "buttons", "icon-button": "buttons", "favorite-button": "buttons", "text-field": "inputs", "search-field": "inputs", "date-field": "inputs", "promo-code-field": "inputs",
+  checkbox: "selection", "radio-group": "selection", switch: "selection", chip: "selection", "segmented-control": "selection", "quantity-stepper": "selection", slider: "selection", "range-slider": "selection",
+  "suggestion-chip": "selection", "chip-group": "selection", "option-tile": "selection", "select-card": "selection", "option-chip": "selection", "add-on-card": "selection", "checklist-item": "selection",
+  card: "containers", "list-tile": "containers", divider: "containers", "section-header": "containers", "icon-bubble": "containers", accordion: "containers",
   badge: "labels", tag: "labels", avatar: "labels", "avatar-group": "labels",
   table: "data", "info-row": "data", "key-value-card": "data", price: "data", timeline: "data",
+  "summary-row": "data", "facts-grid": "data", "meter-row": "data", "level-meter": "data", "inclusion-list": "data", "cart-line": "data",
   carousel: "carousel", "page-dots": "carousel",
   stars: "reviews", rating: "reviews", "rating-summary": "reviews", "review-card": "reviews", "rating-input": "reviews",
   ticket: "tickets", "ticket-header": "tickets", "ticket-route": "tickets", "ticket-facts": "tickets", "ticket-lines": "tickets", "ticket-code": "tickets", "stub-ticket": "tickets", pass: "tickets", voucher: "tickets", "code-mark": "tickets",
-  "chat-bubble": "messaging", "typing-indicator": "messaging", "chat-composer": "messaging",
+  "chat-bubble": "messaging", "typing-indicator": "messaging", "chat-composer": "messaging", "chat-note": "messaging", "quick-replies": "messaging", "conversation-tile": "messaging",
   notice: "feedback", toast: "feedback", dialog: "feedback", "bottom-sheet": "feedback", "result-header": "feedback", "action-footer": "feedback", "progress-bar": "feedback", spinner: "feedback", skeleton: "feedback", "empty-state": "feedback", tooltip: "feedback",
-  "top-bar": "navigation", "sliver-header": "navigation", "tab-bar": "navigation", "bottom-nav": "navigation", "navigation-rail": "navigation", menu: "navigation", pagination: "navigation", "step-indicator": "navigation",
+  "top-bar": "navigation", "sliver-header": "navigation", "tab-bar": "navigation", "bottom-nav": "navigation", "navigation-rail": "navigation", menu: "navigation", pagination: "navigation", "step-indicator": "navigation", "action-bar": "navigation",
+  "list-page": "templates", "detail-page": "templates",
 };
 
 const items = [
@@ -114,7 +128,7 @@ const items = [
     name: "contrast-theme",
     type: "registry:theme",
     title: "Contrast theme",
-    description: "Contrast's monotone tokens as CSS variables: 25 colour roles (light + dark), the type scale, space, radius, size, stroke, motion and opacity — generated from the Flutter source.",
+    description: `Contrast's monotone tokens as CSS variables: ${Object.keys(tokens.roles.light).length} colour roles (light + dark), the type scale, space, radius, size, stroke, motion and opacity — generated from the Flutter source.`,
     cssVars: { theme, light: roleVars(tokens.roles.light, false), dark: roleVars(tokens.roles.dark, true) },
     css,
   },
@@ -151,7 +165,7 @@ items.push({
   name: "contrast-all",
   type: "registry:component",
   title: "Contrast — every component",
-  description: "All 64 Contrast web components and the theme.",
+  description: `All ${Object.keys(groupOf).length} Contrast web components and the theme.`,
   registryDependencies: Object.keys(files).filter((g) => g !== "core").map((g) => ref(`contrast-${g}`)),
   files: [{ path: "components/contrast/index.ts", type: "registry:component", target: "components/contrast/index.ts" }],
 });

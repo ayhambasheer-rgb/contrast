@@ -43,7 +43,7 @@ export default function Home() {
         <section className="border-t border-border-subtle bg-surface">
           <div className="mx-auto grid max-w-[1200px] gap-xl px-lg py-huge md:grid-cols-3">
             {[
-              ["palette", "Foundations", "Colour roles with live contrast ratios, the type scale, space, radius, motion and 69 semantic icons.", "/docs/foundations/colour"],
+              ["palette", "Foundations", "Colour roles with live contrast ratios, the type scale, space, radius, motion and every semantic icon.", "/docs/foundations/colour"],
               ["layout", "Patterns", "Home, lists, detail, forms, checkout, chat and every empty/error/offline state in phone frames.", "/docs/patterns"],
               ["book", "Guidelines", "One-line rules for every component and pattern — what to do, and the known failures to avoid.", "/docs/guidelines/overview"],
             ].map(([i, t, d, h]) => (

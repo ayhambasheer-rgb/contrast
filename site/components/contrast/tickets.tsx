@@ -142,7 +142,7 @@ export function TicketRoute({ from, to, fromDetail, toDetail, middle, icon = "ro
     <div className="flex items-start gap-sm">
       <div className="flex min-w-0 flex-col">
         <span className="sr-only">{fromLabel}: </span>
-        <span className="truncate text-headline-small">{from}</span>
+        <span className="truncate text-title-large font-bold">{from}</span>
         {fromDetail && <span className="text-body-small text-text-secondary">{fromDetail}</span>}
       </div>
       <div aria-hidden className="flex min-w-[64px] flex-1 items-center gap-xs self-center pt-xs">
@@ -155,7 +155,7 @@ export function TicketRoute({ from, to, fromDetail, toDetail, middle, icon = "ro
       </div>
       <div className="flex min-w-0 flex-col">
         <span className="sr-only">{toLabel}: </span>
-        <span className="truncate text-headline-small">{to}</span>
+        <span className="truncate text-title-large font-bold">{to}</span>
         {toDetail && <span className="text-body-small text-text-secondary">{toDetail}</span>}
       </div>
       {middle && <span className="sr-only">{middle}</span>}

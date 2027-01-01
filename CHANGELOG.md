@@ -33,7 +33,7 @@ Contrast catches up with Safeer: the same shapes, sizes, type scale, selection r
 - **Sheets:** `ContrastBottomSheet.show` and `ContrastSheet` take a `title` or a `ContrastSheetHeader`.
 - **Chat:** bubbles take `role`, `avatar` and `attachment`; the composer is one rounded body, with `docked` and `onStop`.
 - **Toast:** 3s, 5s with an action, at most 600dp wide.
-- **Fixed:** choosing a chip no longer shifts the row by 1dp.
+- **Fixed:** choosing a chip no longer shifts the row by 1dp; a table hugs its columns instead of leaving an empty strip beside them; a one-word place on a ticket no longer breaks inside the word; avatars in a group overlap less, so the initials stay readable.
 
 ### New components (24)
 

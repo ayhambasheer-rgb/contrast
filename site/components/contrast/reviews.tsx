@@ -4,17 +4,27 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Icon } from "./icon";
 import { Avatar } from "./labels";
+import { Button } from "./buttons";
 import { Card } from "./containers";
+import { MeterRow } from "./data";
 
 const nf = (n: number, d = 0) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-/** ContrastStars: five read-only solid stars — ink up to the score (rounded down), grey after. */
+/** ContrastStars: five read-only solid stars — ink up to the score (to the nearest half), grey after. */
 export function Stars({ rating, size = 16, className }: { rating: number; size?: number; className?: string }) {
-  const whole = Math.floor(rating);
+  const halves = Math.round(Math.min(5, Math.max(0, rating)) * 2);
   return (
     <span role="img" aria-label={`${nf(rating, 1)} out of 5 stars`} className={cn("inline-flex gap-[2px]", className)}>
       {Array.from({ length: 5 }, (_, i) => (
-        <Icon key={i} name="starFilled" size={size} className={i < whole ? "text-text-primary" : "text-border-strong"} />
+        <span key={i} className="relative inline-flex">
+          <Icon name="starFilled" size={size} className={halves >= (i + 1) * 2 ? "text-text-primary" : "text-border-strong"} />
+          {halves === i * 2 + 1 && (
+            // Half: the ink star clipped to its reading-start half.
+            <span className="absolute inset-y-0 start-0 w-1/2 overflow-hidden">
+              <Icon name="starFilled" size={size} className="max-w-[none] text-text-primary" />
+            </span>
+          )}
+        </span>
       ))}
     </span>
   );
@@ -23,13 +33,13 @@ export function Stars({ rating, size = 16, className }: { rating: number; size?:
 /** ContrastRating: the small meta — ★ 4.6 (1,204). */
 export function Rating({ value, count, className }: { value: number; count?: number; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-xs text-label-medium", className)} aria-label={`Rated ${nf(value, 1)} out of 5${count ? `, ${nf(count)} reviews` : ""}`}>
-      <Icon name="starFilled" size={16} />
-      <span aria-hidden className="tabular">
+    <span className={cn("inline-flex items-center gap-xs text-body-medium", className)} aria-label={`Rated ${nf(value, 1)} out of 5${count ? `, ${nf(count)} reviews` : ""}`}>
+      <Icon name="starFilled" size={20} />
+      <span aria-hidden className="tabular font-semibold">
         {nf(value, 1)}
       </span>
       {count !== undefined && (
-        <span aria-hidden className="tabular font-regular text-text-secondary">
+        <span aria-hidden className="tabular text-body-small text-text-secondary">
           ({nf(count)})
         </span>
       )}
@@ -42,29 +52,22 @@ export function RatingSummary({ average, count, distribution, className }: { ave
   return (
     <Card className={className}>
       <div className="flex items-center gap-xl">
-        <div className="flex flex-[2] flex-col items-start">
+        <div className="flex shrink-0 flex-col items-start">
           <p>
             <span className="tabular text-headline-medium">{nf(average, 1)}</span>
             <span className="text-label-large text-text-secondary"> / 5</span>
           </p>
-          <Stars rating={average} size={20} />
+          <Stars rating={average} size={18} />
           <span className="mt-xs text-body-small text-text-secondary">
             {nf(count)} {count === 1 ? "review" : "reviews"}
           </span>
         </div>
         {distribution && (
-          <ul className="flex flex-[3] flex-col">
+          <div className="flex flex-1 flex-col">
             {distribution.slice(0, 5).map((d, i) => (
-              <li key={i} className="flex items-center gap-xs py-xxs" aria-label={`${5 - i} stars, ${Math.round(d * 100)}%`}>
-                <span aria-hidden className="tabular w-[16px] text-label-medium text-text-secondary">
-                  {5 - i}
-                </span>
-                <span aria-hidden className="relative h-[4px] flex-1 overflow-hidden rounded-full bg-surface-muted">
-                  <span className="absolute inset-y-0 start-0 rounded-full bg-text-primary" style={{ width: `${Math.max(2, d * 100)}%` }} />
-                </span>
-              </li>
+              <MeterRow key={i} label={String(5 - i)} semanticLabel={`${5 - i} stars`} value={d} showReading={false} labelWidth={16} />
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </Card>
@@ -88,26 +91,24 @@ export function ReviewCard({ name, date, rating, text, avatar, collapsedLines = 
   return (
     <Card className={className}>
       <div className="flex items-center gap-md">
-        <Avatar name={name} image={avatar} size={40} />
+        <Avatar name={name} image={avatar} size={32} />
         <div className="flex min-w-0 flex-col">
-          <span className="text-title-small">{name}</span>
+          <span className="text-title-medium font-bold">{name}</span>
           <span className="flex items-center gap-sm">
-            <Stars rating={rating} size={14} />
+            <Stars rating={rating} size={16} />
             <span className="text-body-small text-text-secondary">{date}</span>
           </span>
         </div>
       </div>
       <p
         ref={ref}
-        className="mt-md text-body-medium"
+        className="mt-sm text-body-medium"
         style={open ? undefined : { display: "-webkit-box", WebkitLineClamp: collapsedLines, WebkitBoxOrient: "vertical", overflow: "hidden" }}
       >
         {text}
       </p>
       {(overflows || open) && (
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="state-layer -ms-sm mt-xs min-h-[40px] rounded-control px-sm text-label-large underline underline-offset-[3px]">
-          {open ? "Less" : "More"}
-        </button>
+        <Button label={open ? "Less" : "More"} variant="tertiary" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="-ms-md" />
       )}
     </Card>
   );
@@ -146,7 +147,7 @@ export function RatingInput({ value, onValueChange, labels = defaultRatingLabels
             }}
             className="state-layer inline-flex size-[48px] items-center justify-center rounded-full"
           >
-            <Icon name="starFilled" size={32} className={n <= value ? "text-text-primary" : "text-border-strong"} />
+            <Icon name="starFilled" size={40} className={n <= value ? "text-text-primary" : "text-border-strong"} />
           </button>
         ))}
       </div>
