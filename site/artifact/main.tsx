@@ -13,6 +13,7 @@ import HomePage from "../app/page";
 import DocsLayout from "../app/docs/layout";
 import Introduction from "../app/docs/page";
 import GettingStarted from "../app/docs/getting-started/page";
+import StudioPage from "../app/docs/studio/page";
 import ClaudeCode from "../app/docs/claude-code/page";
 import Gallery from "../app/docs/gallery/page";
 import ComponentsIndex from "../app/docs/components/page";
@@ -48,6 +49,7 @@ const dynamic: Record<string, (p: Params) => Promise<React.ReactNode>> = {
 const fixed: Record<string, () => React.ReactNode> = {
   "/docs": Introduction,
   "/docs/getting-started": GettingStarted,
+  "/docs/studio": StudioPage,
   "/docs/claude-code": ClaudeCode,
   "/docs/gallery": Gallery,
   "/docs/components": ComponentsIndex,

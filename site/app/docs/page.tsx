@@ -42,7 +42,7 @@ export default function Introduction() {
           [String(components.length), "components"],
           ["220", "tokens"],
           [String(Object.keys(contrastIcons).length), "semantic icons"],
-          ["1,053", "package tests"],
+          ["1,073", "package tests"],
         ].map(([n, l]) => (
           <div key={l} className="rounded-card border border-border-subtle bg-surface p-lg">
             <p className="tabular text-headline-large">{n}</p>

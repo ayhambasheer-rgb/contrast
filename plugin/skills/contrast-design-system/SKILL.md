@@ -29,7 +29,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v2.0.0        # latest release; use main for unreleased changes
+      ref: v2.1.0        # latest release; use main for unreleased changes
   flutter_localizations:
     sdk: flutter
 ```
@@ -307,4 +307,4 @@ Before you hand work back:
 4. Pump new screens in a widget test in LTR and RTL at text scale 1 and 2, light and dark.
 5. Walk the checklist (§6). For a larger change, ask the `contrast-ui-reviewer` agent (or run `/contrast:audit`).
 
-Commands in the plugin: `/contrast:setup`, `/contrast:screen <type> <Name>`, `/contrast:component <Name>`, `/contrast:audit [path]`, `/contrast:fix [path]`, `/contrast:states <screen>`, `/contrast:rtl [path]`.
+Commands in the plugin: `/contrast:studio` (see the system in a brand, generate it on a test branch), `/contrast:setup`, `/contrast:screen <type> <Name>`, `/contrast:component <Name>`, `/contrast:audit [path]`, `/contrast:fix [path]`, `/contrast:states <screen>`, `/contrast:rtl [path]`.

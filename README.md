@@ -24,6 +24,7 @@ Contrast ships as a **Claude Code plugin** — a workbench that teaches Claude t
 |---|---|
 | **Skill** `contrast-design-system` | Loads automatically for Flutter UI work. A lean core (rules, a picker for all 88 components, token cheat sheet, checklist) plus references Claude opens only when needed: 13 screen templates, 14 recipes (states, segmented control, filters sheet, reviews, tickets, confirm/undo …), Arabic/RTL, theming, anti-patterns, troubleshooting, and the full GUIDELINES, TOKENS and COMPONENTS docs. Every code block compiles and is tested. |
 | **Guardrail hook** | After every `Write`/`Edit` of a `.dart` file in an app that depends on Contrast, runs `contrast:check` on it (~0.1 s) and feeds violations — Material icons, hues, raw spacing/radii/fonts, left/right, unlabelled tap targets, fixed heights around text, a second primary button … — back to Claude with the fix, so they are corrected before you see them. |
+| **Contrast Studio** | `/contrast:studio` opens a wizard on your computer: it reads your brand from a logo or a website, shows the system in it, and generates it on a GitHub test branch. [More](#contrast-studio) |
 | **Commands** | `/contrast:setup` (dependency, themes, Arabic/RTL locales, island shell) · `/contrast:screen <type> <Name>` (home, list, detail, form, settings, checkout, sign-in, onboarding, search, profile, chat, empty — with all states and a test) · `/contrast:component <Name>` · `/contrast:audit [path]` · `/contrast:fix [path]` · `/contrast:states <screen>` · `/contrast:rtl [path]` |
 | **Reviewer agent** `contrast-ui-reviewer` | A read-only UI/UX reviewer for what a linter cannot see: hierarchy, one primary action, loading/empty/error/offline states, copy and tone, accessibility, RTL, 48dp targets, text scaling, destructive safety, navigation. Returns `file:line` findings with fixes, prioritised P0–P2. |
 | **Starter app** | `plugin/templates/starter_app`: a three-tab island app (Home, Orders with every state, Account) in light/dark and English/Arabic, with a widget test. |
@@ -77,7 +78,7 @@ The skill is plain Markdown: copy `plugin/skills/contrast-design-system/` into `
 - **Hugeicons.** Stroke-rounded icons named by meaning (`ContrastIcons`), drawn with `ContrastIcon`: token sizes, one stroke weight, RTL mirroring. No Material glyphs.
 - **Whole screens, not only parts:** list and detail page templates, a frosted island that slides to the current tab, a floating action bar, sheet headers, and reviews, tickets, messaging and checkout components for real products.
 - **Light and dark** from the same semantic roles: a grey canvas with white cards in light, black with grey-900 surfaces in dark.
-- **88 components**, 220 tokens, 1,053 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
+- **88 components**, 220 tokens, 1,073 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
 
 ## Install
 
@@ -86,7 +87,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v2.0.0        # latest release; use main for unreleased changes
+      ref: v2.1.0        # latest release; use main for unreleased changes
   flutter_localizations:
     sdk: flutter
 ```
@@ -204,7 +205,7 @@ plugin/                the Claude Code plugin
     contrast-design-system/  SKILL.md (core) + references/ (templates,
                              recipes, rtl-arabic, theming, anti-patterns,
                              troubleshooting, GUIDELINES, TOKENS, COMPONENTS)
-    setup/ screen/ component/ audit/ fix/ states/ rtl/   the /contrast:* commands
+    studio/ setup/ screen/ component/ audit/ fix/ states/ rtl/   the /contrast:* commands
   agents/contrast-ui-reviewer.md
   hooks/hooks.json, contrast-check.sh   PostToolUse guardrail
   templates/starter_app/   minimal app on Contrast
@@ -240,6 +241,27 @@ The build is a fully static site (`output: 'export'`): every page is prerendered
 `npm run build:artifact` builds the same pages and components with Vite (`site/vite.config.mts`, entry `site/artifact/main.tsx`) into one `index.html` + `app.js` + `app.css` and a copy of the Flutter gallery: hash routes (`#components-button`, `#patterns-checkout`), only relative paths, no inline scripts, so it runs from any subpath or a sandboxed iframe.
 
 Tokens are generated from `lib/src/tokens/*.dart` (`site/scripts/tokens.mjs` → `site/app/contrast-tokens.css`), icons from `lib/src/foundations/icons.dart`, and the props tables from the Dart constructors (`site/scripts/api.mjs`), so the site cannot drift from the package. The components are also a shadcn registry (`site/registry.json`, built into `site/out/r/*.json`). Registry items link to each other by absolute URL, so to make it installable build with the real host: `REGISTRY_URL=https://<host> npm run build`, then `npx shadcn@latest add https://<host>/r/contrast-theme.json` (or `…/r/contrast-button.json`, `…/r/contrast-all.json`).
+
+## Contrast Studio
+
+See the design system in your own brand, and generate it.
+
+![The Contrast Studio wizard: a brand colour on the left, the system in that brand on two phones, light and dark](docs/screenshots/studio.png)
+
+In Claude Code, with the plugin installed, run:
+
+```text
+/contrast:studio
+```
+
+1. A wizard opens in your browser. It runs on your computer, and its server answers only to that page.
+2. Give it a logo, your website or your existing project. It finds the colours, the font and the name.
+3. Choose, and watch the system change in light, dark and right-to-left.
+4. Press **Generate with Claude**. Claude writes the themes, logo, fonts, tokens, a preview app and tests, creates or uses your GitHub project, and opens a draft pull request from a test branch. Your main branch is not touched.
+
+Without Claude Code, run `dart run contrast:studio` in a Flutter project, then `dart run contrast:studio generate`.
+
+The brand lives in `design/brand.json`. Your colour stays exact; where it would be hard to read, only the button moves, and you are told. Status, selection and focus stay black and white. The Studio uses the network for two things: reading the website you name, and Google Fonts.
 
 ## Screenshots
 

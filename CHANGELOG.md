@@ -2,7 +2,18 @@
 
 All notable changes to Contrast. The project follows [semantic versioning](https://semver.org): patch for fixes, minor for new components, roles or options, major for removed or renamed APIs and changed token values.
 
-## Unreleased
+## 2.1.0 — 2027-01-01
+
+### Contrast Studio
+
+See the design system in your own brand, and generate it. Run `/contrast:studio` in Claude Code, or `dart run contrast:studio` in a Flutter project: a wizard opens in your browser, served from your own computer.
+
+- **It reads your brand** from a logo, a website or the project itself: colours, fonts, the name.
+- **It shows the system in that brand** as you choose, in light and dark, left to right and right to left.
+- **It keeps everything readable.** Every colour pair is measured, and anything that has to change is said. The brand colour stays exact; the main button moves only as far as it must. Status, selection and focus stay black and white.
+- **It writes the design system:** `Brand` themes, `BrandAccent`, `BrandLogo`, fonts, design tokens for Figma, a Flutter preview app and a test that fails if something becomes hard to read.
+- **Claude does the project work:** a new or existing GitHub project, a test branch, checks and a draft pull request. Your main branch is not touched.
+- The server listens on 127.0.0.1 only and asks for a key that changes every time.
 
 ### Motion
 

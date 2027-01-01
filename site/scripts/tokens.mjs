@@ -234,4 +234,7 @@ fs.writeFileSync(
     1,
   ) + "\n",
 );
+// Contrast Studio reads the same values, without Flutter (lib/src/studio).
+const studioOut = path.resolve(here, "../../lib/src/studio/data/tokens.json");
+if (fs.existsSync(path.dirname(studioOut))) fs.copyFileSync(jsonOut, studioOut);
 console.log(`tokens: ${palette.length} palette, ${Object.keys(light).length} roles, ${type.length} type roles -> app/contrast-tokens.css`);

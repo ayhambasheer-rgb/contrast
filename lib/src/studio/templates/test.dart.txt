@@ -1,0 +1,41 @@
+// Written by Contrast Studio. Fails if an edit to design/brand.json or
+// brand.dart makes something hard to read or breaks the preview.
+@@IMPORTS@@
+
+void main() {
+  for (final (name, theme) in [('light', Brand.light), ('dark', Brand.dark)]) {
+    test('every colour pair is readable · $name', () {
+      for (final p in theme.colors.pairs) {
+        expect(
+          p.ratio,
+          greaterThanOrEqualTo(p.minimum),
+          reason: '${p.name} is ${p.ratio.toStringAsFixed(2)}:1',
+        );
+      }
+    });
+  }
+
+  test('text on the brand colour is readable', () {
+    for (final theme in [Brand.lightTheme, Brand.darkTheme]) {
+      final b = theme.extension<BrandAccent>()!;
+      final pair = ContrastPair('on accent', b.onAccent, b.accent, 4.5);
+      expect(pair.ratio, greaterThanOrEqualTo(4.5));
+    }
+  });
+
+  testWidgets('the preview opens, in both themes and directions', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const DesignSystemPreview());
+    await tester.pumpAndSettle();
+    expect(find.byType(BrandLogo), findsWidgets);
+    await tester.tap(find.byTooltip('Switch theme'));
+    await tester.tap(find.byTooltip('Switch reading direction'));
+    await tester.pumpAndSettle();
+    expect(
+      Directionality.of(tester.element(find.byType(BrandLogo).first)),
+      TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
+  });
+}

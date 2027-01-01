@@ -1,5 +1,5 @@
 export const GITHUB = "https://github.com/ayhambasheer-rgb/contrast";
-export const VERSION = "2.0.0";
+export const VERSION = "2.1.0";
 export const REPO = "ayhambasheer-rgb/contrast";
 
 /** True in the single-page artifact build (relative paths, hash routes). */

@@ -45,6 +45,7 @@ export const nav: NavSection[] = [
     items: [
       { title: "Introduction", href: "/docs", keywords: "principles monotone" },
       { title: "Installation", href: "/docs/getting-started", keywords: "flutter pubspec theme install registry shadcn web" },
+      { title: "Contrast Studio", href: "/docs/studio", keywords: "brand wizard logo colour generate theme local preview" },
       { title: "Use with Claude Code", href: "/docs/claude-code", keywords: "plugin skill hook checker" },
       { title: "Live Flutter gallery", href: "/docs/gallery", keywords: "flutter web iframe" },
     ],
