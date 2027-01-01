@@ -2,6 +2,10 @@
 
 All notable changes to Contrast. The project follows [semantic versioning](https://semver.org): patch for fixes, minor for new components, roles or options, major for removed or renamed APIs and changed token values.
 
+## Plugin 2.1.1 — 2027-01-01
+
+- **Fixed:** `/contrast:setup`, the starter app and the install instructions pointed at a `v2.1.0` tag that did not exist, so the package could not be fetched. They now pin the exact commit of 2.1.0. The Flutter package itself is unchanged.
+
 ## 2.1.0 — 2027-01-01
 
 ### Contrast Studio

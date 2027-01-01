@@ -1,5 +1,7 @@
 export const GITHUB = "https://github.com/ayhambasheer-rgb/contrast";
 export const VERSION = "2.1.0";
+/** What the install instructions pin: the commit of the latest release. */
+export const RELEASE_REF = "88d805ca198c58e8fb1642211a8528115f5e88b8";
 export const REPO = "ayhambasheer-rgb/contrast";
 
 /** True in the single-page artifact build (relative paths, hash routes). */

@@ -87,7 +87,7 @@ dependencies:
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v2.1.0        # latest release; use main for unreleased changes
+      ref: 88d805ca198c58e8fb1642211a8528115f5e88b8  # 2.1.0; use main for unreleased changes
   flutter_localizations:
     sdk: flutter
 ```
