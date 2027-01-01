@@ -125,7 +125,7 @@
           "color-skeleton": "var(--skeleton)",
           "color-shadow": "var(--shadow)",
           "font-sans": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", \"Noto Sans Arabic\", \"Geeza Pro\", Tahoma, sans-serif",
-          "color-border-control": "var(--border-control)",
+          "color-border-control": "var(--border-control, var(--border-strong))",
           "shadow-floating": "var(--shadow-floating-value)"
         },
         "light": {
@@ -157,7 +157,6 @@
           "skeleton": "#EBEBEB",
           "shadow": "rgb(0 0 0 / 12%)",
           "shadow-floating-value": "0px 4px 16px rgb(0 0 0 / 12%)",
-          "border-control": "var(--border-subtle)",
           "border-floating": "transparent",
           "size-min-touch": "48px",
           "size-dot-target": "24px",
@@ -273,7 +272,6 @@
           "skeleton": "#262626",
           "shadow": "rgb(0 0 0 / 0%)",
           "shadow-floating-value": "0 0 #0000",
-          "border-control": "var(--border-subtle)",
           "border-floating": "var(--border-subtle)",
           "size-min-touch": "48px",
           "size-dot-target": "24px",
@@ -389,12 +387,10 @@
           }
         },
         "@utility on-surface": {
-          "--field-fill": "var(--surface-muted)",
-          "--field-line": "transparent"
+          "--field-fill": "var(--surface-muted)"
         },
         "@utility on-canvas": {
-          "--field-fill": "var(--surface)",
-          "--field-line": "var(--border-control)"
+          "--field-fill": "var(--surface)"
         },
         "@utility hit-target": {
           "position": "relative",

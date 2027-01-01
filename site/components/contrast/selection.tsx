@@ -337,6 +337,7 @@ export function SegmentedControl<T extends string>({ segments, value, onValueCha
       aria-disabled={disabled || undefined}
       className={cn(
         "relative my-[4px] grid h-[40px] rounded-control border border-border-control bg-surface px-[3px]",
+        disabled && "border-border-disabled",
         expand ? "w-full" : "w-fit",
         className,
       )}

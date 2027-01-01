@@ -17,7 +17,7 @@ const sizeClass: Record<ButtonSize, string> = {
   large: "min-h-[56px] px-xl text-title-medium font-bold",
 };
 
-/** The quiet fill: white with a hairline on the canvas, grey on a card or sheet. */
+/** The quiet fill: white on the canvas, grey on a card or sheet. */
 const quietFill = "bg-[var(--field-fill,var(--surface))]";
 
 const variantClass: Record<ButtonVariant, string> = {

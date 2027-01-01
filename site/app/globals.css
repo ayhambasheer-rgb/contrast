@@ -34,7 +34,8 @@
   --color-border: var(--border-subtle);
   --color-input: var(--border-strong);
   --color-ring: var(--focus);
-  --color-border-control: var(--border-control);
+  /* The edge of every control at rest, 3:1 or more. Set --border-control to change it. */
+  --color-border-control: var(--border-control, var(--border-strong));
   --font-sans: var(--font-system);
   --font-heading: var(--font-system);
   --font-mono: var(--font-code);
@@ -123,24 +124,14 @@
   }
 }
 
-/* The edge of fields, quiet buttons, chips and other controls. A hairline, as
-   their label names them; set it to --border-strong for a 3:1 edge. */
-:root,
-.light,
-.dark {
-  --border-control: var(--border-subtle);
-}
-
 /* What fields and quiet buttons sit on. On the canvas (the default) they are
    white with a hairline; on a card, sheet or dialog they take the neutral
    fill. ContrastSurfaceScope in Flutter. */
 @utility on-surface {
   --field-fill: var(--surface-muted);
-  --field-line: transparent;
 }
 @utility on-canvas {
   --field-fill: var(--surface);
-  --field-line: var(--border-control);
 }
 
 /* A 48px hit area around a control that draws smaller (icon discs, chips,

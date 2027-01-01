@@ -71,9 +71,9 @@ class ContrastFieldError extends StatelessWidget {
 /// [ContrastColors.status] stroke + alert icon + bold message; 2dp while
 /// focused), disabled (disabled label and text), read-only.
 ///
-/// On the grey canvas the field is white with a hairline; on a card, sheet or
-/// dialog it takes the neutral fill with no stroke. [ContrastSurfaceScope]
-/// decides, so you never pass a flag.
+/// On the grey canvas the field is white; on a card, sheet or dialog it takes
+/// the neutral fill. [ContrastSurfaceScope] decides, so you never pass a flag.
+/// Its edge is [ContrastColors.borderStrong] on both, 3:1 or more.
 ///
 /// Tokens: [ContrastRadius.field], [ContrastStroke.hairline] /
 /// [ContrastStroke.strong], [ContrastSize.controlLg],
@@ -235,7 +235,7 @@ class _ContrastTextFieldState extends State<ContrastTextField> {
         error: error == null ? null : ContrastFieldError(error),
         fillColor: ContrastSurfaceScope.fieldFill(context),
         enabledBorder: _fieldBorder(side),
-        disabledBorder: _fieldBorder(side),
+        disabledBorder: _fieldBorder(BorderSide(color: c.borderDisabled)),
         prefixIcon: widget.prefixIcon == null
             ? null
             : ContrastIcon(
@@ -262,7 +262,7 @@ class _ContrastTextFieldState extends State<ContrastTextField> {
 OutlineInputBorder _fieldBorder(BorderSide side) =>
     OutlineInputBorder(borderRadius: ContrastRadius.fieldAll, borderSide: side);
 
-/// A search input: a white pill with a hairline — a leading magnifier, the
+/// A search input: a white pill with a 1dp edge — a leading magnifier, the
 /// hint, and a clear button once there is text.
 ///
 /// Use for: filtering a list or searching a catalogue. Don't use for:
@@ -273,7 +273,7 @@ OutlineInputBorder _fieldBorder(BorderSide side) =>
 /// update as the user types or on submit — say which in the [hint]
 /// context, never both silently.
 ///
-/// Tokens: [ContrastColors.surface], [ContrastColors.borderSubtle],
+/// Tokens: [ContrastColors.surface], [ContrastColors.borderStrong],
 /// [ContrastRadius.control], [ContrastSize.controlLg],
 /// [ContrastIcons.search].
 class ContrastSearchField extends StatefulWidget {
@@ -337,7 +337,7 @@ class _ContrastSearchFieldState extends State<ContrastSearchField> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final rest = BorderSide(color: c.borderSubtle);
+    final rest = BorderSide(color: c.borderStrong);
     return Semantics(
       label: widget.semanticLabel ?? widget.hint,
       textField: true,
@@ -357,7 +357,7 @@ class _ContrastSearchFieldState extends State<ContrastSearchField> {
             fillColor: c.surface,
             border: _pill(rest),
             enabledBorder: _pill(rest),
-            disabledBorder: _pill(rest),
+            disabledBorder: _pill(BorderSide(color: c.borderDisabled)),
             focusedBorder: _pill(
               BorderSide(color: c.borderSelected, width: ContrastStroke.strong),
             ),

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Introduction" };
 const principles: [ContrastIconName, string, string][] = [
   ["layout", "Clarity over decoration", "Every element earns its place by helping someone finish a task."],
   ["palette", "Hierarchy by weight, size and space", "With no hue to lean on, type weight, size and whitespace carry importance."],
-  ["check", "State by fill and stroke", "A choice is a 1.5px ink outline; solid ink is kept for the primary action and the current place. Idle is a hairline or nothing."],
+  ["check", "State by fill and stroke", "A choice is a 1.5px ink outline; solid ink is kept for the primary action and the current place. An idle control has a 1px grey edge."],
   ["info", "Status by icon and words", "Errors, warnings, successes and info always have an icon and a sentence, never just a tint."],
   ["forward", "One primary action per view", "If two actions compete, one of them is secondary."],
   ["person", "Accessible by construction", "Every ink/surface pair meets WCAG 2.2 AA, every target is 48px, every control has a name."],
@@ -42,7 +42,7 @@ export default function Introduction() {
           [String(components.length), "components"],
           ["220", "tokens"],
           [String(Object.keys(contrastIcons).length), "semantic icons"],
-          ["1,073", "package tests"],
+          ["1,117", "package tests"],
         ].map(([n, l]) => (
           <div key={l} className="rounded-card border border-border-subtle bg-surface p-lg">
             <p className="tabular text-headline-large">{n}</p>

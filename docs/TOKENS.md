@@ -37,8 +37,8 @@ Semantic roles read by every component through `context.colors`. Light and dark 
 | `textPrimary` | `black #000000` | `white #FFFFFF` | Headings, body text, primary icons. 21:1 on [canvas]. |
 | `textSecondary` | `grey600 #525252` | `grey400 #A3A3A3` | Supporting text, captions, placeholders. AA (4.5:1+) on every surface. |
 | `textDisabled` | `grey500 #737373` | `grey500 #737373` | Disabled text and icons (exempt from contrast rules, still ~4.4:1). |
-| `borderSubtle` | `grey200 #E2E2E2` | `grey800 #262626` | Hairlines: dividers, cards, and controls that a label or icon already identifies (chips, tonal buttons, search). |
-| `borderStrong` | `grey500 #737373` | `grey500 #737373` | Outlines that identify a control by themselves (checkboxes, radios, switches, stepper buttons, outlined buttons). 3:1+ on every surface, as WCAG 1.4.11 requires. |
+| `borderSubtle` | `grey200 #E2E2E2` | `grey800 #262626` | Hairlines: dividers, cards and tags. Never the edge of a control. |
+| `borderStrong` | `grey500 #737373` | `grey500 #737373` | The edge of every control at rest: fields, buttons, chips, segmented tracks, choices, checkboxes, radios, switches. 3:1+ on every surface, as WCAG 1.4.11 requires. |
 | `borderSelected` | `black #000000` | `white #FFFFFF` | The outline of a chosen option (1.5dp), a focused field and a status notice (2dp). |
 | `borderDisabled` | `grey300 #D2D2D2` | `grey700 #404040` | Outlines of disabled controls. |
 | `action` | `black #000000` | `white #FFFFFF` | The fill of the primary action. |

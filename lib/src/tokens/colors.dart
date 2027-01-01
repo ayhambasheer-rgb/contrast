@@ -213,12 +213,11 @@ class ContrastColors {
   /// Disabled text and icons (exempt from contrast rules, still ~4.4:1).
   final Color textDisabled;
 
-  /// Hairlines: dividers, cards, and controls that a label or icon already
-  /// identifies (chips, tonal buttons, search).
+  /// Hairlines: dividers, cards and tags. Never the edge of a control.
   final Color borderSubtle;
 
-  /// Outlines that identify a control by themselves (checkboxes, radios,
-  /// switches, stepper buttons, outlined buttons). 3:1+ on every surface, as
+  /// The edge of every control at rest: fields, buttons, chips, segmented
+  /// tracks, choices, checkboxes, radios, switches. 3:1+ on every surface, as
   /// WCAG 1.4.11 requires.
   final Color borderStrong;
 

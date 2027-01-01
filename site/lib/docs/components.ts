@@ -265,7 +265,7 @@ ContrastSearchField(
   hint: 'Search orders',
   onChanged: (q) => setState(() => query = q),
 ),
-const ContrastSearchField(hint: 'Search', enabled: false),`, { layout: "narrow", description: "A white pill with a hairline on the canvas, the neutral fill on a card or sheet. Type to reveal the clear button; clearing keeps focus." }),
+const ContrastSearchField(hint: 'Search', enabled: false),`, { layout: "narrow", description: "A white pill with a 1dp edge. Type to reveal the clear button; clearing keeps focus." }),
     ],
   },
   {
@@ -539,7 +539,7 @@ ContrastSegmentedControl<String>(
     ContrastOption(value: 'week', label: 'Week'),
     ContrastOption(value: 'month', label: 'Month'),
   ],
-),`, { layout: "narrow", description: "A white track with a hairline; the selected segment is an outlined pill that slides to the choice. Use arrow keys to move." }),
+),`, { layout: "narrow", description: "A white track with a 1dp edge; the selected segment is an outlined pill that slides to the choice. Use arrow keys to move." }),
       d("two", "Two segments, icons, disabled", `
 ContrastSegmentedControl<String>(
   selected: when,

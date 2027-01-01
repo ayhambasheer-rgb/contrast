@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { C, Callout, H2, H3, P, PageHeader, Pager } from "@/components/docs/page";
 import { CodeBlock } from "@/components/docs/code-block";
-import { SITE, VERSION } from "@/lib/site";
+import { RELEASED, SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Installation" };
 
@@ -16,7 +16,7 @@ export default function GettingStarted() {
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v${VERSION}        # latest release; use main for unreleased changes
+      ref: v${RELEASED}        # latest release; use main for unreleased changes
   flutter_localizations:
     sdk: flutter`} />
       <CodeBlock className="mt-md" lang="sh" code={`flutter pub get`} />
@@ -118,7 +118,7 @@ npx shadcn@latest add ${SITE}/r/contrast-theme.json`} />
 
 <Button label="Pay now" onClick={pay} />`} />
       <P className="mt-md text-text-secondary">
-        The theme sets the page background, the text colour and the system font. To use your own font, change <C>--font-sans</C> in <C>globals.css</C> after adding it. Add <C>class=&quot;dark&quot;</C> to <C>&lt;html&gt;</C> for the dark theme. For Arabic, wrap the app in <C>{`<ContrastScope dir="rtl" words={arabicWords}>`}</C>, so what screen readers say is Arabic too. Fields and quiet buttons have a hairline edge; for a 3:1 edge, set <C>--border-control</C> to <C>var(--border-strong)</C>.
+        The theme sets the page background, the text colour and the system font. To use your own font, change <C>--font-sans</C> in <C>globals.css</C> after adding it. Add <C>class=&quot;dark&quot;</C> to <C>&lt;html&gt;</C> for the dark theme. For Arabic, wrap the app in <C>{`<ContrastScope dir="rtl" words={arabicWords}>`}</C>, so what screen readers say is Arabic too. To change the edge of every field, quiet button and chip, set <C>--border-control</C>; keep it at 3:1 or more.
       </P>
       <Pager href="/docs/getting-started" />
     </>

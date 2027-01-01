@@ -23,11 +23,12 @@ export function FieldError({ message, id, className }: { message: string; id?: s
 }
 
 /**
- * The field box: 12px corners, a 2px ring when focused. White with a hairline
- * on the canvas, the neutral fill on a card, sheet or dialog (`on-surface`).
+ * The field box: 12px corners, a 2px ring when focused. White on the
+ * canvas, the neutral fill on a card, sheet or dialog (`on-surface`), with a
+ * 3:1 edge on both.
  */
 const fieldBox = cn(
-  "relative flex w-full items-center gap-md rounded-field border border-[var(--field-line,var(--border-control))] bg-[var(--field-fill,var(--surface))] px-lg",
+  "relative flex w-full items-center gap-md rounded-field border border-border-control has-[:disabled]:border-border-disabled bg-[var(--field-fill,var(--surface))] px-lg",
   "outline-none ring-inset transition-shadow duration-fast",
   "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-selected",
   "has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-border-selected has-[input:focus]:ring-2 has-[input:focus]:ring-border-selected",
@@ -172,7 +173,7 @@ export interface SearchFieldProps extends Omit<React.InputHTMLAttributes<HTMLInp
   semanticLabel?: string;
 }
 
-/** ContrastSearchField: a white pill with a hairline — magnifier, hint, clear once there is text. */
+/** ContrastSearchField: a white pill with a 1px edge — magnifier, hint, clear once there is text. */
 export function SearchField({ hint = "Search", value, defaultValue, onChange, onSubmit, disabled, semanticLabel, className, ...rest }: SearchFieldProps) {
   const say = useWords();
   const [inner, setInner] = React.useState(defaultValue ?? "");
@@ -261,7 +262,7 @@ export function DateField({ label, value, onChange, first, last, hint = "Select 
               fieldBox,
               "min-h-[56px] text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-selected",
               error && "border-status",
-              disabled && "cursor-not-allowed text-text-disabled",
+              disabled && "cursor-not-allowed border-border-disabled text-text-disabled",
             )}
           >
             <span id={`${id}-label`} className={cn(floatingLabel(!!value || open, true, false), disabled && "text-text-disabled")}>
