@@ -197,7 +197,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
         const DemoSection(
           title: 'Text field',
           note:
-              'The label sits inside and floats onto the edge, so it is always visible. White with a hairline on the canvas, the neutral fill on a card; 2dp ring on focus; error = 1dp strong stroke + icon + bold message.',
+              'The label sits inside and floats onto the edge, so it is always visible. White on the canvas, the neutral fill on a card, a 3:1 edge on both; 2dp ring on focus; error = 1dp strong stroke + icon + bold message.',
           child: Column(
             children: [
               ContrastTextField(
@@ -373,7 +373,7 @@ class _ComponentsPageState extends State<ComponentsPage> {
         DemoSection(
           title: 'Segmented control',
           note:
-              'The pill "tabs" of Contrast: a white 40dp track with a hairline; the selected segment is a 32dp pill, outlined like a chosen chip, that slides to the choice.',
+              'The pill "tabs" of Contrast: a white 40dp track with a 1dp edge; the selected segment is a 32dp pill, outlined like a chosen chip, that slides to the choice.',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

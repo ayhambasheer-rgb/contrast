@@ -124,6 +124,8 @@
           "color-scrim": "var(--scrim)",
           "color-skeleton": "var(--skeleton)",
           "color-shadow": "var(--shadow)",
+          "font-sans": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", \"Noto Sans Arabic\", \"Geeza Pro\", Tahoma, sans-serif",
+          "color-border-control": "var(--border-control, var(--border-strong))",
           "shadow-floating": "var(--shadow-floating-value)"
         },
         "light": {
@@ -385,12 +387,10 @@
           }
         },
         "@utility on-surface": {
-          "--field-fill": "var(--surface-muted)",
-          "--field-line": "transparent"
+          "--field-fill": "var(--surface-muted)"
         },
         "@utility on-canvas": {
-          "--field-fill": "var(--surface)",
-          "--field-line": "var(--border-subtle)"
+          "--field-fill": "var(--surface)"
         },
         "@utility hit-target": {
           "position": "relative",
@@ -462,6 +462,13 @@
           }
         },
         "@layer base": {
+          "body": {
+            "background-color": "var(--canvas)",
+            "color": "var(--text-primary)"
+          },
+          "button:not(:disabled), [role=\"button\"]:not([aria-disabled=\"true\"])": {
+            "cursor": "pointer"
+          },
           ":focus-visible": {
             "outline": "2px solid var(--focus)",
             "outline-offset": "2px"
@@ -509,6 +516,11 @@
           "path": "components/contrast/scope.tsx",
           "type": "registry:component",
           "target": "components/contrast/scope.tsx"
+        },
+        {
+          "path": "components/contrast/arabic.ts",
+          "type": "registry:component",
+          "target": "components/contrast/arabic.ts"
         },
         {
           "path": "components/contrast/spinner.tsx",
@@ -1177,15 +1189,6 @@
       "description": "Adds the Contrast cart line (from contrast-data).",
       "registryDependencies": [
         "http://localhost:3000/r/contrast-data.json"
-      ]
-    },
-    {
-      "name": "contrast-carousel",
-      "type": "registry:component",
-      "title": "Contrast carousel",
-      "description": "Adds the Contrast carousel (from contrast-carousel).",
-      "registryDependencies": [
-        "http://localhost:3000/r/contrast-carousel.json"
       ]
     },
     {

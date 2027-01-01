@@ -10,11 +10,11 @@
    },
    {
     "name": "secondary",
-    "doc": "A quiet fill with a hairline: white on the canvas, neutral grey on a card or sheet. The next step down from the primary (Save draft, Back)."
+    "doc": "A quiet fill with a 1dp edge: white on the canvas, neutral grey on a card or sheet. The next step down from the primary (Save draft, Back)."
    },
    {
     "name": "outlined",
-    "doc": "White with a strong outline. An alternative of equal weight, where the secondary fill would be too quiet."
+    "doc": "White wherever it sits, with the same edge. An alternative of equal weight."
    },
    {
     "name": "tertiary",
@@ -68,7 +68,7 @@
    },
    {
     "name": "surface",
-    "doc": "A 40dp `ContrastColors.surface` disc with a hairline rim. Top-bar back and actions, and buttons on media."
+    "doc": "A 40dp `ContrastColors.surface` disc with a 1dp edge. Top-bar back and actions, and buttons on media."
    }
   ]
  },
@@ -2461,7 +2461,7 @@
  "ContrastTextField": {
   "kind": "class",
   "file": "inputs.dart",
-  "doc": "A labelled single- or multi-line text input.\n\nUse for: free text, numbers, email, passwords. Don't use for: picking\nfrom a known list (use `ContrastRadioGroup`, `ContrastChip` or a menu),\ndates (use `ContrastDateField`) or search (use `ContrastSearchField`).\n\nAnatomy: a 56dp field with the `label` inside it, which floats onto the\ntop edge on focus or once there is a value (so it is always visible), an\noptional \"(optional)\" marker,\n16dp side padding, optional `prefixIcon` and suffix, then `helper` or\n`error` below.\nStates: empty (the label reads like a placeholder), filled or focused\n(the label floats onto the top edge and stays readable), focused (2dp\n`ContrastColors.borderSelected` ring), error (1dp\n`ContrastColors.status` stroke + alert icon + bold message; 2dp while\nfocused), disabled (disabled label and text), read-only.\n\nOn the grey canvas the field is white with a hairline; on a card, sheet or\ndialog it takes the neutral fill with no stroke. `ContrastSurfaceScope`\ndecides, so you never pass a flag.\n\nTokens: `ContrastRadius.field`, `ContrastStroke.hairline` /\n`ContrastStroke.strong`, `ContrastSize.controlLg`,\n`ContrastTypography.bodyLarge`, `ContrastTypography.bodySmall`.",
+  "doc": "A labelled single- or multi-line text input.\n\nUse for: free text, numbers, email, passwords. Don't use for: picking\nfrom a known list (use `ContrastRadioGroup`, `ContrastChip` or a menu),\ndates (use `ContrastDateField`) or search (use `ContrastSearchField`).\n\nAnatomy: a 56dp field with the `label` inside it, which floats onto the\ntop edge on focus or once there is a value (so it is always visible), an\noptional \"(optional)\" marker,\n16dp side padding, optional `prefixIcon` and suffix, then `helper` or\n`error` below.\nStates: empty (the label reads like a placeholder), filled or focused\n(the label floats onto the top edge and stays readable), focused (2dp\n`ContrastColors.borderSelected` ring), error (1dp\n`ContrastColors.status` stroke + alert icon + bold message; 2dp while\nfocused), disabled (disabled label and text), read-only.\n\nOn the grey canvas the field is white; on a card, sheet or dialog it takes\nthe neutral fill. `ContrastSurfaceScope` decides, so you never pass a flag.\nIts edge is `ContrastColors.borderStrong` on both, 3:1 or more.\n\nTokens: `ContrastRadius.field`, `ContrastStroke.hairline` /\n`ContrastStroke.strong`, `ContrastSize.controlLg`,\n`ContrastTypography.bodyLarge`, `ContrastTypography.bodySmall`.",
   "summary": "A labelled single- or multi-line text input.",
   "useFor": "free text, numbers, email, passwords.",
   "dontUseFor": "picking from a known list (use `ContrastRadioGroup`, `ContrastChip` or a menu), dates (use `ContrastDateField`) or search (use `ContrastSearchField`).",
@@ -2469,7 +2469,7 @@
   "states": "empty (the label reads like a placeholder), filled or focused (the label floats onto the top edge and stays readable), focused (2dp `ContrastColors.borderSelected` ring), error (1dp `ContrastColors.status` stroke + alert icon + bold message; 2dp while focused), disabled (disabled label and text), read-only.",
   "tokens": "`ContrastRadius.field`, `ContrastStroke.hairline` / `ContrastStroke.strong`, `ContrastSize.controlLg`, `ContrastTypography.bodyLarge`, `ContrastTypography.bodySmall`.",
   "notes": [
-   "On the grey canvas the field is white with a hairline; on a card, sheet or dialog it takes the neutral fill with no stroke. `ContrastSurfaceScope` decides, so you never pass a flag."
+   "On the grey canvas the field is white; on a card, sheet or dialog it takes the neutral fill. `ContrastSurfaceScope` decides, so you never pass a flag. Its edge is `ContrastColors.borderStrong` on both, 3:1 or more."
   ],
   "constructors": [
    {
@@ -2641,12 +2641,12 @@
  "ContrastSearchField": {
   "kind": "class",
   "file": "inputs.dart",
-  "doc": "A search input: a white pill with a hairline — a leading magnifier, the\nhint, and a clear button once there is text.\n\nUse for: filtering a list or searching a catalogue. Don't use for:\nstructured data entry (use `ContrastTextField`).\n\nStates: empty (hint), typing (clear button; clearing keeps focus and\nthe keyboard), focused (2dp ring following the pill), disabled. Results\nupdate as the user types or on submit — say which in the `hint`\ncontext, never both silently.\n\nTokens: `ContrastColors.surface`, `ContrastColors.borderSubtle`,\n`ContrastRadius.control`, `ContrastSize.controlLg`,\n`ContrastIcons.search`.",
-  "summary": "A search input: a white pill with a hairline — a leading magnifier, the hint, and a clear button once there is text.",
+  "doc": "A search input: a white pill with a 1dp edge — a leading magnifier, the\nhint, and a clear button once there is text.\n\nUse for: filtering a list or searching a catalogue. Don't use for:\nstructured data entry (use `ContrastTextField`).\n\nStates: empty (hint), typing (clear button; clearing keeps focus and\nthe keyboard), focused (2dp ring following the pill), disabled. Results\nupdate as the user types or on submit — say which in the `hint`\ncontext, never both silently.\n\nTokens: `ContrastColors.surface`, `ContrastColors.borderStrong`,\n`ContrastRadius.control`, `ContrastSize.controlLg`,\n`ContrastIcons.search`.",
+  "summary": "A search input: a white pill with a 1dp edge — a leading magnifier, the hint, and a clear button once there is text.",
   "useFor": "filtering a list or searching a catalogue.",
   "dontUseFor": "structured data entry (use `ContrastTextField`).",
   "states": "empty (hint), typing (clear button; clearing keeps focus and the keyboard), focused (2dp ring following the pill), disabled. Results update as the user types or on submit — say which in the `hint` context, never both silently.",
-  "tokens": "`ContrastColors.surface`, `ContrastColors.borderSubtle`, `ContrastRadius.control`, `ContrastSize.controlLg`, `ContrastIcons.search`.",
+  "tokens": "`ContrastColors.surface`, `ContrastColors.borderStrong`, `ContrastRadius.control`, `ContrastSize.controlLg`, `ContrastIcons.search`.",
   "constructors": [
    {
     "name": "ContrastSearchField",
@@ -3174,12 +3174,12 @@
  "ContrastQuickReplies": {
   "kind": "class",
   "file": "messaging.dart",
-  "doc": "Ready answers above the composer: one tap sends one.\n\nUse for: 2–6 short replies the user is likely to type. Don't use for:\nfilters (use `ContrastChip`) or navigation.\n\nAnatomy: white 48dp pills with a hairline in one row that scrolls\nsideways, or in wrapping rows with `wrap`.\n\nTokens: `ContrastSize.minTouch`, `ContrastColors.borderSubtle`,\n`ContrastTypography.labelLarge`, `ContrastSpace.sm`.",
+  "doc": "Ready answers above the composer: one tap sends one.\n\nUse for: 2–6 short replies the user is likely to type. Don't use for:\nfilters (use `ContrastChip`) or navigation.\n\nAnatomy: white 48dp pills with a 1dp edge in one row that scrolls\nsideways, or in wrapping rows with `wrap`.\n\nTokens: `ContrastSize.minTouch`, `ContrastColors.borderStrong`,\n`ContrastTypography.labelLarge`, `ContrastSpace.sm`.",
   "summary": "Ready answers above the composer: one tap sends one.",
   "useFor": "2–6 short replies the user is likely to type.",
   "dontUseFor": "filters (use `ContrastChip`) or navigation.",
-  "anatomy": "white 48dp pills with a hairline in one row that scrolls sideways, or in wrapping rows with `wrap`.",
-  "tokens": "`ContrastSize.minTouch`, `ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`, `ContrastSpace.sm`.",
+  "anatomy": "white 48dp pills with a 1dp edge in one row that scrolls sideways, or in wrapping rows with `wrap`.",
+  "tokens": "`ContrastSize.minTouch`, `ContrastColors.borderStrong`, `ContrastTypography.labelLarge`, `ContrastSpace.sm`.",
   "constructors": [
    {
     "name": "ContrastQuickReplies",
@@ -4360,12 +4360,12 @@
  "ContrastChip": {
   "kind": "class",
   "file": "selection.dart",
-  "doc": "A compact chip for filters, choices and entered values.\n\nUse for: filters above a list, compact single choice, entered tokens.\nDon't use for: primary actions (use `ContrastButton`), a search to run\n(use `ContrastSuggestionChip`) or static labels (use `ContrastTag`).\n\nStates: unselected (white, hairline), selected\n(`ContrastColors.surfaceSelected` with a 1.5dp ink outline and a check),\ndisabled, focused (a ring hugging the pill), pressed. Choosing a chip\nnever changes its width, so a row of chips never jumps.\n\nAnatomy: a 32dp pill (`ContrastShape.pill`) in a 48dp target, with an\noptional 18dp icon that becomes a check; input chips end in a remove\nbutton. Lay several out in a `ContrastChipGroup`.\n\nTokens: `ContrastSize.chip`, `ContrastRadius.control`,\n`ContrastColors.surfaceSelected`, `ContrastStroke.selected`,\n`ContrastTypography.labelLarge`, `ContrastSize.minTouch` (hit area).",
+  "doc": "A compact chip for filters, choices and entered values.\n\nUse for: filters above a list, compact single choice, entered tokens.\nDon't use for: primary actions (use `ContrastButton`), a search to run\n(use `ContrastSuggestionChip`) or static labels (use `ContrastTag`).\n\nStates: unselected (white, 1dp edge), selected\n(`ContrastColors.surfaceSelected` with a 1.5dp ink outline and a check),\ndisabled, focused (a ring hugging the pill), pressed. Choosing a chip\nnever changes its width, so a row of chips never jumps.\n\nAnatomy: a 32dp pill (`ContrastShape.pill`) in a 48dp target, with an\noptional 18dp icon that becomes a check; input chips end in a remove\nbutton. Lay several out in a `ContrastChipGroup`.\n\nTokens: `ContrastSize.chip`, `ContrastRadius.control`,\n`ContrastColors.surfaceSelected`, `ContrastStroke.selected`,\n`ContrastTypography.labelLarge`, `ContrastSize.minTouch` (hit area).",
   "summary": "A compact chip for filters, choices and entered values.",
   "useFor": "filters above a list, compact single choice, entered tokens.",
   "dontUseFor": "primary actions (use `ContrastButton`), a search to run (use `ContrastSuggestionChip`) or static labels (use `ContrastTag`).",
   "anatomy": "a 32dp pill (`ContrastShape.pill`) in a 48dp target, with an optional 18dp icon that becomes a check; input chips end in a remove button. Lay several out in a `ContrastChipGroup`.",
-  "states": "unselected (white, hairline), selected (`ContrastColors.surfaceSelected` with a 1.5dp ink outline and a check), disabled, focused (a ring hugging the pill), pressed. Choosing a chip never changes its width, so a row of chips never jumps.",
+  "states": "unselected (white, 1dp edge), selected (`ContrastColors.surfaceSelected` with a 1.5dp ink outline and a check), disabled, focused (a ring hugging the pill), pressed. Choosing a chip never changes its width, so a row of chips never jumps.",
   "tokens": "`ContrastSize.chip`, `ContrastRadius.control`, `ContrastColors.surfaceSelected`, `ContrastStroke.selected`, `ContrastTypography.labelLarge`, `ContrastSize.minTouch` (hit area).",
   "constructors": [
    {
@@ -4425,12 +4425,12 @@
  "ContrastSuggestionChip": {
   "kind": "class",
   "file": "selection.dart",
-  "doc": "A tappable suggestion: a search to run instead of typing it.\n\nUse for: recent and popular searches, suggested prompts. Don't use for:\nfilters (use `ContrastChip`), product options (use `ContrastOptionChip`)\nor actions that change data (use `ContrastButton`). It is never selected.\n\nAnatomy: a white 32dp pill with a hairline in a 48dp target and an\noptional 18dp icon: a clock for recent, a magnifier for popular.\n\nTokens: `ContrastSize.chip`, `ContrastSize.iconControl`,\n`ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`.",
+  "doc": "A tappable suggestion: a search to run instead of typing it.\n\nUse for: recent and popular searches, suggested prompts. Don't use for:\nfilters (use `ContrastChip`), product options (use `ContrastOptionChip`)\nor actions that change data (use `ContrastButton`). It is never selected.\n\nAnatomy: a white 32dp pill with a 1dp edge in a 48dp target and an\noptional 18dp icon: a clock for recent, a magnifier for popular.\n\nTokens: `ContrastSize.chip`, `ContrastSize.iconControl`,\n`ContrastColors.borderStrong`, `ContrastTypography.labelLarge`.",
   "summary": "A tappable suggestion: a search to run instead of typing it.",
   "useFor": "recent and popular searches, suggested prompts.",
   "dontUseFor": "filters (use `ContrastChip`), product options (use `ContrastOptionChip`) or actions that change data (use `ContrastButton`). It is never selected.",
-  "anatomy": "a white 32dp pill with a hairline in a 48dp target and an optional 18dp icon: a clock for recent, a magnifier for popular.",
-  "tokens": "`ContrastSize.chip`, `ContrastSize.iconControl`, `ContrastColors.borderSubtle`, `ContrastTypography.labelLarge`.",
+  "anatomy": "a white 32dp pill with a 1dp edge in a 48dp target and an optional 18dp icon: a clock for recent, a magnifier for popular.",
+  "tokens": "`ContrastSize.chip`, `ContrastSize.iconControl`, `ContrastColors.borderStrong`, `ContrastTypography.labelLarge`.",
   "constructors": [
    {
     "name": "ContrastSuggestionChip",
@@ -4525,11 +4525,11 @@
  "ContrastSegmentedControl": {
   "kind": "class",
   "file": "selection.dart",
-  "doc": "A pill track of 2–4 segments; exactly one is selected.\n\nUse for: switching a view or mode in place (List / Map, Day / Week /\nMonth, Upcoming / Past). Don't use for: navigation between pages (use\n`ContrastBottomNav`), more than 4 options (use chips) or form answers\n(use `ContrastRadioGroup`).\n\nAnatomy: a 40dp `ContrastColors.surface` track with a hairline, centred\nin a 48dp row; the selected segment is a 32dp pill, drawn like a chosen\nchip (`ContrastColors.surfaceSelected` with a 1.5dp ink outline), which\nslides to the chosen segment (instant under reduce motion). States:\nunselected, selected (the label keeps its weight), disabled, focused\n(ring following the segment), pressed. Each segment's hit area spans the\nfull 48dp height. Labels stay on one line and ellipsize.\n\nTokens: `ContrastColors.surfaceSelected`, `ContrastColors.borderSelected`,\n`ContrastStroke.selected`, `ContrastSize.controlSm`,\n`ContrastSize.chip`, `ContrastTypography.labelLarge`,\n`ContrastMotion.spring`.",
+  "doc": "A pill track of 2–4 segments; exactly one is selected.\n\nUse for: switching a view or mode in place (List / Map, Day / Week /\nMonth, Upcoming / Past). Don't use for: navigation between pages (use\n`ContrastBottomNav`), more than 4 options (use chips) or form answers\n(use `ContrastRadioGroup`).\n\nAnatomy: a 40dp `ContrastColors.surface` track with a 1dp edge, centred\nin a 48dp row; the selected segment is a 32dp pill, drawn like a chosen\nchip (`ContrastColors.surfaceSelected` with a 1.5dp ink outline), which\nslides to the chosen segment (instant under reduce motion). States:\nunselected, selected (the label keeps its weight), disabled, focused\n(ring following the segment), pressed. Each segment's hit area spans the\nfull 48dp height. Labels stay on one line and ellipsize.\n\nTokens: `ContrastColors.surfaceSelected`, `ContrastColors.borderSelected`,\n`ContrastStroke.selected`, `ContrastSize.controlSm`,\n`ContrastSize.chip`, `ContrastTypography.labelLarge`,\n`ContrastMotion.spring`.",
   "summary": "A pill track of 2–4 segments; exactly one is selected.",
   "useFor": "switching a view or mode in place (List / Map, Day / Week / Month, Upcoming / Past).",
   "dontUseFor": "navigation between pages (use `ContrastBottomNav`), more than 4 options (use chips) or form answers (use `ContrastRadioGroup`).",
-  "anatomy": "a 40dp `ContrastColors.surface` track with a hairline, centred in a 48dp row; the selected segment is a 32dp pill, drawn like a chosen chip (`ContrastColors.surfaceSelected` with a 1.5dp ink outline), which slides to the chosen segment (instant under reduce motion).",
+  "anatomy": "a 40dp `ContrastColors.surface` track with a 1dp edge, centred in a 48dp row; the selected segment is a 32dp pill, drawn like a chosen chip (`ContrastColors.surfaceSelected` with a 1.5dp ink outline), which slides to the chosen segment (instant under reduce motion).",
   "states": "unselected, selected (the label keeps its weight), disabled, focused (ring following the segment), pressed. Each segment's hit area spans the full 48dp height. Labels stay on one line and ellipsize.",
   "tokens": "`ContrastColors.surfaceSelected`, `ContrastColors.borderSelected`, `ContrastStroke.selected`, `ContrastSize.controlSm`, `ContrastSize.chip`, `ContrastTypography.labelLarge`, `ContrastMotion.spring`.",
   "constructors": [

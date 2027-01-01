@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { C, Callout, H2, H3, P, PageHeader, Pager } from "@/components/docs/page";
 import { CodeBlock } from "@/components/docs/code-block";
-import { ARTIFACT, VERSION } from "@/lib/site";
+import { RELEASED, SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Installation" };
 
@@ -16,7 +16,7 @@ export default function GettingStarted() {
   contrast:
     git:
       url: https://github.com/ayhambasheer-rgb/contrast.git
-      ref: v${VERSION}        # latest release; use main for unreleased changes
+      ref: v${RELEASED}        # latest release; use main for unreleased changes
   flutter_localizations:
     sdk: flutter`} />
       <CodeBlock className="mt-md" lang="sh" code={`flutter pub get`} />
@@ -102,24 +102,24 @@ dart run contrast:check --list-rules     # the 19 rules`} />
         The React components on this site are faithful ports built on shadcn/ui and Radix, styled only with tokens generated from the Dart source. They are published as a shadcn registry, so any Next.js + Tailwind v4 project can add them:
       </P>
       <H3 id="registry">shadcn registry</H3>
-      {ARTIFACT ? (
-        <Callout title="The registry needs a real host">
-          This preview is a self-contained copy of the site, so it does not serve the registry. Build the site (<C>REGISTRY_URL=https://&lt;host&gt; npm run build</C> in <C>site/</C>), serve <C>site/out</C> from that host, then run <C>npx shadcn@latest add https://&lt;host&gt;/r/contrast-theme.json</C> (or <C>…/r/contrast-button.json</C>, <C>…/r/contrast-all.json</C>).
-        </Callout>
-      ) : (
-        <>
-      <CodeBlock className="mt-sm" lang="sh" code={`# the theme: CSS variables for every role, the type scale, radii, space, motion
-npx shadcn@latest add https://<this-site>/r/contrast-theme.json
+      <P className="mt-sm">In a new folder, make a project and set up shadcn. Skip this if you have one.</P>
+      <CodeBlock className="mt-sm" lang="sh" code={`npx create-next-app@latest my-web --yes
+cd my-web
+npx shadcn@latest init --defaults`} />
+      <P className="mt-md">Then add every component, or only the ones you need. Each brings the theme and the icons with it.</P>
+      <CodeBlock className="mt-sm" lang="sh" code={`npx shadcn@latest add ${SITE}/r/contrast-all.json
 
-# components (each pulls in the theme and the icon set)
-npx shadcn@latest add https://<this-site>/r/contrast-button.json
-npx shadcn@latest add https://<this-site>/r/contrast-segmented-control.json
-npx shadcn@latest add https://<this-site>/r/contrast-all.json   # everything`} />
+npx shadcn@latest add ${SITE}/r/contrast-button.json
+npx shadcn@latest add ${SITE}/r/contrast-segmented-control.json
+
+# only the tokens: colours, type, space, radii, motion
+npx shadcn@latest add ${SITE}/r/contrast-theme.json`} />
+      <CodeBlock className="mt-md" lang="tsx" code={`import { Button } from "@/components/contrast/buttons";
+
+<Button label="Pay now" onClick={pay} />`} />
       <P className="mt-md text-text-secondary">
-        Replace <C>&lt;this-site&gt;</C> with the host serving the static build. Items link to each other by absolute URL, so build with <C>REGISTRY_URL=https://&lt;this-site&gt; npm run build</C>; the registry is written by <C>npx shadcn@latest build</C> into <C>out/r/</C>.
+        The theme sets the page background, the text colour and the system font. To use your own font, change <C>--font-sans</C> in <C>globals.css</C> after adding it. Add <C>class=&quot;dark&quot;</C> to <C>&lt;html&gt;</C> for the dark theme. For Arabic, wrap the app in <C>{`<ContrastScope dir="rtl" words={arabicWords}>`}</C>, so what screen readers say is Arabic too. To change the edge of every field, quiet button and chip, set <C>--border-control</C>; keep it at 3:1 or more.
       </P>
-        </>
-      )}
       <Pager href="/docs/getting-started" />
     </>
   );

@@ -2,6 +2,24 @@
 
 All notable changes to Contrast. The project follows [semantic versioning](https://semver.org): patch for fixes, minor for new components, roles or options, major for removed or renamed APIs and changed token values.
 
+## 2.2.0 — 2027-01-01
+
+### Edges you can see
+
+Every control now has an edge of 3:1 or more against what is around it, as WCAG 1.4.11 (AA) asks: text, search and date fields, secondary buttons, icon discs, chips, segmented controls, choice cards, quick replies and the chat composer. They had a hairline of about 1.3:1, or only a fill on cards. Cards, dividers and tags keep the hairline. The same in Flutter and on the web.
+
+- `borderStrong` is the edge of every control at rest; `borderSubtle` is for cards, dividers and tags.
+- `ContrastSurfaceScope.fieldSide` is the same edge on the canvas and on a card. It used to be none on a card.
+- Nothing to change in your code. If your app has screenshot tests, update them.
+
+### Website
+
+- **Fixed:** the web components can be added to a project from the live site (`npx shadcn@latest add https://contrast-design-system.vercel.app/r/contrast-all.json`). The entries pointed at `localhost`, the carousel pointed at itself, and new shadcn projects, which use Base UI, got broken menus, dialogs, tooltips and date fields.
+- **Fixed:** a dialog or bottom sheet opened without a `trigger` returns the keyboard to what opened it. It used to jump to the top of the page.
+- **Added:** the web components speak the page's language. `<ContrastScope dir="rtl" words={arabicWords}>` puts "Send", "Error", "loading" and about 70 other phrases in Arabic, most of them heard only by screen readers.
+- **Added:** `--border-control` changes the edge of every control in one place.
+- The web theme now also sets the page background, the text colour and the system font.
+
 ## 2.1.0 — 2027-01-01
 
 ### Contrast Studio

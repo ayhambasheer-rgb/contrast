@@ -1,4 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/utils";
+import { useWords } from "./scope";
 
 export interface SpinnerProps {
   /** Diameter: 24 by default (ContrastSize.iconMd). */
@@ -12,13 +15,14 @@ export interface SpinnerProps {
 
 /** ContrastSpinner: a circular spinner for short, unknown waits. */
 export function Spinner({ size = 24, semanticLabel = "Loading", className, decorative }: SpinnerProps) {
+  const say = useWords();
   const stroke = 2;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
     <span
       role={decorative ? undefined : "status"}
-      aria-label={decorative ? undefined : semanticLabel}
+      aria-label={decorative ? undefined : say(semanticLabel)}
       aria-hidden={decorative || undefined}
       className={cn("inline-flex shrink-0", className)}
       style={{ width: size, height: size }}

@@ -34,6 +34,8 @@
   --color-border: var(--border-subtle);
   --color-input: var(--border-strong);
   --color-ring: var(--focus);
+  /* The edge of every control at rest, 3:1 or more. Set --border-control to change it. */
+  --color-border-control: var(--border-control, var(--border-strong));
   --font-sans: var(--font-system);
   --font-heading: var(--font-system);
   --font-mono: var(--font-code);
@@ -127,11 +129,9 @@
    fill. ContrastSurfaceScope in Flutter. */
 @utility on-surface {
   --field-fill: var(--surface-muted);
-  --field-line: transparent;
 }
 @utility on-canvas {
   --field-fill: var(--surface);
-  --field-line: var(--border-subtle);
 }
 
 /* A 48px hit area around a control that draws smaller (icon discs, chips,

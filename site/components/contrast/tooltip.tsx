@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Tooltip as T } from "radix-ui";
 import { cn } from "@/lib/utils";
-import { useScopeAttrs } from "./scope";
+import { slotted, useScopeAttrs } from "./scope";
 
 export interface TooltipProps {
   /** A short label: what the control does. */
@@ -24,7 +24,7 @@ export function Tooltip({ message, children, side = "top", defaultOpen }: Toolti
   return (
     <T.Provider delayDuration={800} skipDelayDuration={200}>
       <T.Root defaultOpen={defaultOpen}>
-        <T.Trigger asChild>{children}</T.Trigger>
+        <T.Trigger {...slotted}>{children}</T.Trigger>
         <T.Portal>
           <T.Content
             side={side}

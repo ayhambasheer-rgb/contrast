@@ -8,7 +8,7 @@ Contrast is a monotone baseline design system for mobile products: black, white 
 
 - **Clarity over decoration.** Every element earns its place by helping someone finish a task.
 - **Hierarchy by weight, size and space.** With no hue to lean on, type weight, size and whitespace carry importance.
-- **State by stroke, solid by exception.** What you chose is a 1.5dp ink outline; idle is a hairline or nothing. Solid ink is kept for the one primary action, where you are, and what is measured.
+- **State by stroke, solid by exception.** What you chose is a 1.5dp ink outline; an idle control has a 1dp grey edge. Solid ink is kept for the one primary action, where you are, and what is measured.
 - **Status by icon and words.** Errors, warnings, successes and info always have an icon and a sentence, never just a tint.
 - **One primary action per view.** If two actions compete, one of them is secondary.
 - **Accessible by construction.** Every pair of ink and surface meets WCAG 2.2 AA; every target is at least 48dp; every control has a name.
@@ -29,13 +29,13 @@ Contrast is a monotone baseline design system for mobile products: black, white 
 ### Roles
 
 - `canvas` is the page; `surface` holds content (cards, sheets, dialogs); `surfaceMuted` is the neutral fill on a surface (fields, tonal buttons, icon bubbles, tiles); `surfaceSunken` recesses areas (table headers, code).
-- In light, `canvas` and `surfaceMuted` are the same grey. On the canvas a field or quiet button is white with a hairline; on a card, sheet or dialog it takes the neutral fill. `ContrastSurfaceScope` decides, so nothing ever vanishes and you never pass a flag.
+- In light, `canvas` and `surfaceMuted` are the same grey. On the canvas a field or quiet button is white; on a card, sheet or dialog it takes the neutral fill. `ContrastSurfaceScope` decides, so nothing ever vanishes and you never pass a flag.
 - `textPrimary` is for headings, body and primary icons; `textSecondary` for supporting text; `textDisabled` for disabled content only.
-- `borderSubtle` is the hairline: dividers, cards, and controls a label or icon already identifies (chips, secondary buttons, search). `borderStrong` outlines controls that have nothing else to show them (checkboxes, radios, switches, stepper buttons) and meets 3:1. `borderSelected` is the “this one” stroke.
+- `borderSubtle` is the hairline: dividers, cards and tags. `borderStrong` is the edge of every control at rest (fields, buttons, chips, segmented tracks, choices, checkboxes, radios, switches) and meets 3:1. `borderSelected` is the “this one” stroke.
 - `action`/`onAction` are the primary button; `surfaceSelected`/`onSurfaceSelected` fill a chosen chip, segment, tab or checkbox; `selected`/`onSelected` mark where you are and what is measured (the rail's current item, progress, sliders, a switch that is on); `surfaceInverse`/`onSurfaceInverse` are toasts, tooltips, the navigation island and the action bar.
 - `status` inks status icons and strokes; `focus` is the focus ring; `scrim` dims behind overlays.
 - **Do** pick the role by meaning, not by the colour it happens to be today.
-- **Don’t** use `borderSubtle` as the only sign that something is a control: without a label, icon or fill it is below 3:1.
+- **Don’t** use `borderSubtle` as the edge of a control: it is below the 3:1 that WCAG 1.4.11 asks for.
 
 ### Hierarchy without hue
 
@@ -156,7 +156,7 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 ### Button
 
 - **When to use:** an action that changes something or moves forward. **Anatomy:** a pill holding an optional icon, the label (a verb) and an optional trailing icon. The primary is 56dp with a 16 bold label; the rest are 48dp with a 14 label. **States:** enabled, focus (ring following the pill), pressed (rounds off to 16dp corners), disabled, loading (a spinner in the label's place, same width).
-- **Do** use one `primary` per view, `secondary` (a quiet fill with a hairline) for the next step down, `outlined` for an alternative of equal weight, `tertiary` (plain text) for low-emphasis actions, `destructive` for irreversible actions.
+- **Do** use one `primary` per view, `secondary` (a quiet fill with a 1dp edge) for the next step down, `outlined` for an alternative of equal weight, `tertiary` (plain text) for low-emphasis actions, `destructive` for irreversible actions.
 - **Do** write labels as verbs that say the outcome: “Save address”, “Delete order”.
 - **Do** use `loading: true` while the action runs; the button keeps its width and says “loading” to screen readers.
 - **Do** use `expand: true` for the bottom-of-screen primary action on phones.
@@ -173,7 +173,7 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 ### Text field
 
 - **When to use:** free text, numbers, email, passwords. **Anatomy:** a 56dp field with 12dp corners and 16dp side padding; the label sits inside and floats onto the top edge on focus or once there is a value; helper or error below. **States:** empty, filled, focus (2dp ink ring), error (1dp strong stroke + diamond icon + bold message; 2dp while focused), disabled, read-only.
-- **The fill:** white with a hairline on the grey canvas, the neutral fill with no stroke on a card, sheet or dialog. `ContrastSurfaceScope` carries this; cards, sheets and dialogs set it.
+- **The fill:** white on the grey canvas, the neutral fill on a card, sheet or dialog; a 1dp `borderStrong` edge on both. `ContrastSurfaceScope` carries this; cards, sheets and dialogs set it.
 - **Do** always give a label; it stays visible because it floats, it never disappears. Leave 16dp above a field for it.
 - **Do** mark the few optional fields “(optional)” rather than the many required ones.
 - **Do** set `keyboardType`, `textInputAction` and `autofillHints`.
@@ -183,7 +183,7 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 ### Search field
 
-- **When to use:** searching or filtering a list. **Anatomy:** a white 56dp pill with a hairline: leading search glyph, hint, clear button. **States:** empty, typing (clear button; clearing keeps focus and the keyboard), focus (2dp ring following the pill), disabled.
+- **When to use:** searching or filtering a list. **Anatomy:** a white 56dp pill with a 1dp edge: leading search glyph, hint, clear button. **States:** empty, typing (clear button; clearing keeps focus and the keyboard), focus (2dp ring following the pill), disabled.
 - **Do** say what is searched in the hint: “Search orders”.
 - **Do** show the result count in words below and an empty state for no results.
 - **Don’t** use a search field for structured input.
@@ -209,14 +209,14 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 
 ### Chip
 
-- **When to use:** filters (`filter`), compact single choice (`choice`), entered values (`input`). **Anatomy:** a 32dp pill in a 48dp target; an icon turns into a check when chosen. **States:** unselected (white, hairline), selected (pale fill, 1.5dp outline, check), disabled. Choosing never changes the width.
+- **When to use:** filters (`filter`), compact single choice (`choice`), entered values (`input`). **Anatomy:** a 32dp pill in a 48dp target; an icon turns into a check when chosen. **States:** unselected (white, 1dp edge), selected (pale fill, 1.5dp outline, check), disabled. Choosing never changes the width.
 - **Do** lay several out in a `ContrastChipGroup`, which keeps rows 8dp apart. Use `ContrastSuggestionChip` for searches to run, `ContrastOptionChip` for a product's sizes.
 - **Do** keep chip labels to one or two words.
 - **Don’t** use chips as primary actions or navigation.
 
 ### Segmented control
 
-- **When to use:** switching a view or mode in place (Day / Week / Month, Upcoming / Past, List / Map). **Anatomy:** a white 40dp track with a hairline in a 48dp row; the selected segment is a 32dp pill, drawn like a chosen chip, that slides to the choice. Labels keep their weight. **States:** selected, unselected, disabled, focus. Every segment's hit area is the full 48dp height.
+- **When to use:** switching a view or mode in place (Day / Week / Month, Upcoming / Past, List / Map). **Anatomy:** a white 40dp track with a 1dp edge in a 48dp row; the selected segment is a 32dp pill, drawn like a chosen chip, that slides to the choice. Labels keep their weight. **States:** selected, unselected, disabled, focus. Every segment's hit area is the full 48dp height.
 - **Do** keep 2–4 short segments; labels stay on one line and ellipsize at large text sizes.
 - **Do** prefer it over tabs for in-place switches inside a page, a card or a sheet — it is the default "tabs" control of Contrast.
 - **Don’t** use it for page-level navigation; use bottom navigation.

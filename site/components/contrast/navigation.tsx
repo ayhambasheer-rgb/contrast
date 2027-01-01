@@ -8,7 +8,7 @@ import { IconButton, type IconButtonVariant } from "./buttons";
 import { Spinner } from "./spinner";
 import { badgeCount } from "./labels";
 import { QuantityStepper } from "./selection";
-import { useScopeAttrs } from "./scope";
+import { slotted, useScopeAttrs, useWords } from "./scope";
 
 /* ── Top bar ──────────────────────────────────────────────────────────── */
 
@@ -32,10 +32,11 @@ export interface TopBarProps {
 
 /** ContrastTopBar: the 64px header — back on the start edge, the title, ≤ 2 actions on the end. */
 export function TopBar({ title, onBack, actions = [], leading, bottom, centerTitle, className }: TopBarProps) {
+  const say = useWords();
   return (
     <header className={cn("bg-canvas", className)}>
       <div className="relative flex h-[64px] items-center gap-sm px-xs">
-        {leading ?? (onBack && <IconButton icon="back" semanticLabel="Back" variant="surface" onClick={onBack} />)}
+        {leading ?? (onBack && <IconButton icon="back" semanticLabel={say("Back")} variant="surface" onClick={onBack} />)}
         {title && (
           <h1 className={cn("min-w-0 flex-1 truncate text-title-large", !onBack && !leading && "ps-md", centerTitle && "text-center")}>
             {title}
@@ -54,18 +55,19 @@ export function TopBar({ title, onBack, actions = [], leading, bottom, centerTit
 
 /** ContrastTopBar.home: menu on the start edge (and one more button, `beside`), the mark centred, search on the end edge. */
 export function TopBarHome({ onSearch, onMenu, beside, mark, title, bottom, className }: { onSearch?: () => void; onMenu?: () => void; beside?: React.ReactNode; mark?: React.ReactNode; title?: string; bottom?: React.ReactNode; className?: string }) {
+  const say = useWords();
   return (
     <header className={cn("bg-canvas", className)}>
       <div className="relative flex h-[64px] items-center justify-between px-xs">
         <div className="flex items-center">
-          <IconButton icon="menu" semanticLabel="Menu" variant="surface" onClick={onMenu} />
+          <IconButton icon="menu" semanticLabel={say("Menu")} variant="surface" onClick={onMenu} />
           {beside}
         </div>
         <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-sm">
           {mark ?? <ContrastMark />}
           {title && <span className="text-title-large">{title}</span>}
         </div>
-        <IconButton icon="search" semanticLabel="Search" variant="surface" onClick={onSearch} />
+        <IconButton icon="search" semanticLabel={say("Search")} variant="surface" onClick={onSearch} />
       </div>
       {bottom}
     </header>
@@ -97,6 +99,7 @@ export function ContrastLogo({ height = 24, className }: { height?: number; clas
  * 85% over a blur) once content scrolls under it.
  */
 export function FrostedHeader({ title, onBack, actions = [], revealTitle, scrollRoot, className }: { title: string; onBack?: () => void; actions?: TopBarAction[]; revealTitle?: boolean; scrollRoot?: React.RefObject<HTMLElement | null>; className?: string }) {
+  const say = useWords();
   const [scrolled, setScrolled] = React.useState(false);
   React.useEffect(() => {
     const el = scrollRoot?.current ?? window;
@@ -114,7 +117,7 @@ export function FrostedHeader({ title, onBack, actions = [], revealTitle, scroll
       )}
     >
       <div className="flex h-[64px] items-center gap-sm px-xs">
-        {onBack && <IconButton icon="back" semanticLabel="Back" variant="surface" onClick={onBack} />}
+        {onBack && <IconButton icon="back" semanticLabel={say("Back")} variant="surface" onClick={onBack} />}
         <h1
           aria-hidden={revealTitle && !scrolled ? true : undefined}
           className={cn("min-w-0 flex-1 truncate text-title-large transition-opacity duration-normal", !onBack && "ps-md", revealTitle && !scrolled && "opacity-0")}
@@ -133,6 +136,7 @@ export function FrostedHeader({ title, onBack, actions = [], revealTitle, scroll
 
 /** ContrastTabBar: labels on the page; a 32px outlined pill slides behind the selected tab. */
 export function TabBar({ labels, value, onValueChange, className, label = "Sections" }: { labels: string[]; value: number; onValueChange: (i: number) => void; className?: string; label?: string }) {
+  const say = useWords();
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const [rect, setRect] = React.useState<{ start: number; width: number } | null>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
@@ -164,7 +168,7 @@ export function TabBar({ labels, value, onValueChange, className, label = "Secti
     refs.current[n]?.focus();
   };
   return (
-    <div ref={listRef} role="tablist" aria-label={label} className={cn("scrollbar-none relative flex overflow-x-auto px-md", className)}>
+    <div ref={listRef} role="tablist" aria-label={say(label)} className={cn("scrollbar-none relative flex overflow-x-auto px-md", className)}>
       {rect && (
         <span
           aria-hidden
@@ -239,10 +243,11 @@ export interface BottomNavProps {
  * for screen readers and long press.
  */
 export function BottomNav({ destinations, value, onValueChange, variant = "island", className, label = "Main" }: BottomNavProps) {
+  const say = useWords();
   const n = destinations.length;
   if (variant === "docked") {
     return (
-      <nav aria-label={label} className={cn("bg-surface-inverse pb-[env(safe-area-inset-bottom)] text-on-surface-inverse", className)}>
+      <nav aria-label={say(label)} className={cn("bg-surface-inverse pb-[env(safe-area-inset-bottom)] text-on-surface-inverse", className)}>
         <ul className="flex min-h-[80px] items-stretch">
           {destinations.map((d, i) => {
             const sel = i === value;
@@ -271,7 +276,7 @@ export function BottomNav({ destinations, value, onValueChange, variant = "islan
   const grow = 0.8;
   const unit = `((100% - 12px) / ${n + grow})`;
   return (
-    <nav aria-label={label} className={cn("pointer-events-none flex justify-center px-lg pt-sm pb-lg", className)}>
+    <nav aria-label={say(label)} className={cn("pointer-events-none flex justify-center px-lg pt-sm pb-lg", className)}>
       <ul
         className="pointer-events-auto relative flex h-[72px] max-w-full items-stretch rounded-control bg-[color-mix(in_srgb,var(--surface-inverse)_85%,transparent)] p-[6px] text-on-surface-inverse backdrop-blur-[16px]"
         style={{ width: 56 * (n + grow) + 12 }}
@@ -311,8 +316,9 @@ export function BottomNav({ destinations, value, onValueChange, variant = "islan
 
 /** ContrastNavigationRail: the same sections at 600px and wider. */
 export function NavigationRail({ destinations, value, onValueChange, leading, className, label = "Main" }: { destinations: Destination[]; value: number; onValueChange: (i: number) => void; leading?: React.ReactNode; className?: string; label?: string }) {
+  const say = useWords();
   return (
-    <nav aria-label={label} className={cn("flex w-[80px] flex-col items-center gap-md border-e border-border-subtle bg-canvas py-lg", className)}>
+    <nav aria-label={say(label)} className={cn("flex w-[80px] flex-col items-center gap-md border-e border-border-subtle bg-canvas py-lg", className)}>
       {leading && <div className="mb-md">{leading}</div>}
       <ul className="flex flex-col gap-md">
         {destinations.map((d, i) => {
@@ -359,6 +365,7 @@ export interface ActionBarProps {
 
 /** ContrastActionBar: a floating frosted ink pill with a price and the one action of a detail page. The whole bar takes the tap. */
 export function ActionBar({ actionLabel, onAction, price, unit, original, variant = "arrow", loading, disabled, quiet, quantity, onQuantity, maxQuantity = 9, className }: ActionBarProps) {
+  const say = useWords();
   const counting = quantity !== undefined;
   const full = variant === "full";
   const Comp: React.ElementType = counting ? "div" : "button";
@@ -368,7 +375,7 @@ export function ActionBar({ actionLabel, onAction, price, unit, original, varian
       {unit && <span className="text-label-medium font-bold">{unit}</span>}
       {original && (
         <s className="tabular ms-xs text-label-large font-bold">
-          <span className="sr-only">was </span>
+          <span className="sr-only">{say("Was")} </span>
           {original}
         </s>
       )}
@@ -389,7 +396,7 @@ export function ActionBar({ actionLabel, onAction, price, unit, original, varian
       >
         {full ? (
           loading ? (
-            <Spinner size={20} semanticLabel={`${actionLabel}, loading`} />
+            <Spinner size={20} semanticLabel={say("{label}, loading", { label: actionLabel })} />
           ) : (
             <span className={cn("truncate text-label-large font-bold", disabled && "opacity-[var(--opacity-secondary)]")}>{actionLabel}</span>
           )
@@ -413,7 +420,7 @@ export function ActionBar({ actionLabel, onAction, price, unit, original, varian
                 )}
               >
                 {loading ? <Spinner size={20} decorative /> : variant === "arrow" ? <Icon name="forward" /> : <span className="truncate">{actionLabel}</span>}
-                {(loading || variant === "arrow") && <span className="sr-only">{loading ? `${actionLabel}, loading` : actionLabel}</span>}
+                {(loading || variant === "arrow") && <span className="sr-only">{loading ? say("{label}, loading", { label: actionLabel }) : actionLabel}</span>}
               </span>
             )}
           </>
@@ -434,11 +441,12 @@ export interface MenuItem {
 
 /** ContrastMenu: secondary actions behind "More options"; pill item highlights inset 4px. */
 export function Menu({ items, icon = "more", semanticLabel = "More options", variant = "standard", defaultOpen }: { items: MenuItem[]; icon?: ContrastIconName; semanticLabel?: string; variant?: IconButtonVariant; defaultOpen?: boolean }) {
+  const say = useWords();
   const attrs = useScopeAttrs();
   return (
     <M.Root defaultOpen={defaultOpen} modal={false} dir={attrs.dir}>
-      <M.Trigger asChild>
-        <IconButton icon={icon} semanticLabel={semanticLabel} variant={variant} noTooltip />
+      <M.Trigger {...slotted}>
+        <IconButton icon={icon} semanticLabel={say(semanticLabel)} variant={variant} noTooltip />
       </M.Trigger>
       <M.Portal>
         <M.Content
@@ -474,23 +482,25 @@ export function Menu({ items, icon = "more", semanticLabel = "More options", var
 
 /** ContrastPagination: circular previous / next around "Page x of y" in a muted pill. */
 export function Pagination({ page, pageCount, onPageChange, className }: { page: number; pageCount: number; onPageChange: (p: number) => void; className?: string }) {
+  const say = useWords();
   return (
-    <nav aria-label="Pagination" className={cn("flex items-center gap-sm", className)}>
-      <IconButton icon="chevronBack" semanticLabel="Previous page" variant="outlined" disabled={page <= 1} onClick={() => onPageChange(page - 1)} noTooltip />
+    <nav aria-label={say("Pages")} className={cn("flex items-center gap-sm", className)}>
+      <IconButton icon="chevronBack" semanticLabel={say("Previous page")} variant="outlined" disabled={page <= 1} onClick={() => onPageChange(page - 1)} noTooltip />
       <span aria-live="polite" className="tabular inline-flex h-[40px] items-center rounded-control bg-surface-muted px-lg text-label-large">
-        Page {page} of {pageCount}
+        {say("Page {n} of {count}", { n: page, count: pageCount })}
       </span>
-      <IconButton icon="chevronForward" semanticLabel="Next page" variant="outlined" disabled={page >= pageCount} onClick={() => onPageChange(page + 1)} noTooltip />
+      <IconButton icon="chevronForward" semanticLabel={say("Next page")} variant="outlined" disabled={page >= pageCount} onClick={() => onPageChange(page + 1)} noTooltip />
     </nav>
   );
 }
 
 /** ContrastStepIndicator: "Step x of y · Name" over a row of segments. */
 export function StepIndicator({ steps, current, className }: { steps: string[]; current: number; className?: string }) {
+  const say = useWords();
   return (
     <div className={cn("flex flex-col gap-sm", className)}>
       <p className="tabular text-label-medium text-text-secondary">
-        Step {current + 1} of {steps.length} · <span aria-current="step">{steps[current]}</span>
+        {say("Step {n} of {count}", { n: current + 1, count: steps.length })} · <span aria-current="step">{steps[current]}</span>
       </p>
       <div aria-hidden className="flex gap-xs">
         {steps.map((s, i) => (

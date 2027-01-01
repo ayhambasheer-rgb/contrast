@@ -398,7 +398,7 @@ class _ContrastChatComposerState extends State<ContrastChatComposer> {
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: ContrastRadius.xxxlAll,
-        border: Border.all(color: c.borderSubtle),
+        border: Border.all(color: c.borderStrong),
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: ContrastSpace.xs),
@@ -545,10 +545,10 @@ class ContrastChatNote extends StatelessWidget {
 /// Use for: 2–6 short replies the user is likely to type. Don't use for:
 /// filters (use [ContrastChip]) or navigation.
 ///
-/// Anatomy: white 48dp pills with a hairline in one row that scrolls
+/// Anatomy: white 48dp pills with a 1dp edge in one row that scrolls
 /// sideways, or in wrapping rows with [wrap].
 ///
-/// Tokens: [ContrastSize.minTouch], [ContrastColors.borderSubtle],
+/// Tokens: [ContrastSize.minTouch], [ContrastColors.borderStrong],
 /// [ContrastTypography.labelLarge], [ContrastSpace.sm].
 class ContrastQuickReplies extends StatelessWidget {
   /// One pill per option.
@@ -605,7 +605,7 @@ class ContrastQuickReplies extends StatelessWidget {
         button: true,
         child: Material(
           color: c.surface,
-          shape: StadiumBorder(side: BorderSide(color: c.borderSubtle)),
+          shape: StadiumBorder(side: BorderSide(color: c.borderStrong)),
           clipBehavior: Clip.antiAlias,
           // contrast-ignore: raw-gesture — Semantics(button:) is above.
           child: InkWell(

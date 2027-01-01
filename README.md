@@ -78,7 +78,7 @@ The skill is plain Markdown: copy `plugin/skills/contrast-design-system/` into `
 - **Hugeicons.** Stroke-rounded icons named by meaning (`ContrastIcons`), drawn with `ContrastIcon`: token sizes, one stroke weight, RTL mirroring. No Material glyphs.
 - **Whole screens, not only parts:** list and detail page templates, a frosted island that slides to the current tab, a floating action bar, sheet headers, and reviews, tickets, messaging and checkout components for real products.
 - **Light and dark** from the same semantic roles: a grey canvas with white cards in light, black with grey-900 surfaces in dark.
-- **88 components**, 220 tokens, 1,073 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
+- **88 components**, 220 tokens, 1,117 package tests, a web gallery, comprehensive guidelines, a guardrail checker (`dart run contrast:check`) and a Claude Code plugin whose every snippet is compile-checked.
 
 ## Install
 
@@ -240,7 +240,7 @@ The build is a fully static site (`output: 'export'`): every page is prerendered
 
 `npm run build:artifact` builds the same pages and components with Vite (`site/vite.config.mts`, entry `site/artifact/main.tsx`) into one `index.html` + `app.js` + `app.css` and a copy of the Flutter gallery: hash routes (`#components-button`, `#patterns-checkout`), only relative paths, no inline scripts, so it runs from any subpath or a sandboxed iframe.
 
-Tokens are generated from `lib/src/tokens/*.dart` (`site/scripts/tokens.mjs` → `site/app/contrast-tokens.css`), icons from `lib/src/foundations/icons.dart`, and the props tables from the Dart constructors (`site/scripts/api.mjs`), so the site cannot drift from the package. The components are also a shadcn registry (`site/registry.json`, built into `site/out/r/*.json`). Registry items link to each other by absolute URL, so to make it installable build with the real host: `REGISTRY_URL=https://<host> npm run build`, then `npx shadcn@latest add https://<host>/r/contrast-theme.json` (or `…/r/contrast-button.json`, `…/r/contrast-all.json`).
+Tokens are generated from `lib/src/tokens/*.dart` (`site/scripts/tokens.mjs` → `site/app/contrast-tokens.css`), icons from `lib/src/foundations/icons.dart`, and the props tables from the Dart constructors (`site/scripts/api.mjs`), so the site cannot drift from the package. The components are also a shadcn registry (`site/registry.json`, built into `site/out/r/*.json`). To use them in a web project set up with shadcn: `npx shadcn@latest add https://contrast-design-system.vercel.app/r/contrast-all.json` (or `…/r/contrast-button.json`, `…/r/contrast-theme.json`). Registry items link to each other by absolute URL: Vercel builds use their own address, and another host needs `REGISTRY_URL=https://<host> npm run build`.
 
 ## Contrast Studio
 

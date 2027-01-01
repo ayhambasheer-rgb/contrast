@@ -384,7 +384,7 @@ enum ContrastChipKind {
 /// Don't use for: primary actions (use [ContrastButton]), a search to run
 /// (use [ContrastSuggestionChip]) or static labels (use [ContrastTag]).
 ///
-/// States: unselected (white, hairline), selected
+/// States: unselected (white, 1dp edge), selected
 /// ([ContrastColors.surfaceSelected] with a 1.5dp ink outline and a check),
 /// disabled, focused (a ring hugging the pill), pressed. Choosing a chip
 /// never changes its width, so a row of chips never jumps.
@@ -528,11 +528,11 @@ const _chipInset = EdgeInsets.symmetric(
 /// filters (use [ContrastChip]), product options (use [ContrastOptionChip])
 /// or actions that change data (use [ContrastButton]). It is never selected.
 ///
-/// Anatomy: a white 32dp pill with a hairline in a 48dp target and an
+/// Anatomy: a white 32dp pill with a 1dp edge in a 48dp target and an
 /// optional 18dp icon: a clock for recent, a magnifier for popular.
 ///
 /// Tokens: [ContrastSize.chip], [ContrastSize.iconControl],
-/// [ContrastColors.borderSubtle], [ContrastTypography.labelLarge].
+/// [ContrastColors.borderStrong], [ContrastTypography.labelLarge].
 class ContrastSuggestionChip extends StatelessWidget {
   /// A suggestion reading [label].
   const ContrastSuggestionChip({
@@ -618,7 +618,7 @@ class ContrastChipGroup extends StatelessWidget {
 /// [ContrastBottomNav]), more than 4 options (use chips) or form answers
 /// (use [ContrastRadioGroup]).
 ///
-/// Anatomy: a 40dp [ContrastColors.surface] track with a hairline, centred
+/// Anatomy: a 40dp [ContrastColors.surface] track with a 1dp edge, centred
 /// in a 48dp row; the selected segment is a 32dp pill, drawn like a chosen
 /// chip ([ContrastColors.surfaceSelected] with a 1.5dp ink outline), which
 /// slides to the chosen segment (instant under reduce motion). States:
@@ -673,7 +673,11 @@ class ContrastSegmentedControl<T> extends StatelessWidget {
             child: DecoratedBox(
               decoration: ShapeDecoration(
                 color: c.surface,
-                shape: StadiumBorder(side: BorderSide(color: c.borderSubtle)),
+                shape: StadiumBorder(
+                  side: BorderSide(
+                    color: off ? c.borderDisabled : c.borderStrong,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1130,7 +1134,7 @@ class ContrastRadio extends StatelessWidget {
   }
 }
 
-/// The shell every chosen row or card shares: white either way, a hairline at
+/// The shell every chosen row or card shares: white either way, a 1dp edge at
 /// rest, the 1.5dp ink outline when chosen (painted over the content, so
 /// nothing moves), a ring on keyboard focus.
 class _ChoiceShell extends StatelessWidget {
@@ -1163,7 +1167,7 @@ class _ChoiceShell extends StatelessWidget {
                     color: c.borderSelected,
                     width: ContrastStroke.selected,
                   )
-                : BorderSide(color: c.borderSubtle),
+                : BorderSide(color: c.borderStrong),
           ),
         ),
         child: Material(

@@ -3,6 +3,7 @@
 // app/contrast-tokens.css.
 export * from "./icon";
 export * from "./scope";
+export * from "./arabic";
 export * from "./buttons";
 export * from "./inputs";
 export * from "./selection";

@@ -292,10 +292,10 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
       ),
 
       // ── Inputs ─────────────────────────────────────────────────────────
-      // Fields: white with a hairline, which holds on the canvas and on a
-      // white surface alike; a 2dp ink ring on focus, a 1dp strong stroke
+      // Fields: white with a 1dp edge of 3:1, which holds on the canvas and on
+      // a white surface alike; a 2dp ink ring on focus, a 1dp strong stroke
       // (plus icon and words) on error. ContrastTextField swaps to the
-      // neutral fill with no stroke when it sits on a card or sheet.
+      // neutral fill when it sits on a card or sheet.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c.surface,
@@ -315,8 +315,8 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         errorMaxLines: 3,
         prefixIconColor: c.textSecondary,
         suffixIconColor: c.textSecondary,
-        border: field(BorderSide(color: c.borderSubtle)),
-        enabledBorder: field(BorderSide(color: c.borderSubtle)),
+        border: field(BorderSide(color: c.borderStrong)),
+        enabledBorder: field(BorderSide(color: c.borderStrong)),
         focusedBorder: field(
           BorderSide(color: c.borderSelected, width: ContrastStroke.strong),
         ),
@@ -324,7 +324,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
         focusedErrorBorder: field(
           BorderSide(color: c.status, width: ContrastStroke.strong),
         ),
-        disabledBorder: field(BorderSide(color: c.borderSubtle)),
+        disabledBorder: field(BorderSide(color: c.borderDisabled)),
       ),
       searchBarTheme: SearchBarThemeData(
         backgroundColor: WidgetStatePropertyAll(c.surface),
@@ -337,7 +337,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
                   color: c.borderSelected,
                   width: ContrastStroke.strong,
                 )
-              : BorderSide(color: c.borderSubtle),
+              : BorderSide(color: c.borderStrong),
         ),
         overlayColor: stateLayer(c.textPrimary),
         constraints: const BoxConstraints(minHeight: ContrastSize.controlLg),
@@ -445,7 +445,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
                   color: c.borderSelected,
                   width: ContrastStroke.selected,
                 )
-              : BorderSide(color: c.borderSubtle),
+              : BorderSide(color: c.borderStrong),
         ),
         color: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.disabled)
@@ -471,7 +471,7 @@ class ContrastTheme extends ThemeExtension<ContrastTheme> {
           ),
           shape: const WidgetStatePropertyAll(controlShape),
           textStyle: WidgetStatePropertyAll(t.labelLarge),
-          side: WidgetStatePropertyAll(BorderSide(color: c.borderSubtle)),
+          side: WidgetStatePropertyAll(BorderSide(color: c.borderStrong)),
           backgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected)
                 ? c.surfaceSelected

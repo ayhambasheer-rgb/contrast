@@ -6,6 +6,7 @@ import { Icon, type ContrastIconName } from "./icon";
 import { IconButton } from "./buttons";
 import { IconBubble } from "./containers";
 import { Avatar, Tag, badgeCount } from "./labels";
+import { useWords } from "./scope";
 
 export type MessageStatus = "sending" | "sent" | "read";
 
@@ -30,9 +31,10 @@ export interface ChatBubbleProps {
 
 /** ContrastChatBubble: one message; the corner toward the speaker is tight, like a tail (mirrors in RTL). */
 export function ChatBubble({ text, mine, time = "", author, role, avatar, attachment, status, grouped, className }: ChatBubbleProps) {
+  const say = useWords();
   const showMeta = !!time || (mine && !!status);
   const statusIcon = status === "sending" ? "time" : status ? "check" : null;
-  const label = [mine ? "You" : author ?? "Message", mine ? null : role, text, time || null, status ? (status === "read" ? "read" : status) : null].filter(Boolean).join(", ");
+  const label = [mine ? say("You") : author ?? say("Message"), mine ? null : role, text, time || null, status ? say(status) : null].filter(Boolean).join(", ");
   return (
     <div role="group" aria-label={label} className={cn("flex items-end gap-sm", mine ? "justify-end" : "justify-start", grouped ? "mt-xxs" : "my-xs", className)}>
       {!mine && author && (grouped ? <span className="w-[28px] shrink-0" /> : <Avatar name={author} image={avatar} size={28} decorative />)}
@@ -100,6 +102,7 @@ export interface ChatComposerProps {
 
 /** ContrastChatComposer: one rounded body — attach, a field that grows, and a round send button, solid only with text. */
 export function ChatComposer({ onSend, onAttach, onStop, hint = "Message", maxLines = 4, docked, className }: ChatComposerProps) {
+  const say = useWords();
   const [text, setText] = React.useState("");
   const ref = React.useRef<HTMLTextAreaElement>(null);
   const send = () => {
@@ -116,14 +119,14 @@ export function ChatComposer({ onSend, onAttach, onStop, hint = "Message", maxLi
     el.style.height = `${Math.min(el.scrollHeight, 20 * maxLines + 28)}px`;
   }, [text, maxLines]);
   const body = (
-    <div className={cn("flex items-end rounded-xxxl border border-border-subtle bg-surface text-text-primary has-[textarea:focus-visible]:border-border-selected", !docked && className)}>
-      {onAttach && <IconButton icon="add" semanticLabel="Attach" onClick={onAttach} noTooltip />}
+    <div className={cn("flex items-end rounded-xxxl border border-border-control bg-surface text-text-primary has-[textarea:focus-visible]:border-border-selected", !docked && className)}>
+      {onAttach && <IconButton icon="add" semanticLabel={say("Attach")} onClick={onAttach} noTooltip />}
       <textarea
         ref={ref}
         rows={1}
         value={text}
-        aria-label={hint}
-        placeholder={hint}
+        aria-label={say(hint)}
+        placeholder={say(hint)}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) {
@@ -133,7 +136,7 @@ export function ChatComposer({ onSend, onAttach, onStop, hint = "Message", maxLi
         }}
         className={cn("min-h-[48px] min-w-0 flex-1 resize-none bg-transparent py-[14px] pe-md text-body-medium outline-none placeholder:text-text-secondary focus-visible:outline-none", onAttach ? "ps-xs" : "ps-lg")}
       />
-      <IconButton icon={onStop ? "stop" : "send"} semanticLabel={onStop ? "Stop" : "Send"} variant="filled" disabled={!onStop && !text.trim()} onClick={onStop ?? send} noTooltip />
+      <IconButton icon={onStop ? "stop" : "send"} semanticLabel={say(onStop ? "Stop" : "Send")} variant="filled" disabled={!onStop && !text.trim()} onClick={onStop ?? send} noTooltip />
     </div>
   );
   if (!docked) return body;
@@ -154,10 +157,11 @@ export function ChatNote({ text, icon, className }: { text: string; icon?: Contr
 
 /** ContrastQuickReplies: ready answers above the composer; one tap sends one. */
 export function QuickReplies({ options, onSelect, wrap, className }: { options: string[]; onSelect: (o: string) => void; wrap?: boolean; className?: string }) {
+  const say = useWords();
   return (
-    <div role="group" aria-label="Quick replies" className={cn("flex gap-sm", wrap ? "flex-wrap" : "scrollbar-none overflow-x-auto p-xs -m-xs", className)}>
+    <div role="group" aria-label={say("Quick replies")} className={cn("flex gap-sm", wrap ? "flex-wrap" : "scrollbar-none overflow-x-auto p-xs -m-xs", className)}>
       {options.map((o) => (
-        <button key={o} type="button" onClick={() => onSelect(o)} className="state-layer min-h-[48px] shrink-0 rounded-control border border-border-subtle bg-surface px-lg text-label-large text-text-primary">
+        <button key={o} type="button" onClick={() => onSelect(o)} className="state-layer min-h-[48px] shrink-0 rounded-control border border-border-control bg-surface px-lg text-label-large text-text-primary">
           {o}
         </button>
       ))}

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { IconButton } from "./buttons";
 import { type ContrastIconName } from "./icon";
 import { FrostedHeader, TopBar, type TopBarAction } from "./navigation";
+import { useWords } from "./scope";
 
 // The page structures an app repeats, as slots. Both fill their parent (a
 // phone frame, or the viewport) and scroll inside.
@@ -59,6 +60,7 @@ export interface DetailPageProps {
 
 /** ContrastDetailPage: a page that opens with a photo; its bar frosts once the photo has passed. */
 export function DetailPage({ media, children, mediaHeight = 320, onBack, backIcon = "back", backLabel = "Back", actions, floatingBar, className }: DetailPageProps) {
+  const say = useWords();
   const [frosted, setFrosted] = React.useState(false);
   return (
     <div className={cn("relative h-full min-h-0 bg-canvas text-text-primary", className)}>
@@ -69,7 +71,7 @@ export function DetailPage({ media, children, mediaHeight = 320, onBack, backIco
         <div className={cn("p-lg", floatingBar && "pb-[104px]")}>{children}</div>
       </div>
       <div className={cn("absolute inset-x-0 top-0 z-10 flex h-[64px] items-center justify-between px-md transition-colors duration-fast", frosted && "bg-[color-mix(in_srgb,var(--canvas)_85%,transparent)] backdrop-blur-[16px]")}>
-        <IconButton icon={backIcon} semanticLabel={backLabel} variant="surface" onImage={!frosted} onClick={onBack} noTooltip />
+        <IconButton icon={backIcon} semanticLabel={say(backLabel)} variant="surface" onImage={!frosted} onClick={onBack} noTooltip />
         <div className="flex">{actions?.(!frosted)}</div>
       </div>
       {floatingBar && <div className="absolute inset-x-0 bottom-0 z-20">{floatingBar}</div>}

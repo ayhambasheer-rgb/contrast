@@ -6,15 +6,16 @@ import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { Icon, type ContrastIconName } from "./icon";
 import { Button, IconButton } from "./buttons";
-import { useScopeAttrs } from "./scope";
+import { slotted, useScopeAttrs, useWords } from "./scope";
 
 /** ContrastFieldError: the alert icon and bold error line under a field. */
 export function FieldError({ message, id, className }: { message: string; id?: string; className?: string }) {
+  const say = useWords();
   return (
     <p id={id} className={cn("flex items-start gap-xs text-body-small font-bold text-status", className)}>
       <Icon name="error" size={16} className="mt-[2px]" />
       <span>
-        <span className="sr-only">Error: </span>
+        <span className="sr-only">{say("Error")}: </span>
         {message}
       </span>
     </p>
@@ -22,11 +23,12 @@ export function FieldError({ message, id, className }: { message: string; id?: s
 }
 
 /**
- * The field box: 12px corners, a 2px ring when focused. White with a hairline
- * on the canvas, the neutral fill on a card, sheet or dialog (`on-surface`).
+ * The field box: 12px corners, a 2px ring when focused. White on the
+ * canvas, the neutral fill on a card, sheet or dialog (`on-surface`), with a
+ * 3:1 edge on both.
  */
 const fieldBox = cn(
-  "relative flex w-full items-center gap-md rounded-field border border-[var(--field-line,var(--border-subtle))] bg-[var(--field-fill,var(--surface))] px-lg",
+  "relative flex w-full items-center gap-md rounded-field border border-border-control has-[:disabled]:border-border-disabled bg-[var(--field-fill,var(--surface))] px-lg",
   "outline-none ring-inset transition-shadow duration-fast",
   "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-selected",
   "has-[textarea:focus]:ring-2 has-[textarea:focus]:ring-border-selected has-[input:focus]:ring-2 has-[input:focus]:ring-border-selected",
@@ -72,6 +74,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(func
   { label, hint, helper, error, prefixIcon, suffix, optional, obscure, maxLines = 1, maxLength, disabled, readOnly, id, className, value, defaultValue, onChange, onFocus, onBlur, ...rest },
   ref,
 ) {
+  const say = useWords();
   const auto = React.useId();
   const fid = id ?? auto;
   const [shown, setShown] = React.useState(false);
@@ -117,7 +120,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(func
       >
         <label htmlFor={fid} className={cn(floatingLabel(up, !!prefixIcon, maxLines > 1), disabled && "text-text-disabled")}>
           {label}
-          {optional && " (optional)"}
+          {optional && ` (${say("optional")})`}
         </label>
         {prefixIcon && <Icon name={prefixIcon} size={24} className={disabled ? "text-text-disabled" : "text-text-secondary"} />}
         {maxLines > 1 ? (
@@ -129,7 +132,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(func
           <button
             type="button"
             onClick={() => setShown((s) => !s)}
-            aria-label={shown ? "Hide password" : "Show password"}
+            aria-label={say(shown ? "Hide password" : "Show password")}
             aria-pressed={shown}
             className="state-layer -me-md inline-flex size-[48px] shrink-0 items-center justify-center rounded-full text-text-secondary"
           >
@@ -170,8 +173,9 @@ export interface SearchFieldProps extends Omit<React.InputHTMLAttributes<HTMLInp
   semanticLabel?: string;
 }
 
-/** ContrastSearchField: a white pill with a hairline — magnifier, hint, clear once there is text. */
+/** ContrastSearchField: a white pill with a 1px edge — magnifier, hint, clear once there is text. */
 export function SearchField({ hint = "Search", value, defaultValue, onChange, onSubmit, disabled, semanticLabel, className, ...rest }: SearchFieldProps) {
+  const say = useWords();
   const [inner, setInner] = React.useState(defaultValue ?? "");
   const v = value ?? inner;
   const ref = React.useRef<HTMLInputElement>(null);
@@ -188,7 +192,7 @@ export function SearchField({ hint = "Search", value, defaultValue, onChange, on
       }}
       className={cn(
         fieldBox,
-        "min-h-[56px] rounded-control border-border-subtle bg-surface pe-xs",
+        "min-h-[56px] rounded-control border-border-control bg-surface pe-xs",
         disabled && "text-text-disabled",
         className,
       )}
@@ -199,8 +203,8 @@ export function SearchField({ hint = "Search", value, defaultValue, onChange, on
         type="search"
         value={v}
         disabled={disabled}
-        aria-label={semanticLabel ?? hint}
-        placeholder={hint}
+        aria-label={semanticLabel ?? say(hint)}
+        placeholder={say(hint)}
         onChange={(e) => set(e.target.value)}
         className="min-w-0 flex-1 bg-transparent text-body-large outline-none placeholder:text-text-secondary disabled:cursor-not-allowed [&::-webkit-search-cancel-button]:hidden"
         {...rest}
@@ -208,7 +212,7 @@ export function SearchField({ hint = "Search", value, defaultValue, onChange, on
       {v && !disabled && (
         <button
           type="button"
-          aria-label="Clear search"
+          aria-label={say("Clear search")}
           onClick={() => {
             set("");
             ref.current?.focus();
@@ -242,13 +246,14 @@ const fmt = (d: Date) => d.toLocaleDateString(undefined, { day: "numeric", month
 
 /** ContrastDateField: a read-only field that opens the themed calendar (ContrastDatePicker). */
 export function DateField({ label, value, onChange, first, last, hint = "Select a date", helper, error, optional, disabled, className, defaultOpen }: DateFieldProps) {
+  const say = useWords();
   const id = React.useId();
   const [open, setOpen] = React.useState(!!defaultOpen);
   const scope = useScopeAttrs();
   return (
     <div className={cn("flex flex-col gap-xs", className)}>
       <P.Root open={open} onOpenChange={setOpen}>
-        <P.Trigger asChild disabled={disabled}>
+        <P.Trigger {...slotted} disabled={disabled}>
           <button
             type="button"
             aria-labelledby={`${id}-label ${id}-value`}
@@ -257,16 +262,16 @@ export function DateField({ label, value, onChange, first, last, hint = "Select 
               fieldBox,
               "min-h-[56px] text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-selected",
               error && "border-status",
-              disabled && "cursor-not-allowed text-text-disabled",
+              disabled && "cursor-not-allowed border-border-disabled text-text-disabled",
             )}
           >
             <span id={`${id}-label`} className={cn(floatingLabel(!!value || open, true, false), disabled && "text-text-disabled")}>
               {label}
-              {optional && " (optional)"}
+              {optional && ` (${say("optional")})`}
             </span>
             <Icon name="calendar" className={disabled ? "text-text-disabled" : "text-text-secondary"} />
             <span id={`${id}-value`} className={cn("flex-1 text-body-large", !value && "text-text-secondary", disabled && "text-text-disabled")}>
-              {value ? fmt(value) : open ? hint : <span className="sr-only">{hint}</span>}
+              {value ? fmt(value) : open ? say(hint) : <span className="sr-only">{say(hint)}</span>}
             </span>
           </button>
         </P.Trigger>
@@ -325,6 +330,7 @@ export interface PromoCodeFieldProps {
 
 /** ContrastPromoCodeField: one discount code — typed, refused or applied. */
 export function PromoCodeField({ onApply, applied, appliedSummary, onRemove, error, onChange, label = "Promo code", applyLabel = "Apply", removeLabel = "Remove code", className }: PromoCodeFieldProps) {
+  const say = useWords();
   const [code, setCode] = React.useState("");
   if (applied) {
     return (
@@ -336,7 +342,7 @@ export function PromoCodeField({ onApply, applied, appliedSummary, onRemove, err
           </bdi>
           {appliedSummary && <span className="text-body-small">{appliedSummary}</span>}
         </span>
-        {onRemove && <IconButton icon="close" semanticLabel={removeLabel} onClick={onRemove} noTooltip />}
+        {onRemove && <IconButton icon="close" semanticLabel={say(removeLabel)} onClick={onRemove} noTooltip />}
       </div>
     );
   }
@@ -352,7 +358,7 @@ export function PromoCodeField({ onApply, applied, appliedSummary, onRemove, err
       }}
     >
       <TextField
-        label={label}
+        label={say(label)}
         prefixIcon="discount"
         dir="ltr"
         autoCapitalize="characters"
@@ -366,7 +372,7 @@ export function PromoCodeField({ onApply, applied, appliedSummary, onRemove, err
         }}
         className="min-w-0 flex-1"
       />
-      <Button type="submit" label={applyLabel} variant="secondary" size="large" disabled={!code.trim()} />
+      <Button type="submit" label={say(applyLabel)} variant="secondary" size="large" disabled={!code.trim()} />
     </form>
   );
 }

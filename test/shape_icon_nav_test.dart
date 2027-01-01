@@ -60,13 +60,13 @@ void main() {
       expect(ContrastRadius.control, ContrastRadius.full);
     });
 
-    test('fields are white with a hairline and a 2dp focus ring', () {
+    test('fields are white with a 3:1 edge and a 2dp focus ring', () {
       final d = t.inputDecorationTheme;
       expect(d.filled, isTrue);
       expect(d.fillColor, ContrastColors.light.surface);
       expect(
         (d.enabledBorder! as OutlineInputBorder).borderSide.color,
-        ContrastColors.light.borderSubtle,
+        ContrastColors.light.borderStrong,
       );
       expect(
         (d.focusedBorder! as OutlineInputBorder).borderSide.width,

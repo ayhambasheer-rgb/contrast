@@ -175,7 +175,7 @@ function Swatch({ hex, on, onClick, title }: { hex: string; on: boolean; onClick
       onClick={onClick}
       className={cn("flex size-[48px] items-center justify-center rounded-full border-[1.5px]", on ? "border-border-selected" : "border-transparent")}
     >
-      <span className="size-[36px] rounded-full border border-border-subtle" style={{ background: hex }} />
+      <span className="size-[36px] rounded-full border border-border-control" style={{ background: hex }} />
     </button>
   );
 }
@@ -222,7 +222,7 @@ function ColourStep({ state, set, found }: { state: State; set: (p: Patch) => vo
               }
             }}
           />
-          <input type="color" aria-label="Pick a colour" value={brand.accent?.toLowerCase() ?? "#000000"} onChange={(e) => set({ accent: e.target.value.toUpperCase() })} className="h-[56px] w-[56px] cursor-pointer rounded-field border border-border-subtle bg-surface p-xs" />
+          <input type="color" aria-label="Pick a colour" value={brand.accent?.toLowerCase() ?? "#000000"} onChange={(e) => set({ accent: e.target.value.toUpperCase() })} className="h-[56px] w-[56px] cursor-pointer rounded-field border border-border-control bg-surface p-xs" />
         </div>
         {brand.accent && <Button label="No brand colour" variant="tertiary" className="self-start" onClick={() => set({ accent: null })} />}
       </div>

@@ -18,12 +18,12 @@ enum ContrastButtonVariant {
   /// or dialog. At most one per view.
   primary,
 
-  /// A quiet fill with a hairline: white on the canvas, neutral grey on a
+  /// A quiet fill with a 1dp edge: white on the canvas, neutral grey on a
   /// card or sheet. The next step down from the primary (Save draft, Back).
   secondary,
 
-  /// White with a strong outline. An alternative of equal weight, where the
-  /// secondary fill would be too quiet.
+  /// White wherever it sits, with the same edge. An alternative of equal
+  /// weight.
   outlined,
 
   /// Plain text in a pill-shaped hit area. Low-emphasis actions (Learn
@@ -229,7 +229,7 @@ class ContrastButton extends StatelessWidget {
         ContrastButtonVariant.secondary => WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.disabled)
               ? BorderSide.none
-              : BorderSide(color: c.borderSubtle),
+              : BorderSide(color: c.borderStrong),
         ),
         ContrastButtonVariant.destructive => WidgetStateProperty.resolveWith(
           (s) => BorderSide(
@@ -303,7 +303,7 @@ enum ContrastIconButtonVariant {
   /// Strong outline around a 20dp glyph. Steppers, pagination.
   outlined,
 
-  /// A 40dp [ContrastColors.surface] disc with a hairline rim. Top-bar back
+  /// A 40dp [ContrastColors.surface] disc with a 1dp edge. Top-bar back
   /// and actions, and buttons on media.
   surface,
 }
@@ -418,7 +418,13 @@ class ContrastIconButton extends StatelessWidget {
           ),
         ),
         ContrastIconButtonVariant.surface when !onImage =>
-          WidgetStatePropertyAll(BorderSide(color: c.borderSubtle)),
+          WidgetStateProperty.resolveWith(
+            (s) => BorderSide(
+              color: s.contains(WidgetState.disabled)
+                  ? c.borderDisabled
+                  : c.borderStrong,
+            ),
+          ),
         _ => null,
       },
     );

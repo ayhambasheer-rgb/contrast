@@ -6,9 +6,11 @@ import '../theme/contrast_theme.dart';
 /// disappear. In light the canvas and the neutral fill are the same grey:
 ///
 /// * on the **canvas** (the default, outside any scope, and on a grey sheet
-///   or a filled card) a field or secondary button is white with a hairline;
+///   or a filled card) a field or secondary button is white;
 /// * on a **white surface** (a card, sheet or dialog) it takes the neutral
 ///   fill.
+///
+/// It has a 3:1 edge on both.
 ///
 /// [ContrastCard], [ContrastSheet] and [ContrastDialog] set it for you. Wrap
 /// any other white container that holds fields with `filled: false`.
@@ -37,11 +39,10 @@ class ContrastSurfaceScope extends InheritedWidget {
   static Color fieldFill(BuildContext context) =>
       filledOf(context) ? context.colors.surface : context.colors.surfaceMuted;
 
-  /// The resting outline of a field here: a hairline on grey, none on white,
-  /// where the fill already shows.
-  static BorderSide fieldSide(BuildContext context) => filledOf(context)
-      ? BorderSide(color: context.colors.borderSubtle)
-      : BorderSide.none;
+  /// The resting edge of a field: [ContrastColors.borderStrong] on grey and on
+  /// white, as the two fills alone are too close to tell apart (WCAG 1.4.11).
+  static BorderSide fieldSide(BuildContext context) =>
+      BorderSide(color: context.colors.borderStrong);
 
   @override
   bool updateShouldNotify(ContrastSurfaceScope old) => old.filled != filled;

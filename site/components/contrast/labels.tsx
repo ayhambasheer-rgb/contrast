@@ -1,6 +1,9 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Icon, statusMeta, type ContrastIconName, type ContrastStatus } from "./icon";
+import { useWords } from "./scope";
 
 /* ── Badge ────────────────────────────────────────────────────────────── */
 
@@ -56,6 +59,7 @@ export interface TagProps {
 
 /** ContrastTag: a small static pill for metadata and status. */
 export function Tag({ label, variant = "neutral", status, icon, dot, className }: TagProps) {
+  const say = useWords();
   const lead = status ? statusMeta[status].icon : icon;
   return (
     <span
@@ -70,7 +74,7 @@ export function Tag({ label, variant = "neutral", status, icon, dot, className }
       )}
     >
       {lead ? <Icon name={lead} size={16} /> : dot ? <span aria-hidden className="size-[6px] rounded-full bg-current" /> : null}
-      {status && <span className="sr-only">{statusMeta[status].label}: </span>}
+      {status && <span className="sr-only">{say(statusMeta[status].label)}: </span>}
       {label}
     </span>
   );
@@ -122,10 +126,11 @@ export function Avatar({ name, image, size = 48, className, decorative }: Avatar
 
 /** ContrastAvatarGroup: overlapping avatars with "+n". */
 export function AvatarGroup({ names, max = 3, size = 32, className }: { names: string[]; max?: number; size?: number; className?: string }) {
+  const say = useWords();
   const shown = names.slice(0, max);
   const rest = names.length - shown.length;
   return (
-    <span role="img" aria-label={names.length > max ? `${shown.join(", ")} and ${rest} more` : names.join(", ")} className={cn("inline-flex", className)}>
+    <span role="img" aria-label={names.length > max ? say("{names} and {n} more", { names: shown.join(", "), n: rest }) : names.join(", ")} className={cn("inline-flex", className)}>
       {shown.map((n, i) => (
         <span key={n + i} className="rounded-full ring-2 ring-surface" style={{ marginInlineStart: i ? size * -0.2 : 0 }}>
           <Avatar name={n} size={size} decorative />
