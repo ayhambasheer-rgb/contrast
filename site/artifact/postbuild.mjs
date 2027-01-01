@@ -12,7 +12,7 @@ const out = path.join(site, "out-artifact");
 const favicon =
   "data:image/svg+xml," +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="#000" stroke-width="2.4"/><path d="M12 2a10 10 0 0 0 0 20z"/></svg>',
+    fs.readFileSync(path.join(site, "public/favicon.svg"), "utf8").trim(),
   );
 
 fs.writeFileSync(
@@ -23,7 +23,7 @@ fs.writeFileSync(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contrast · Design system</title>
-<meta name="claude:search" content="Documentation website for Contrast, a monotone black-and-white Flutter design system. Browse foundations, 64 live components with Flutter code, phone-frame screen patterns and guidelines, with light/dark and right-to-left toggles.">
+<meta name="claude:search" content="Documentation website for Contrast, a monotone black-and-white Flutter design system. Browse foundations, 88 live components with Flutter code, phone-frame screen patterns and guidelines, with light/dark and right-to-left toggles.">
 <meta name="description" content="Contrast is a monotone baseline design system for Flutter: black, white and a neutral grey ramp.">
 <link rel="icon" href="${favicon}">
 <link rel="stylesheet" href="app.css">

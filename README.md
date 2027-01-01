@@ -1,4 +1,9 @@
-# Contrast
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-white.svg">
+    <img src="docs/brand/logo.svg" alt="Contrast" height="48">
+  </picture>
+</h1>
 
 A monotone baseline design system for Flutter mobile apps. Black, white and a neutral grey ramp — nothing else. Contrast gives any product a clean, accessible, right-to-left-ready starting point that it can extend without breaking.
 
@@ -186,6 +191,7 @@ docs/
                        component, patterns, accessibility, theming, versioning
   TOKENS.md            every token with its value (generated)
   COMPONENTS.md        inventory with API summary
+  brand/               the logo and the mark, black and white (SVG)
   screenshots/         gallery screenshots
 tool/
   generate_tokens_md.py    regenerates docs/TOKENS.md

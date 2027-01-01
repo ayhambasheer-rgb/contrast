@@ -13,6 +13,7 @@ import {
   ChatComposer,
   Checkbox,
   Chip,
+  ContrastLogo,
   ContrastMark,
   DateField,
   Divider,
@@ -94,7 +95,7 @@ function HomeScreen() {
   ] as const;
   return (
     <>
-      <TopBarHome title="Contrast" mark={<ContrastMark size={24} />} />
+      <TopBarHome mark={<ContrastLogo height={24} />} />
       <Body island>
         <Carousel
           count={3}

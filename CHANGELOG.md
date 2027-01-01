@@ -39,6 +39,10 @@ Contrast catches up with Safeer: the same shapes, sizes, type scale, selection r
 
 `ContrastFavoriteButton`, `ContrastActionBar`, `ContrastPromoCodeField`, `ContrastChecklistItem`, `ContrastAddOnCard`, `ContrastOptionTile`, `ContrastSelectCard`, `ContrastOptionChip`, `ContrastSuggestionChip`, `ContrastChipGroup`, `ContrastRangeSlider`, `ContrastIconBubble`, `ContrastAccordion`, `ContrastSummaryRow`, `ContrastFactsGrid`, `ContrastMeterRow`, `ContrastLevelMeter`, `ContrastInclusionList`, `ContrastCartLine`, `ContrastChatNote`, `ContrastQuickReplies`, `ContrastConversationTile`, `ContrastListPage`, `ContrastDetailPage`; and the parts `ContrastRadio`, `ContrastSheetHeader`, `ContrastFrosted`.
 
+### A new logo
+
+A half ring and the half disc that answers it replace the half-filled circle, with the name in lowercase beside them. It is one drawing everywhere: `docs/brand/`, the website, the gallery, the favicons, the app icons and the plugin icon, all written by `tool/generate_logo.py`. The guidelines say how to use it.
+
 ### Moving from 1.x
 
 | 1.x | 2.0 |

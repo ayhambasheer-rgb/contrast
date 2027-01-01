@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { GithubIcon } from "@hugeicons/core-free-icons";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { ContrastMark, IconButton } from "@/components/contrast";
+import { ContrastLogo, IconButton } from "@/components/contrast";
 import { CommandMenu } from "./command-menu";
 import { DirToggle, ThemeToggle } from "./settings";
 import { SidebarNav } from "./sidebar";
@@ -32,10 +32,8 @@ function MobileNav() {
       </SheetTrigger>
       <SheetContent side="left" aria-describedby={undefined} className="w-[300px] gap-0 border-e border-border-subtle bg-canvas p-0 sm:max-w-[300px]">
         <div className="flex h-[64px] shrink-0 items-center gap-sm border-b border-border-subtle px-xl">
-          <ContrastMark size={24} />
-          <SheetTitle asChild>
-            <span className="text-title-medium font-bold">Contrast</span>
-          </SheetTitle>
+          <SheetTitle className="sr-only">Contrast</SheetTitle>
+          <ContrastLogo height={24} />
         </div>
         <div className="overflow-y-auto px-md pt-sm">
           <SidebarNav onNavigate={() => setOpen(false)} />
@@ -55,8 +53,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-[64px] max-w-[1440px] items-center gap-sm px-sm sm:px-lg">
         <MobileNav />
         <Link href="/" className="flex shrink-0 items-center gap-sm rounded-control px-xs py-xs" aria-label="Contrast home">
-          <ContrastMark size={26} />
-          <span className="text-title-medium font-bold">Contrast</span>
+          <ContrastLogo height={24} />
         </Link>
         <nav aria-label="Main" className="ms-md hidden items-center gap-xxs lg:flex">
           {links.map((l) => {

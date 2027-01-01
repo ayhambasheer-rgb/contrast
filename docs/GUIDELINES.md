@@ -575,6 +575,19 @@ Every component lives in `package:contrast/contrast.dart`, reads tokens from the
 - **Do** respect reduce motion everywhere.
 - **Don’t** animate for more than 350ms on interaction, animate decoration, or move anything on an idle screen (no autoplay, no shimmer).
 
+## The Contrast logo
+
+The logo marks Contrast itself: its website, gallery, plugin and documentation. A product built with Contrast uses its own logo, passed as `mark:` to `ContrastTopBar.home`.
+
+- **The mark:** a half ring and the half disc that answers it, on one straight cut — the same shape in black and in white. **The logo:** the mark, then the name in lowercase, its letters as tall as the half disc.
+- Files are in `docs/brand/` (SVG, black and white). They are drawn by `tool/generate_logo.py`, along with the favicons and app icons: change the drawing there, never in one file.
+- **Do** write the name in lowercase only inside the logo. In text it is Contrast, with a capital.
+- **Do** use the mark alone where the name is already on screen or there is no room for it: browser tabs, app icons, a navigation rail.
+- **Do** keep it at 16px or taller, and at 16, 32 or 48px when you can: there every straight edge lands on a whole pixel.
+- **Do** leave half the mark's height clear on every side.
+- **Do** use the black files on light surfaces and the white files on dark ones. On a photo, put the mark on a solid black or white tile.
+- **Don’t** mirror it in right-to-left layouts, rotate it, outline it, add a shadow, give it a colour or a grey, or type the name yourself beside the mark.
+
 ## Theming & extending
 
 Contrast is a base. A product can add identity without breaking the monotone guarantees.

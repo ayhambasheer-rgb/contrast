@@ -34,6 +34,7 @@ export const guidelineNav: NavItem[] = [
   { title: "Iconography & imagery", href: "/docs/guidelines/iconography-imagery" },
   { title: "Components", href: "/docs/guidelines/components" },
   { title: "Patterns", href: "/docs/guidelines/patterns" },
+  { title: "The Contrast logo", href: "/docs/guidelines/the-contrast-logo", keywords: "brand mark icon favicon" },
   { title: "Theming & extending", href: "/docs/guidelines/theming-extending" },
   { title: "Contribution & versioning", href: "/docs/guidelines/contribution-versioning" },
 ];
